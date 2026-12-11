@@ -238,7 +238,7 @@ void Chip8::clock_tick( )
 
 	set_PC( get_PC() + 2 );
 
-	auto fp_dispatch = dispatchers.at( opcode >> 12 );
+	auto fp_dispatch = dispatchers[ opcode >> 12 ];
 	( this->*fp_dispatch )( opcode );
 }
 
@@ -253,7 +253,6 @@ void Chip8::SYS( uint16_t opcode ) // 0nnn - SYS addr : Jump to a machine code r
 
 	case 0x0EE: // RET : return from subroutine
 		set_PC( stack_pop() );
-		// set_PC( Stack[SP--] );
 		break;
 
 	default:
@@ -274,8 +273,7 @@ void Chip8::CALL( uint16_t opcode ) // 2nnn - CALL addr : Call subroutine at nnn
 	const uint16_t address = opcode & 0xFFF;
 
 	stack_push( get_PC() );
-	// ++SP;
-	// Stack[SP] = get_PC();
+
 	set_PC( address );
 }
 
@@ -622,4 +620,38 @@ void Chip8::Misc( uint16_t opcode ) // 0xFxkk
 	default:
 		break;
 	}
+}
+
+CPUState Chip8::get_cpu_state() const
+{
+	CPUState state{};
+
+    memcpy(state.V, &memory[V_index], 16);
+
+    state.I = get_word(I_index);
+    state.PC = get_word(PC_index);
+    state.SP = get_word(SP_index);
+
+    state.DT = memory[DT_index];
+    state.ST = memory[ST_index];
+
+    state.keys = get_word(keys_index);
+    state.last_keys = get_word(last_keys_index);
+
+    state.interrupt = memory[int_index];
+    state.quirks = memory[Quirk_index];
+
+    return state;
+}
+
+std::vector<uint16_t> Chip8::get_stack() const
+{
+    std::vector<uint16_t> stack{};
+
+	uint16_t sp = get_word(SP_index);
+
+	for (int i = stack_start - 2; i >= sp; i -= 2)
+		stack.emplace_back(get_word(i));
+
+    return stack;
 }

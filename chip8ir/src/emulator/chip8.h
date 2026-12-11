@@ -23,8 +23,21 @@
 #pragma once
 
 #include <cstdint>
-#include <map>
+#include <vector>
 
+struct CPUState
+{
+    uint8_t V[16];
+    uint16_t I;
+    uint16_t PC;
+    uint16_t SP;
+    uint8_t DT;
+    uint8_t ST;
+    uint16_t keys;
+    uint16_t last_keys;
+    uint8_t interrupt;
+    uint8_t quirks;
+};
 
 class Chip8
 {
@@ -43,6 +56,8 @@ public:
 	bool get_sound_active() { return memory[ST_index] != 0; }
 	uint8_t * get_display_buffer() { return &memory[display_base]; }
 	uint16_t get_display_size() { return display_size; }
+	CPUState get_cpu_state() const;
+	std::vector<uint16_t> get_stack() const;
 
 private:
 	uint8_t memory[4096];
@@ -71,7 +86,7 @@ private:
 	static constexpr uint16_t Quirk_index      = 0x001D;	// 1 byte
 	static constexpr uint16_t font_sprite_base = 0x0020;	// 80 bytes
 	static constexpr uint16_t stack_end        = 0x00A0;
-	static constexpr uint16_t stack_start      = 0x00FF;	// 96 bytes (growing downwards)
+	static constexpr uint16_t stack_start      = 0x0100;	// 96 bytes (growing downwards)
 	static constexpr uint16_t display_base     = 0x0100;	// 256 bytes
 	static constexpr uint16_t program_start    = 0x0200;	// 3584 bytes
 
@@ -80,13 +95,25 @@ private:
 	static constexpr uint16_t display_size = 64 * 32 / 8;
 
 	using Dispatcher = void ( Chip8::* )( uint16_t );
-	using DispatcherMap = std::map<uint8_t, Dispatcher>;
 
-	DispatcherMap dispatchers = {
-		{ 0x00, &Chip8::SYS },	  { 0x01, &Chip8::JP },	 { 0x02, &Chip8::CALL }, { 0x03, &Chip8::SEI },
-		{ 0x04, &Chip8::SNI },	  { 0x05, &Chip8::SER }, { 0x06, &Chip8::LD },	 { 0x07, &Chip8::ADD },
-		{ 0x08, &Chip8::MathOp }, { 0x09, &Chip8::SNE }, { 0x0A, &Chip8::LDI },	 { 0x0B, &Chip8::JMP },
-		{ 0x0C, &Chip8::RND },	  { 0x0D, &Chip8::DRW }, { 0x0E, &Chip8::Key },	 { 0x0F, &Chip8::Misc },
+	std::vector<Dispatcher> dispatchers =
+	{
+		&Chip8::SYS,
+		&Chip8::JP,
+		&Chip8::CALL,
+		&Chip8::SEI,
+		&Chip8::SNI,
+		&Chip8::SER,
+		&Chip8::LD,
+		&Chip8::ADD,
+		&Chip8::MathOp,
+		&Chip8::SNE,
+		&Chip8::LDI,
+		&Chip8::JMP,
+		&Chip8::RND,
+		&Chip8::DRW,
+		&Chip8::Key,
+		&Chip8::Misc
 	};
 
 	void SYS( uint16_t opcode );	// 0x0nnn
@@ -122,7 +149,6 @@ private:
 	uint8_t get_delay_timer() const;
 	bool is_key_pressed( uint8_t key_no );
 	bool key_captured( uint8_t &key_no );
-	// uint8_t get_random_value();
 
 	void clear_screen();
 	bool toggle_a_pixel( uint8_t x, uint8_t y );
