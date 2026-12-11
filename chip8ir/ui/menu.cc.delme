@@ -19,16 +19,14 @@ Actions render_main_menu( const std::vector<MenuData>& menu )
 				break;
 
 			case MenuData::Type::ITEM:
-				if( ! render_submenu )
-					break;
-				if( ImGui::MenuItem(menu_data_item.label.c_str(), menu_data_item.shortcut.c_str()) )
-					new_action = menu_data_item.action;
+				if( render_submenu )
+					if( ImGui::MenuItem(menu_data_item.label.c_str(), menu_data_item.shortcut.c_str()) )
+						new_action = menu_data_item.action;
 				break;
 
 			case MenuData::Type::SEPARATOR:
-				if( ! render_submenu )
-					break;
-				ImGui::Separator();
+				if( render_submenu )
+					ImGui::Separator();
 				break;
 			}
 		}
