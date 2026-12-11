@@ -24,3 +24,5 @@ add_executable(
 )
 
 target_link_libraries( ebnfc ebnf_compiler_lib )
+
+add_subdirectory(ide)
