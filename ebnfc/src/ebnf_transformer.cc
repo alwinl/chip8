@@ -36,7 +36,7 @@ GrammarIR Transformer::transform_all()
 
     build_connected_component_list();
 
-    std::vector<std::string> forward_decls = most_referenced_nodes( );
+    const std::vector<std::string> forward_decls = most_referenced_nodes( );
     std::vector<std::string> class_list = ordered_class_list( forward_decls );
 
     grammar_ir = GrammarIR{ forward_decls, class_list };

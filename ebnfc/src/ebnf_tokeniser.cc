@@ -84,7 +84,7 @@ Token Tokeniser::next_token()
         }
     }
 
-    std::string lexeme( 1, *begin );
+    const std::string lexeme( 1, *begin );
     auto tok_line = line;
     auto tok_column = column;
 
