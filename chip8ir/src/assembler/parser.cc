@@ -25,8 +25,8 @@ namespace {
 
 	uint64_t parse_number(const std::string& lexeme)
 	{
-		if (lexeme == "#")
-			throw std::runtime_error("Invalid number: #");
+		if( lexeme == "#" )
+			throw std::runtime_error( "Invalid number: #" );
 
 		std::string temp = lexeme;
 		int base = 10;
@@ -36,15 +36,15 @@ namespace {
 			base = 16;
 		}
 
-		if (temp.starts_with("0b") || temp.starts_with("0B")) {
+		if( temp.starts_with("0b") || temp.starts_with("0B") ) {
 			if (temp.size() <= 2)
 				throw std::runtime_error("Invalid binary literal: " + lexeme);
 			return std::stoul(temp.substr(2), nullptr, 2);
 		}
 
-		if (temp.starts_with("0x") || temp.starts_with("0X")) {
+		if( temp.starts_with("0x") || temp.starts_with("0X") ) {
 			if (temp.size() <= 2)
-				throw std::runtime_error("Invalid binary literal: " + lexeme);
+				throw std::runtime_error("Invalid hexadecimal literal: " + lexeme);
 			return std::stoul(temp.substr(2), nullptr, 16);
 		}
 
@@ -158,10 +158,10 @@ namespace {
 
 			args.push_back( parse_expression() );
 
-			if( match( ASMToken::Type::COMMA ) )
-				consume( ASMToken::Type::COMMA, ",", "Expected comma" );
-			else
+			if( !match( ASMToken::Type::COMMA ) )
 				break;
+
+			consume( ASMToken::Type::COMMA, ",", "Expected comma" );
 		}
 
 		return args;
