@@ -391,10 +391,10 @@ void render_control_panel( UIContext& ui_context )
 		ImGui::Dummy( ImVec2(200,25));
 
 		static std::array<std::string,16> labels = {
-			"1", "2", "3", "A",
-			"4", "5", "6", "B",
-			"7", "8", "9", "C",
-			"E", "0", "F", "D",
+			"1", "2", "3", "C",
+			"4", "5", "6", "D",
+			"7", "8", "9", "E",
+			"A", "0", "B", "F",
 		};
 
 		float left_padding = (ImGui::GetWindowWidth() - 220.0) / 2.0;
