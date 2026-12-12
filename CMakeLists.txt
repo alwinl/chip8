@@ -32,3 +32,5 @@ add_subdirectory(vendor)
 add_subdirectory(chip8ir)
 add_subdirectory(sprite_viewer)
 add_subdirectory(ebnfc)
+
+add_subdirectory(chipper)
