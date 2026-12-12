@@ -20,7 +20,6 @@
 #pragma once
 
 #include <cstdint>
-#include <optional>
 #include <string>
 #include <vector>
 #include <array>
@@ -29,23 +28,16 @@
 
 enum eSymbolKind { I_TARGET, SUBROUTINE, JUMP, INDEXED, COUNT };
 
-struct DecodedSymbol
-{
-	uint16_t address;
-	eSymbolKind kind;
-};
-
 class DisasmSymbolTable : public ILabelResolver
 {
 public:
 	DisasmSymbolTable() = default;
 
-	void add( std::optional<DecodedSymbol> symbol );
-	void add( DecodedSymbol symbol );
+	std::string get_label( uint16_t address ) const override;
+
+	void add( eSymbolKind kind, uint16_t address );
 
 	void sort_vectors();
-
-	std::string get_label( uint16_t address ) const;
 	std::vector<uint16_t> get_index_list( ) { return symbol_lists[INDEXED]; };
 
 private:

@@ -23,15 +23,9 @@
 #include <cassert>
 #include <memory>
 
-void DisasmSymbolTable::add( std::optional<DecodedSymbol> symbol )
+void DisasmSymbolTable::add( eSymbolKind kind, uint16_t address )
 {
-	if( symbol )
-		symbol_lists[symbol->kind].push_back( symbol->address );
-}
-
-void DisasmSymbolTable::add( DecodedSymbol symbol )
-{
-	symbol_lists[symbol.kind].push_back( symbol.address );
+	symbol_lists[kind].push_back( address );
 }
 
 void DisasmSymbolTable::sort_vectors()

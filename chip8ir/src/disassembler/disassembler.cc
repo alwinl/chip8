@@ -66,10 +66,10 @@ namespace {
 
 				switch( result.role ) {
 				case AddressRole::None: break;
-				case AddressRole::JumpTarget:       symbols.add( { result.referenced_address, eSymbolKind::JUMP       } ); break;
-				case AddressRole::SubroutineTarget: symbols.add( { result.referenced_address, eSymbolKind::SUBROUTINE } ); break;
-				case AddressRole::ILoadTarget:      symbols.add( { result.referenced_address, eSymbolKind::I_TARGET   } ); break;
-				case AddressRole::IndexedBase:      symbols.add( { result.referenced_address, eSymbolKind::INDEXED    } ); break;
+				case AddressRole::JumpTarget:       symbols.add( eSymbolKind::JUMP, result.referenced_address       ); break;
+				case AddressRole::SubroutineTarget: symbols.add( eSymbolKind::SUBROUTINE, result.referenced_address ); break;
+				case AddressRole::ILoadTarget:      symbols.add( eSymbolKind::I_TARGET, result.referenced_address   ); break;
+				case AddressRole::IndexedBase:      symbols.add( eSymbolKind::INDEXED, result.referenced_address    ); break;
 				}
 
 				memory.mark_instruction( address );

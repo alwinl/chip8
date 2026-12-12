@@ -31,11 +31,12 @@ public:
 	ASMSymbolTable() = default;
 	~ASMSymbolTable() = default;
 
+	std::string get_label( uint16_t address ) const override;
+
 	void define_label( std::string name, uint16_t address );
 	void define_constant( std::string name, uint16_t value );
 
 	uint16_t get_value( const std::string& name ) const;
-	std::string get_label( uint16_t address ) const override;
 
 private:
 	std::unordered_map<uint16_t, std::string> address_label;
