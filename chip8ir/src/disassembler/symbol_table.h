@@ -31,8 +31,6 @@ enum eSymbolKind { I_TARGET, SUBROUTINE, JUMP, INDEXED, COUNT };
 class DisasmSymbolTable : public ILabelResolver
 {
 public:
-	DisasmSymbolTable() = default;
-
 	std::string get_label( uint16_t address ) const override;
 
 	void add( eSymbolKind kind, uint16_t address );

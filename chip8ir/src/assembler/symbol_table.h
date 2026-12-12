@@ -28,9 +28,6 @@
 class ASMSymbolTable : public ILabelResolver
 {
 public:
-	ASMSymbolTable() = default;
-	~ASMSymbolTable() = default;
-
 	std::string get_label( uint16_t address ) const override;
 
 	void define_label( std::string name, uint16_t address );
