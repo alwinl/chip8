@@ -20,7 +20,7 @@
 #pragma once
 
 #include "ir/chip8ir.h"
-#include "ir/label_resolver.h"
+#include "ir/symbol_table.h"
 
 #include <string>
 #include <memory>

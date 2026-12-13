@@ -1,5 +1,5 @@
 /*
- * label_resolver.h Copyright 2026 Alwin Leerling dna.leerling@gmail.com
+ * symbol_table.h Copyright 2026 Alwin Leerling dna.leerling@gmail.com
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,6 +20,7 @@
 #pragma once
 
 #include <string>
+#include <unordered_map>
 #include <cstdint>
 
 class ILabelResolver
@@ -28,4 +29,17 @@ public:
 	virtual ~ILabelResolver() = default;
 
 	virtual std::string get_label( uint16_t address ) const = 0;
+};
+
+class SymbolTable : public ILabelResolver
+{
+public:
+	void define_label( std::string name, uint16_t address );
+
+	std::string get_label( uint16_t address ) const override;
+	uint16_t get_address(const std::string& name) const;
+
+private:
+    std::unordered_map<uint16_t, std::string> address_label;
+    std::unordered_map<std::string, uint16_t> label_address;
 };
