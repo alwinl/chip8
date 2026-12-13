@@ -37,11 +37,14 @@ namespace {
 	{
 		std::stack<uint16_t> address_stack;
 		std::unordered_set<uint16_t> decoded_instructions;
+		std::vector<uint16_t> table_addresses;
 		Decoder decoder;
 
 		address_stack.push( memory.start() );	// Push the start address
 
 		while( !address_stack.empty() ) {
+
+			table_addresses.clear();
 
 			while( !address_stack.empty() ) {
 
@@ -66,16 +69,23 @@ namespace {
 
 				switch( result.role ) {
 				case AddressRole::None: break;
-				case AddressRole::JumpTarget:       symbols.add( eSymbolKind::JUMP, result.referenced_address       ); break;
-				case AddressRole::SubroutineTarget: symbols.add( eSymbolKind::SUBROUTINE, result.referenced_address ); break;
-				case AddressRole::ILoadTarget:      symbols.add( eSymbolKind::I_TARGET, result.referenced_address   ); break;
-				case AddressRole::IndexedBase:      symbols.add( eSymbolKind::INDEXED, result.referenced_address    ); break;
+				case AddressRole::JumpTarget:       symbols.define_label( eSymbolKind::JUMP, result.referenced_address       ); break;
+				case AddressRole::SubroutineTarget: symbols.define_label( eSymbolKind::SUBROUTINE, result.referenced_address ); break;
+				case AddressRole::ILoadTarget:      symbols.define_label( eSymbolKind::I_TARGET, result.referenced_address   ); break;
+				case AddressRole::IndexedBase:      table_addresses.emplace_back( result.referenced_address ); break;
 				}
 
 				memory.mark_instruction( address );
 			}
 
-			for( auto table_address : symbols.get_index_list() ) {
+			/* We cannot process the table addresses in the first loop as we need to make sure that we can stop on a label
+			 * further in the code. As we are progressing liniary through the bytes, there is a chance that the instruction
+			 * that follows the table has not been refered to (either as I data, a subroutine or a regular jump target).
+			 * Therefore this instruction might not have a label defined which would prevent us from discovering the end of
+			 * the table. Now that we have run through the whole program, the label should be in place, so we can now add
+			 * each table entry as an instruction target to the stack.
+			 */
+			for( auto table_address : table_addresses ) {
 
 				while( memory.contains(table_address) && symbols.get_label(table_address).empty() ) {
 
@@ -84,8 +94,6 @@ namespace {
 				}
 			}
 		}
-
-		symbols.sort_vectors();
 	}
 
 	void collect_data_bytes( std::vector<IRElement>& elements, DisasmMemory& memory, const DisasmSymbolTable& symbols )
@@ -127,6 +135,11 @@ namespace {
 		flush();
 	}
 
+	void sort_symbols( DisasmSymbolTable& symbols )
+	{
+		symbols.sort_vectors();
+	}
+
 	void sort_elements( std::vector<IRElement>& elements )
 	{
 		std::sort( elements.begin(), elements.end(),
@@ -150,6 +163,8 @@ namespace disassembler
 		IRProgram ir_rep{ start_address, {} };
 
 		collect_instructions( ir_rep.elements, memory, symbols );
+		sort_symbols( symbols );
+
 		collect_data_bytes( ir_rep.elements, memory, symbols );
 		sort_elements( ir_rep.elements );
 

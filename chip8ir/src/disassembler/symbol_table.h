@@ -23,22 +23,24 @@
 #include <string>
 #include <vector>
 #include <array>
+#include <unordered_map>
 
-#include "ir/label_resolver.h"
+#include "ir/symbol_table.h"
 
-enum eSymbolKind { I_TARGET, SUBROUTINE, JUMP, INDEXED, COUNT };
+enum eSymbolKind { I_TARGET, SUBROUTINE, JUMP, COUNT };
 
 class DisasmSymbolTable : public ILabelResolver
 {
 public:
 	std::string get_label( uint16_t address ) const override;
 
-	void add( eSymbolKind kind, uint16_t address );
+	void define_label( eSymbolKind kind, uint16_t address );
 
 	void sort_vectors();
-	std::vector<uint16_t> get_index_list( ) { return symbol_lists[INDEXED]; };
 
 private:
+	std::unordered_map<uint16_t, std::string> address_label;
+
 	using ListArray = std::array<std::vector<uint16_t>, eSymbolKind::COUNT>;
 
 	bool sorted = false;

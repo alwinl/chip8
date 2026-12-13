@@ -19,7 +19,7 @@
 
 #include <string>
 
-#include "ir/label_resolver.h"
+#include "ir/symbol_table.h"
 
 
 class CompilerSymbols : public ILabelResolver

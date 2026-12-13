@@ -23,16 +23,31 @@
 #include <cassert>
 #include <memory>
 
-void DisasmSymbolTable::add( eSymbolKind kind, uint16_t address )
+void DisasmSymbolTable::define_label( eSymbolKind kind, uint16_t address )
 {
 	symbol_lists[kind].push_back( address );
 }
 
 void DisasmSymbolTable::sort_vectors()
 {
+	static constexpr std::array<const char *,eSymbolKind::COUNT> prefixes{ "DATA", "FUNC", "LABEL" };
+
 	for( auto& symbol_list : symbol_lists ) {
 		std::sort( symbol_list.begin(), symbol_list.end() );
 		symbol_list.erase( std::unique( symbol_list.begin(), symbol_list.end()), symbol_list.end() );
+	}
+
+	for( size_t kind = 0; kind < eSymbolKind::COUNT; ++ kind ) {
+
+		size_t idx = 0;
+
+		for( uint16_t address : symbol_lists[kind] ) {
+			if( address_label.find( address ) == address_label.end() ) {
+				std::string name = std::string( prefixes[kind] ) + 	std::to_string(idx);
+				address_label.insert( std::make_pair( address, name ));
+				++idx;
+			}
+		}
 	}
 	sorted = true;
 }
@@ -41,14 +56,8 @@ std::string DisasmSymbolTable::get_label( uint16_t address ) const
 {
 	assert( sorted );
 
-	static constexpr std::array<const char *,eSymbolKind::COUNT> prefixes{ "DATA", "FUNC", "LABEL", "TABLE" };
+	if( auto it = address_label.find( address); it != address_label.end() )
+		return it->second;
 
-	for( size_t kind = 0; kind < eSymbolKind::COUNT; ++ kind ) {
-
-		auto it = std::lower_bound( symbol_lists[kind].begin(), symbol_lists[kind].end(), address );
-		if( (it != symbol_lists[kind].end()) && (*it == address) )
-			return std::string(prefixes[kind]) + std::to_string( std::distance( symbol_lists[kind].begin(), it) );
-	}
-
-	return {};
+	return "";
 }
