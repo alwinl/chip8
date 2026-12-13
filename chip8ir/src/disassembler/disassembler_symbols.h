@@ -38,7 +38,11 @@ public:
 
 	void sort_vectors();
 
+	SymbolTable& build_table() { return table; };
+
 private:
+	SymbolTable table;
+
 	std::unordered_map<uint16_t, std::string> address_label;
 
 	using ListArray = std::array<std::vector<uint16_t>, eSymbolKind::COUNT>;

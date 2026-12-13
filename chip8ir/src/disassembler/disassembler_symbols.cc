@@ -17,7 +17,7 @@
  * MA 02110-1301, USA.
  */
 
-#include "disassembler/symbol_table.h"
+#include "disassembler/disassembler_symbols.h"
 
 #include <algorithm>
 #include <cassert>

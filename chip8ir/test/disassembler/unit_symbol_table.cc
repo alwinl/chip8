@@ -20,7 +20,7 @@
 #include <gtest/gtest.h>
 
 #include "ir/chip8ir.h"
-#include "disassembler/symbol_table.h"
+#include "disassembler/disassembler_symbols.h"
 
 TEST(UnitSymbolTable, add_single_target)
 {

@@ -29,7 +29,7 @@
 #include "ir/decoder.h"
 
 #include "disassembler/memory.h"
-#include "disassembler/symbol_table.h"
+#include "disassembler/disassembler_symbols.h"
 
 namespace {
 
