@@ -23,9 +23,9 @@
 #include "ir/ir_bundle.h"
 
 #include <assembler/ast.h>
-#include <assembler/symbol_table.h>
+#include <assembler/assembler_symbols.h>
 
-ASMSymbolTable collect_symbols( const ASTProgram& program );
-IRProgram generate_ir( const ASTProgram& program, const ASMSymbolTable& symbols );
+AssemblerSymbols collect_symbols( const ASTProgram& program );
+IRProgram generate_ir( const ASTProgram& program, const AssemblerSymbols& symbols );
 
 IRBundle generate_ir_bundle( const ASTProgram& program, std::string program_name );

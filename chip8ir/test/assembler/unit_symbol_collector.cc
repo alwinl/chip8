@@ -27,7 +27,7 @@ TEST(UnitSymbolCollector, EmptyProgram)
 {
     const ASTProgram program;
 
-    auto symbols = collect_symbols(program);
+    auto symbols = collect_symbols(program).build_table();
 
     // No labels or constants to resolve.
     EXPECT_EQ(symbols.get_label(0x200), "");

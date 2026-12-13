@@ -1,5 +1,5 @@
 /*
- * symbol_table.h Copyright 2026 Alwin Leerling dna.leerling@gmail.com
+ * assembler_symbols.h Copyright 2026 Alwin Leerling dna.leerling@gmail.com
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,21 +23,20 @@
 #include <string>
 #include <unordered_map>
 
-#include "ir/label_resolver.h"
+#include "ir/symbol_table.h"
 
-class ASMSymbolTable : public ILabelResolver
+class AssemblerSymbols
 {
 public:
-	std::string get_label( uint16_t address ) const override;
-
 	void define_label( std::string name, uint16_t address );
 	void define_constant( std::string name, uint16_t value );
 
 	uint16_t get_value( const std::string& name ) const;
 
+	SymbolTable& build_table() { return table; };
+
 private:
-	std::unordered_map<uint16_t, std::string> address_label;
-	std::unordered_map<std::string, uint16_t> label_address;
+	SymbolTable table;
 
 	std::unordered_map<std::string, uint16_t> constants;
 };

@@ -20,7 +20,7 @@
 #include <gtest/gtest.h>
 
 #include "assembler/ast.h"
-#include "assembler/symbol_table.h"
+#include "assembler/assembler_symbols.h"
 #include "assembler/assembler.h"
 #include "assembler/instruction_generator.h"
 
@@ -28,7 +28,7 @@
 
 TEST(UnitInstruction, LD_Immediate)
 {
-    const ASMSymbolTable symbols;
+    const AssemblerSymbols symbols;
 
     ASTInstruction inst;
     inst.mnemonic = "LD";
@@ -43,7 +43,7 @@ TEST(UnitInstruction, LD_Immediate)
 
 TEST(UnitInstruction, ADD_Register)
 {
-    const ASMSymbolTable symbols;
+    const AssemblerSymbols symbols;
 
     ASTInstruction inst;
     inst.mnemonic = "ADD";
@@ -58,7 +58,7 @@ TEST(UnitInstruction, ADD_Register)
 
 TEST(UnitInstruction, Jump)
 {
-    const ASMSymbolTable symbols;
+    const AssemblerSymbols symbols;
 
     ASTInstruction inst;
     inst.mnemonic = "JP";
@@ -72,7 +72,7 @@ TEST(UnitInstruction, Jump)
 
 TEST(UnitInstruction, UnknownMnemonic)
 {
-    const ASMSymbolTable symbols;
+    const AssemblerSymbols symbols;
 
     ASTInstruction inst;
     inst.mnemonic = "UNKNOWN";
@@ -85,7 +85,7 @@ TEST(UnitInstruction, UnknownMnemonic)
 
 TEST(UnitInstruction, InvalidRegister)
 {
-    const ASMSymbolTable symbols;
+    const AssemblerSymbols symbols;
 
     ASTInstruction inst;
     inst.mnemonic = "OR";

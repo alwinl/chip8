@@ -20,12 +20,12 @@
 #include <gtest/gtest.h>
 
 #include "assembler/ast.h"
-#include "assembler/symbol_table.h"
+#include "assembler/assembler_symbols.h"
 #include "assembler/expression.h"
 
 TEST(UnitExpression, Literal)
 {
-    const ASMSymbolTable symbols;
+    const AssemblerSymbols symbols;
 
     const ASTExpression expr{ ASTNumberExpr{42}, 0 };
 
@@ -34,7 +34,7 @@ TEST(UnitExpression, Literal)
 
 TEST(UnitExpression, Identifier)
 {
-    ASMSymbolTable symbols;
+    AssemblerSymbols symbols;
     symbols.define_constant("FOO", 123);
 
     const ASTExpression expr{ ASTIdentifierExpr{"FOO"}, 0 };
@@ -44,7 +44,7 @@ TEST(UnitExpression, Identifier)
 
 TEST(UnitExpression, BinaryAdd)
 {
-    const ASMSymbolTable symbols;
+    const AssemblerSymbols symbols;
 
     ASTExpression lhs{ ASTNumberExpr{10}, 0 };
     ASTExpression rhs{ ASTNumberExpr{5}, 0 };
@@ -62,7 +62,7 @@ TEST(UnitExpression, BinaryAdd)
 
 TEST(UnitExpression, DivisionByZero)
 {
-    const ASMSymbolTable symbols;
+    const AssemblerSymbols symbols;
 
     ASTExpression lhs{ ASTNumberExpr{10}, 0 };
     ASTExpression rhs{ ASTNumberExpr{0}, 0 };

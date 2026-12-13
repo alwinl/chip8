@@ -21,7 +21,7 @@
 #include <cassert>
 
 uint16_t evaluate_expression(const ASTExpression &expr,
-                             const ASMSymbolTable &symbols) {
+                             const AssemblerSymbols &symbols) {
   return std::visit(
       [&](auto &&expression) -> uint16_t {
         using T = std::decay_t<decltype(expression)>;

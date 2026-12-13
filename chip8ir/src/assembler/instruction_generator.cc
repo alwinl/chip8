@@ -25,7 +25,7 @@
 
 namespace {
 
-	using InstructionGenerator = std::unordered_map< std::string, std::function<Instruction( const ASTInstruction&, const ASMSymbolTable& )> >;
+	using InstructionGenerator = std::unordered_map< std::string, std::function<Instruction( const ASTInstruction&, const AssemblerSymbols& )> >;
 
 	bool is_register( const ASTExpression& expr )
 	{
@@ -78,7 +78,7 @@ namespace {
 		return Reg{ static_cast<uint8_t>(index) };
 	}
 
-	Addr parse_addr( const ASTExpression& expr, const ASMSymbolTable &symbols )
+	Addr parse_addr( const ASTExpression& expr, const AssemblerSymbols &symbols )
 	{
 		auto val = evaluate_expression( expr, symbols );
 		if (val > 0xFFF)
@@ -87,7 +87,7 @@ namespace {
 		return Addr{ val };
 	}
 
-	Imm parse_imm( const ASTExpression& expr, const ASMSymbolTable &symbols )
+	Imm parse_imm( const ASTExpression& expr, const AssemblerSymbols &symbols )
 	{
 		auto val = evaluate_expression( expr, symbols );
 		if (val > 0xFF)
@@ -96,7 +96,7 @@ namespace {
 		return Imm{ static_cast<uint8_t>(val) };
 	}
 
-	Nibble parse_nibble( const ASTExpression& expr, const ASMSymbolTable &symbols )
+	Nibble parse_nibble( const ASTExpression& expr, const AssemblerSymbols &symbols )
 	{
 		auto val = evaluate_expression( expr, symbols );
 		if (val > 0xF)
@@ -109,93 +109,93 @@ namespace {
 	{
 		static const InstructionGenerator generators =
 		{
-			{ "NOP",  []( const ASTInstruction &/*ast_inst*/, const ASMSymbolTable &/*symbols*/ ) {
+			{ "NOP",  []( const ASTInstruction &/*ast_inst*/, const AssemblerSymbols &/*symbols*/ ) {
 				return Instruction::make_nop();
 			} },
 
-			{ "CLS",  []( const ASTInstruction &/*ast_inst*/, const ASMSymbolTable &/*symbols*/ ) {
+			{ "CLS",  []( const ASTInstruction &/*ast_inst*/, const AssemblerSymbols &/*symbols*/ ) {
 				return Instruction::make_clear();
 			} },
 
-			{ "RET",  []( const ASTInstruction &/*ast_inst*/, const ASMSymbolTable &/*symbols*/ ) {
+			{ "RET",  []( const ASTInstruction &/*ast_inst*/, const AssemblerSymbols &/*symbols*/ ) {
 				return Instruction::make_return();
 			} },
 
-			{ "CALL", []( const ASTInstruction &ast_inst, const ASMSymbolTable &symbols ) {
+			{ "CALL", []( const ASTInstruction &ast_inst, const AssemblerSymbols &symbols ) {
 				require_operand_count( ast_inst, 1 );
 				return Instruction::make_call( parse_addr( ast_inst.operands[0], symbols ));
 			} },
 
-			{ "OR",   []( const ASTInstruction &ast_inst, const ASMSymbolTable &/*symbols*/ ) {
+			{ "OR",   []( const ASTInstruction &ast_inst, const AssemblerSymbols &/*symbols*/ ) {
 				require_operand_count( ast_inst, 2 );
 				return Instruction::make_or( parse_reg( ast_inst.operands[0] ), parse_reg( ast_inst.operands[1] ));
 			} },
 
-			{ "AND",  []( const ASTInstruction &ast_inst, const ASMSymbolTable &/*symbols*/ ) {
+			{ "AND",  []( const ASTInstruction &ast_inst, const AssemblerSymbols &/*symbols*/ ) {
 				require_operand_count( ast_inst, 2 );
 				return Instruction::make_and( parse_reg( ast_inst.operands[0] ), parse_reg( ast_inst.operands[1] ));
 			} },
 
-			{ "XOR",  []( const ASTInstruction &ast_inst, const ASMSymbolTable &/*symbols*/ ) {
+			{ "XOR",  []( const ASTInstruction &ast_inst, const AssemblerSymbols &/*symbols*/ ) {
 				require_operand_count( ast_inst, 2 );
 				return Instruction::make_xor( parse_reg( ast_inst.operands[0] ), parse_reg( ast_inst.operands[1] ));
 			} },
 
-			{ "SUB",  []( const ASTInstruction &ast_inst, const ASMSymbolTable &/*symbols*/ ) {
+			{ "SUB",  []( const ASTInstruction &ast_inst, const AssemblerSymbols &/*symbols*/ ) {
 				require_operand_count( ast_inst, 2 );
 				return Instruction::make_sub( parse_reg( ast_inst.operands[0] ), parse_reg( ast_inst.operands[1] ));
 			} },
 
-			{ "SHR",  []( const ASTInstruction &ast_inst, const ASMSymbolTable &/*symbols*/ ) {
+			{ "SHR",  []( const ASTInstruction &ast_inst, const AssemblerSymbols &/*symbols*/ ) {
 				require_operand_count( ast_inst, 2 );
 				return Instruction::make_shift_right( parse_reg( ast_inst.operands[0] ), parse_reg( ast_inst.operands[1] ));
 			} },
 
-			{ "SUBN", []( const ASTInstruction &ast_inst, const ASMSymbolTable &/*symbols*/ ) {
+			{ "SUBN", []( const ASTInstruction &ast_inst, const AssemblerSymbols &/*symbols*/ ) {
 				require_operand_count( ast_inst, 2 );
 				return Instruction::make_subn( parse_reg( ast_inst.operands[0] ), parse_reg( ast_inst.operands[1] ));
 			} },
 
-			{ "SHL",  []( const ASTInstruction &ast_inst, const ASMSymbolTable &/*symbols*/ ) {
+			{ "SHL",  []( const ASTInstruction &ast_inst, const AssemblerSymbols &/*symbols*/ ) {
 				require_operand_count( ast_inst, 2 );
 				return Instruction::make_shift_left( parse_reg( ast_inst.operands[0] ), parse_reg( ast_inst.operands[1] ));
 			} },
 
-			{ "RND",  []( const ASTInstruction &ast_inst, const ASMSymbolTable &symbols ) {
+			{ "RND",  []( const ASTInstruction &ast_inst, const AssemblerSymbols &symbols ) {
 				require_operand_count( ast_inst, 2 );
 				return Instruction::make_rnd( parse_reg( ast_inst.operands[0] ), parse_imm( ast_inst.operands[1], symbols ) );
 			} },
 
-			{ "DRW",  []( const ASTInstruction &ast_inst, const ASMSymbolTable &symbols ) {
+			{ "DRW",  []( const ASTInstruction &ast_inst, const AssemblerSymbols &symbols ) {
 				require_operand_count( ast_inst, 3 );
 				return Instruction::make_drw( parse_reg( ast_inst.operands[0] ), parse_reg( ast_inst.operands[1] ), parse_nibble( ast_inst.operands[2], symbols ));
 			} },
 
-			{ "SKP",  []( const ASTInstruction &ast_inst, const ASMSymbolTable &/*symbols*/ ) {
+			{ "SKP",  []( const ASTInstruction &ast_inst, const AssemblerSymbols &/*symbols*/ ) {
 				require_operand_count( ast_inst, 1 );
 				return Instruction::make_skip_if_key( parse_reg( ast_inst.operands[0] ) );
 			} },
 
-			{ "SKNP", []( const ASTInstruction &ast_inst, const ASMSymbolTable &/*symbols*/ ) {
+			{ "SKNP", []( const ASTInstruction &ast_inst, const AssemblerSymbols &/*symbols*/ ) {
 				require_operand_count( ast_inst, 1 );
 				return Instruction::make_skip_not_key( parse_reg( ast_inst.operands[0] ) );
 			} },
 
-			{ "SNE",  []( const ASTInstruction &ast_inst, const ASMSymbolTable &symbols ) {
+			{ "SNE",  []( const ASTInstruction &ast_inst, const AssemblerSymbols &symbols ) {
 				require_operand_count( ast_inst, 2 );
 				return ( is_register( ast_inst.operands[1] ) ) ?
 					Instruction::make_skip_neq( parse_reg( ast_inst.operands[0] ), parse_reg( ast_inst.operands[1] ) ) :
 					Instruction::make_skip_neq( parse_reg( ast_inst.operands[0] ), parse_imm( ast_inst.operands[1], symbols ) );
 			} },
 
-			{ "SE", []( const ASTInstruction &ast_inst, const ASMSymbolTable &symbols ) {
+			{ "SE", []( const ASTInstruction &ast_inst, const AssemblerSymbols &symbols ) {
 				require_operand_count( ast_inst, 2 );
 				return ( is_register( ast_inst.operands[1] ) ) ?
 					Instruction::make_skip_eq( parse_reg( ast_inst.operands[0] ), parse_reg( ast_inst.operands[1] ) ) :
 					Instruction::make_skip_eq( parse_reg( ast_inst.operands[0] ), parse_imm( ast_inst.operands[1], symbols ) );
 			} },
 
-			{ "JP", []( const ASTInstruction &ast_inst, const ASMSymbolTable &symbols ) {
+			{ "JP", []( const ASTInstruction &ast_inst, const AssemblerSymbols &symbols ) {
 
 				if( ast_inst.operands.empty() )
 					throw std::runtime_error("Need at least one operand in JP statement");
@@ -209,7 +209,7 @@ namespace {
 				return Instruction::make_jump( parse_addr( ast_inst.operands[0], symbols ));
 			} },
 
-			{ "ADD", []( const ASTInstruction &ast_inst, const ASMSymbolTable &symbols ) {
+			{ "ADD", []( const ASTInstruction &ast_inst, const AssemblerSymbols &symbols ) {
 
 				require_operand_count( ast_inst, 2 );
 
@@ -219,7 +219,7 @@ namespace {
 					Instruction::make_add( parse_reg( ast_inst.operands[0] ), parse_reg( ast_inst.operands[1] ) ) :
 					Instruction::make_add( parse_reg( ast_inst.operands[0] ), parse_imm( ast_inst.operands[1], symbols ));
 			} },
-			{ "LD", []( const ASTInstruction &ast_inst, const ASMSymbolTable &symbols ) {
+			{ "LD", []( const ASTInstruction &ast_inst, const AssemblerSymbols &symbols ) {
 
 				require_operand_count( ast_inst, 2 );
 
@@ -249,7 +249,7 @@ namespace {
 	}
 } // namespace
 
-Instruction generate_instruction( const ASTInstruction& instruction, const ASMSymbolTable& symbols )
+Instruction generate_instruction( const ASTInstruction& instruction, const AssemblerSymbols& symbols )
 {
     static const auto& generators = get_instruction_generators();
 

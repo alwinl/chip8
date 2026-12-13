@@ -17,42 +17,31 @@
  * MA 02110-1301, USA.
  */
 
-#include "assembler/symbol_table.h"
+#include "assembler/assembler_symbols.h"
 
 #include <stdexcept>
 
-void ASMSymbolTable::define_label( std::string name, uint16_t address )
+void AssemblerSymbols::define_label( std::string name, uint16_t address )
 {
-	if( constants.find( name) != constants.end() || label_address.find( name) != label_address.end() )
-		return;
-
-	address_label.insert( std::make_pair( address, name ));
-	label_address.insert( std::make_pair( name, address ));
+	table.define_label( name, address );
 }
 
-void ASMSymbolTable::define_constant( std::string name, uint16_t value )
+void AssemblerSymbols::define_constant( std::string name, uint16_t value )
 {
-	if( constants.find( name) != constants.end() || label_address.find( name) != label_address.end() )
+	if( constants.find( name) != constants.end() )
 		return;
 
 	constants.insert( std::make_pair( name, value ));
 }
 
-uint16_t ASMSymbolTable::get_value( const std::string& name ) const
+uint16_t AssemblerSymbols::get_value( const std::string& name ) const
 {
 	if( auto it = constants.find( name); it != constants.end() )
 		return it->second;
 
-	if( auto it = label_address.find( name); it != label_address.end() )
-		return it->second;
+	uint16_t address = table.get_address( name );
+	if( address != (uint16_t)-1 )
+		return address;
 
 	throw std::runtime_error("Undefined symbol: " + name);
-}
-
-std::string ASMSymbolTable::get_label( uint16_t address ) const
-{
-	if( auto it = address_label.find( address); it != address_label.end() )
-		return it->second;
-
-	return "";
 }

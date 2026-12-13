@@ -24,9 +24,9 @@
 #include "instruction_generator.h"
 #include "expression.h"
 
-ASMSymbolTable collect_symbols( const ASTProgram& program )
+AssemblerSymbols collect_symbols( const ASTProgram& program )
 {
-	ASMSymbolTable symbols{};
+	AssemblerSymbols symbols{};
 	uint16_t address = 0x200;
 
 	for( const ASTElement& element : program ) {
@@ -74,7 +74,7 @@ ASMSymbolTable collect_symbols( const ASTProgram& program )
 	return symbols;
 }
 
-IRProgram generate_ir( const ASTProgram& program, const ASMSymbolTable& symbols )
+IRProgram generate_ir( const ASTProgram& program, const AssemblerSymbols& symbols )
 {
 	IRProgram int_rep{};
 	uint16_t address = 0x200;
@@ -126,8 +126,8 @@ IRProgram generate_ir( const ASTProgram& program, const ASMSymbolTable& symbols 
 
 IRBundle generate_ir_bundle( const ASTProgram& program, std::string program_name )
 {
-	const ASMSymbolTable symbols = collect_symbols( program );
+	AssemblerSymbols symbols = collect_symbols( program );
 	IRProgram int_rep = generate_ir( program, symbols );
 
-	return { program_name, std::move(int_rep), std::make_unique<ASMSymbolTable>(symbols) };
+	return { program_name, std::move(int_rep), std::make_unique<SymbolTable>( symbols.build_table() ) };
 }
