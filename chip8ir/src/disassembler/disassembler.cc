@@ -33,7 +33,7 @@
 
 namespace {
 
-	void collect_instructions( std::vector<IRElement>& elements, DisasmMemory& memory, DisasmSymbolTable& symbols )
+	void collect_instructions( std::vector<IRElement>& elements, DisasmMemory& memory, DisassemblerSymbols& symbols )
 	{
 		std::stack<uint16_t> address_stack;
 		std::unordered_set<uint16_t> decoded_instructions;
@@ -87,7 +87,7 @@ namespace {
 			 */
 			for( auto table_address : table_addresses ) {
 
-				while( memory.contains(table_address) && symbols.get_label(table_address).empty() ) {
+				while( memory.contains(table_address) && symbols.build_table().get_label(table_address).empty() ) {
 
 					address_stack.push( table_address );
 					table_address += 2;
@@ -96,7 +96,7 @@ namespace {
 		}
 	}
 
-	void collect_data_bytes( std::vector<IRElement>& elements, DisasmMemory& memory, const DisasmSymbolTable& symbols )
+	void collect_data_bytes( std::vector<IRElement>& elements, DisasmMemory& memory, const SymbolTable& symbols )
 	{
 		std::vector<uint8_t> datarun;
 		uint16_t run_start = 0;
@@ -135,11 +135,6 @@ namespace {
 		flush();
 	}
 
-	void sort_symbols( DisasmSymbolTable& symbols )
-	{
-		symbols.sort_vectors();
-	}
-
 	void sort_elements( std::vector<IRElement>& elements )
 	{
 		std::sort( elements.begin(), elements.end(),
@@ -159,16 +154,14 @@ namespace disassembler
 	IRBundle build_ir( std::istream& is, std::string program_name, uint16_t start_address )
 	{
 		DisasmMemory memory{ is, start_address };
-		DisasmSymbolTable symbols;
+		DisassemblerSymbols symbols;
 		IRProgram ir_rep{ start_address, {} };
 
 		collect_instructions( ir_rep.elements, memory, symbols );
-		sort_symbols( symbols );
-
-		collect_data_bytes( ir_rep.elements, memory, symbols );
+		collect_data_bytes( ir_rep.elements, memory, symbols.build_table() );
 		sort_elements( ir_rep.elements );
 
-		return { program_name, std::move(ir_rep), std::make_unique<DisasmSymbolTable>(symbols) };
+		return { program_name, std::move(ir_rep), std::make_unique<SymbolTable>(symbols.build_table()) };
 	}
 
 } // namespace disassembler

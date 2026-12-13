@@ -1,5 +1,5 @@
 /*
- * symbol_table.cc Copyright 2026 Alwin Leerling dna.leerling@gmail.com
+ * disassembler_symbols.cc Copyright 2026 Alwin Leerling dna.leerling@gmail.com
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,12 +23,14 @@
 #include <cassert>
 #include <memory>
 
-void DisasmSymbolTable::define_label( eSymbolKind kind, uint16_t address )
+void DisassemblerSymbols::define_label( eSymbolKind kind, uint16_t address )
 {
 	symbol_lists[kind].push_back( address );
+
+	sorted = false;
 }
 
-void DisasmSymbolTable::sort_vectors()
+void DisassemblerSymbols::generate_new_table()
 {
 	static constexpr std::array<const char *,eSymbolKind::COUNT> prefixes{ "DATA", "FUNC", "LABEL" };
 
@@ -37,27 +39,30 @@ void DisasmSymbolTable::sort_vectors()
 		symbol_list.erase( std::unique( symbol_list.begin(), symbol_list.end()), symbol_list.end() );
 	}
 
+	SymbolTable new_table;
+
 	for( std::size_t kind = 0; kind < eSymbolKind::COUNT; ++ kind ) {
 
 		std::size_t idx = 0;
 
 		for( uint16_t address : symbol_lists[kind] ) {
-			if( address_label.find( address ) == address_label.end() ) {
+			if( new_table.get_label( address ).empty() ) {
 				std::string name = std::string( prefixes[kind] ) + 	std::to_string(idx);
-				address_label.insert( std::make_pair( address, name ));
+				new_table.define_label( name, address );
 				++idx;
 			}
 		}
 	}
+
+	table = new_table;
+
 	sorted = true;
 }
 
-std::string DisasmSymbolTable::get_label( uint16_t address ) const
+SymbolTable& DisassemblerSymbols::build_table()
 {
-	assert( sorted );
+	if( ! sorted)
+		generate_new_table();
 
-	if( auto it = address_label.find( address); it != address_label.end() )
-		return it->second;
-
-	return "";
+	return table;
 }

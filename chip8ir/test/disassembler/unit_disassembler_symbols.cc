@@ -19,89 +19,48 @@
 
 #include <gtest/gtest.h>
 
-#include "ir/chip8ir.h"
+// #include "ir/chip8ir.h"
 #include "disassembler/disassembler_symbols.h"
 
 TEST(UnitSymbolTable, add_single_target)
 {
-    DisasmSymbolTable symbols;
+    DisassemblerSymbols symbols;
 
     symbols.define_label( JUMP, 0x234 );
-    symbols.sort_vectors();
 
-    EXPECT_EQ(symbols.get_label(0x234), "LABEL0");
+    EXPECT_EQ(symbols.build_table().get_label(0x234), "LABEL0");
 }
 
 TEST(UnitSymbolTable, multiple_targets_same_kind)
 {
-    DisasmSymbolTable symbols;
+    DisassemblerSymbols symbols;
 
     symbols.define_label( SUBROUTINE, 0x300 );
     symbols.define_label( SUBROUTINE, 0x200 );
     symbols.define_label( SUBROUTINE, 0x280 );
 
-    symbols.sort_vectors();
-
-    EXPECT_EQ(symbols.get_label(0x200), "FUNC0");
-    EXPECT_EQ(symbols.get_label(0x280), "FUNC1");
-    EXPECT_EQ(symbols.get_label(0x300), "FUNC2");
+    EXPECT_EQ(symbols.build_table().get_label(0x200), "FUNC0");
+    EXPECT_EQ(symbols.build_table().get_label(0x280), "FUNC1");
+    EXPECT_EQ(symbols.build_table().get_label(0x300), "FUNC2");
 }
 
 TEST(UnitSymbolTable, duplicate_targets_are_removed)
 {
-    DisasmSymbolTable symbols;
+    DisassemblerSymbols symbols;
 
     symbols.define_label( JUMP, 0x234 );
     symbols.define_label( JUMP, 0x234 );
     symbols.define_label( JUMP, 0x234 );
 
-    symbols.sort_vectors();
-
-    EXPECT_EQ(symbols.get_label(0x234), "LABEL0");
+    EXPECT_EQ(symbols.build_table().get_label(0x234), "LABEL0");
 }
 
-TEST(UnitSymbolTable, same_address_different_kinds)
+TEST(UnitSymbolTable, subroutine_takes_precedence_over_jump)
 {
-    DisasmSymbolTable symbols;
+    DisassemblerSymbols symbols;
 
     symbols.define_label( JUMP, 0x400 );
     symbols.define_label( SUBROUTINE, 0x400 );
 
-    symbols.sort_vectors();
-
-    EXPECT_EQ(symbols.get_label(0x400), "FUNC0"); // SUBROUTINE checked first?
+    EXPECT_EQ(symbols.build_table().get_label(0x400), "FUNC0"); // SUBROUTINE checked first?
 }
-
-TEST(UnitSymbolTable, unknown_address_returns_empty)
-{
-    DisasmSymbolTable symbols;
-
-    symbols.define_label( JUMP, 0x200 );
-    symbols.sort_vectors();
-
-    EXPECT_EQ(symbols.get_label(0x201), "");
-}
-
-// TEST(UnitSymbolTable, indexed_list_contents)
-// {
-//     DisasmSymbolTable symbols;
-
-//     symbols.add( INDEXED, 0x300 );
-//     symbols.add( INDEXED, 0x200 );
-//     symbols.add( INDEXED, 0x200 );
-
-//     symbols.sort_vectors();
-
-//     auto list = symbols.get_index_list();
-//     ASSERT_EQ(list.size(), 2);
-//     EXPECT_EQ(list[0], 0x200);
-//     EXPECT_EQ(list[1], 0x300);
-// }
-
-// #ifndef NDEBUG
-// TEST(UnitSymbolTable, get_label_without_sort_asserts)
-// {
-//     symbols.add(DecodedSymbol{0x200, JUMP});
-//     EXPECT_DEATH(symbols.get_label(0x200), ".*");
-// }
-// #endif

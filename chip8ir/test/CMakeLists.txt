@@ -25,6 +25,7 @@ add_executable(
 	ir/unit_asm_emitter.cc
 	ir/unit_cfg_emitter.cc
 	ir/unit_instruction.cc
+	ir/unit_symbol_table.cc
 	ir/unit_decoder.cc
 	ir/unit_encoder.cc
 	ir/int_irprogram.cc
@@ -42,8 +43,8 @@ add_executable(
 	assembler/unit_expression.cc
 	assembler/unit_symbol_table.cc
 	assembler/unit_instruction_generator.cc
-	assembler/int_assembler.cc
 	assembler/unit_symbol_collector.cc
+	assembler/int_assembler.cc
 )
 
 target_link_libraries( assembler_test PRIVATE gtest gtest_main chip8::ir )
@@ -51,7 +52,7 @@ target_link_libraries( assembler_test PRIVATE gtest gtest_main chip8::ir )
 add_executable(
 	disassembler_test
 
-	disassembler/unit_symbol_table.cc
+	disassembler/unit_disassembler_symbols.cc
 	disassembler/unit_memory.cc
 	disassembler/int_disassembler.cc
 )
