@@ -21,12 +21,10 @@
 
 #include <cassert>
 
-#include "ir/chip8formats.h"
-
 class DisasmMemory
 {
 public:
-    DisasmMemory(std::istream& is, uint16_t start_at = 0x200)
+    DisasmMemory( std::istream& is, uint16_t start_at = 0x200 )
 		: origin(start_at), image{ std::istreambuf_iterator<char>(is), std::istreambuf_iterator<char>() }
 	{
 		instruction_flag.assign( image.size(), false );

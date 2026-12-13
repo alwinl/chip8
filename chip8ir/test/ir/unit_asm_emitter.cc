@@ -18,8 +18,13 @@
  */
 #include <gtest/gtest.h>
 
-#include "ir/asm_emitter.h"
 #include <map>
+#include <cstdint>
+
+#include "ir/asm_emitter.h"
+#include <ir/symbol_table.h>
+#include "ir/chip8ir.h"
+#include "ir/ir_bundle.h"
 
 class ASMEmitterTestResolver : public ILabelResolver
 {
@@ -56,7 +61,7 @@ TEST(UnitASMEmitter, manual_visual_inspection)
 		// ASMEmitter emitter;
 		// emitter.configure( { "Test program" } );
 
-		asm_emitter::emit( std::cout, bundle, "Test program", asm_emitter::OutputMode::Listing );
+		asm_emitter::emit( std::cout, bundle, asm_emitter::OutputMode::Listing );
 
 		std::cout << "=============================\n";
 	}
@@ -65,7 +70,7 @@ TEST(UnitASMEmitter, manual_visual_inspection)
 		// ASMEmitter emitter;
 		// emitter.configure( { "Test program (assembly)" } );
 
-		asm_emitter::emit(std::cout, bundle, "Test program (assembly)", asm_emitter::OutputMode::Assembly );
+		asm_emitter::emit(std::cout, bundle, asm_emitter::OutputMode::Assembly );
 
 		std::cout << "=============================\n";
 	}
@@ -134,10 +139,10 @@ TEST(UnitASMEmitter, all_opcodes_visual_inspection)
 
     // Emit full and clean versions
     std::cout << "\n===== ASM EMITTER OUTPUT =====\n";
-    asm_emitter::emit(std::cout, bundle, "All opcodes test", asm_emitter::OutputMode::Listing);
+    asm_emitter::emit(std::cout, bundle, asm_emitter::OutputMode::Listing);
     std::cout << "=============================\n";
 
     std::cout << "\n===== ASM EMITTER OUTPUT (clean) =====\n";
-    asm_emitter::emit(std::cout, bundle, "All opcodes test (assembly)", asm_emitter::OutputMode::Assembly);
+    asm_emitter::emit(std::cout, bundle, asm_emitter::OutputMode::Assembly);
     std::cout << "=============================\n";
 }

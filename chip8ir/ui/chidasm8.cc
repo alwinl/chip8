@@ -39,7 +39,7 @@ int main( int argc, char ** argv )
 		const IRBundle bundle = disassembler::build_ir( is, args.get_output_name(), args.get_origin() );
 
 		std::ofstream os( args.get_output_name() );
-		asm_emitter::emit( os, bundle, args.get_source_name(), args.is_clean() ? asm_emitter::OutputMode::Assembly : asm_emitter::OutputMode::Listing );
+		asm_emitter::emit( os, bundle, args.is_clean() ? asm_emitter::OutputMode::Assembly : asm_emitter::OutputMode::Listing );
 
 		if( !args.get_uml_name().empty() ) {
 			std::ofstream plantuml_file(args.get_uml_name());

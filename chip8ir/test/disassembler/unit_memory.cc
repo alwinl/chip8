@@ -19,6 +19,8 @@
 
 #include <gtest/gtest.h>
 
+#include "ir/chip8formats.h"
+
 #include "disassembler/memory.h"
 #include "disassembler/vectorstream.h"
 

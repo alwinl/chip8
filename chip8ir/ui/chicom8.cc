@@ -43,7 +43,7 @@ int main( int argc, char ** argv )
 
 		if( !args.get_listing_name().empty() ) {
 			std::ofstream listing_os( args.get_listing_name() );
-			asm_emitter::emit( listing_os, bundle, args.get_input_name(), asm_emitter::OutputMode::Listing );
+			asm_emitter::emit( listing_os, bundle, asm_emitter::OutputMode::Listing );
 		}
     }
 

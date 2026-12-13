@@ -21,6 +21,9 @@
 
 #include "ir/asm_emitter.h"
 
+#include "ir/ir_bundle.h"
+
+
 namespace
 {
 	struct EmitContext {
@@ -182,7 +185,7 @@ namespace
 } // namespace
 namespace asm_emitter
 {
-	void emit( std::ostream& os, const IRBundle& bundle, std::string bin_name, OutputMode mode )
+	void emit( std::ostream& os, const IRBundle& bundle, OutputMode mode )
 	{
 		auto * resolver = bundle.resolver.get();
 

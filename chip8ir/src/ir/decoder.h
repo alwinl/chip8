@@ -19,10 +19,11 @@
 
 #pragma once
 
+#include <cstdint>
+#include <vector>
 #include <array>
 
-#include "ir/chip8ir.h"
-// #include "ir/symbol_table.h"
+#include "ir/chip8instruction.h"
 
 using AddressList = std::vector<uint16_t>;
 
