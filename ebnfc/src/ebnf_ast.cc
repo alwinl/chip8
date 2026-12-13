@@ -109,7 +109,7 @@ bool equals_vector( const std::vector<T>& lhs, const std::vector<T>& rhs )
     if (lhs.size() != rhs.size())
         return false;
 
-    for( size_t i = 0; i < lhs.size(); ++i )
+    for( std::size_t i = 0; i < lhs.size(); ++i )
         if( !equals( lhs[i], rhs[i] ) )
             return false;
 
@@ -122,7 +122,7 @@ bool equals_vector( const std::vector<std::unique_ptr<T>>& lhs, const std::vecto
     if (lhs.size() != rhs.size())
         return false;
 
-    for( size_t i = 0; i < lhs.size(); ++i )
+    for( std::size_t i = 0; i < lhs.size(); ++i )
         if( !equals( lhs[i], rhs[i] ) )
             return false;
 
@@ -173,7 +173,7 @@ bool equals( const SyntaxTree& lhs, const SyntaxTree& rhs )
     if (lhs.rules.size() != rhs.rules.size())
         return false;
 
-    for( size_t i = 0; i < lhs.rules.size(); ++i )
+    for( std::size_t i = 0; i < lhs.rules.size(); ++i )
         if( ! equals( lhs.rules[i], rhs.rules[i]) )
             return false;
 

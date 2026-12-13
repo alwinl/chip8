@@ -97,7 +97,7 @@ IRProgram generate_ir( const ASTProgram& program, const AssemblerSymbols& symbol
 
 					std::vector<uint8_t> byte_run;
 
-					for( size_t i = 0; i < body.args.size(); ++i )
+					for( std::size_t i = 0; i < body.args.size(); ++i )
 						byte_run.emplace_back( evaluate_expression( body.args[i], symbols ));
 
 					int_rep.elements.emplace_back( IRDataBlock {address, byte_run } );

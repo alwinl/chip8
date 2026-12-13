@@ -21,7 +21,6 @@
 
 #include <string>
 #include <vector>
-// #include <ostream>
 
 struct ASMToken
 {
@@ -29,8 +28,8 @@ struct ASMToken
 
     Type type;
     std::string lexeme;
-    size_t line;
-    size_t column;
+    std::size_t line;
+    std::size_t column;
 };
 
 using ASMTokens = std::vector<ASMToken>;

@@ -63,14 +63,14 @@ namespace {
 		ASMTokens::const_iterator cursor;
 
 		ASTElement parse_line();
-		ASTExpressions parse_expressions( size_t line );
+		ASTExpressions parse_expressions( std::size_t line );
 		ASTExpression parse_expression();
 		ASTExpression parse_additive();
 		ASTExpression parse_multiplicative();
 		ASTExpression parse_primary();
 
 		ASMToken consume( ASMToken::Type type, const std::string& lexeme, const std::string& message );
-		bool end_of_current_line( size_t start_line );
+		bool end_of_current_line( std::size_t start_line );
 		bool match( ASMToken::Type type, std::string lexeme = "" );
 		void forward_cursor();
 		const ASMToken& peek() { return (cursor != tokens->end()) ? *cursor : tokens->back(); }
@@ -147,7 +147,7 @@ namespace {
 		return element;
 	}
 
-	ASTExpressions ASMParser::parse_expressions(size_t line)
+	ASTExpressions ASMParser::parse_expressions( std::size_t line )
 	{
 		ASTExpressions args;
 
@@ -222,7 +222,7 @@ namespace {
 	{
 		if( match(ASMToken::Type::NUMBER) )
 		{
-			const size_t col = cursor->column;
+			const std::size_t col = cursor->column;
 			const std::string lexeme = consume( ASMToken::Type::NUMBER, "", "Expected number" ).lexeme;
 
 			uint64_t tmp = 0;
@@ -246,7 +246,7 @@ namespace {
 
 		if( match(ASMToken::Type::IDENTIFIER) )
 		{
-			const size_t col = cursor->column;
+			const std::size_t col = cursor->column;
 			const std::string lexeme = consume( ASMToken::Type::IDENTIFIER, "", "Expected identifier" ).lexeme;
 			return ASTExpression{ ASTIdentifierExpr{ lexeme }, col };
 		}
@@ -269,7 +269,7 @@ namespace {
 			+ ": Parse error: " + message + " (expected '" + lexeme + "', got '" + peek().lexeme + "')" );
 	}
 
-	bool ASMParser::end_of_current_line(size_t start_line)
+	bool ASMParser::end_of_current_line( std::size_t start_line )
 	{
 		return match(ASMToken::Type::END_OF_INPUT) || peek().line != start_line;
 	}

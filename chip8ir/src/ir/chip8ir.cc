@@ -43,7 +43,7 @@ bool operator==( const IRDataBlock& lhs, const IRDataBlock& rhs )
 	if( lhs.bytes.size() != rhs.bytes.size() )
 		return false;
 
-	for( size_t i = 0; i < lhs.bytes.size(); ++i )
+	for( std::size_t i = 0; i < lhs.bytes.size(); ++i )
 		if( lhs.bytes[i] != rhs.bytes[i] )
 			return false;
 
@@ -74,7 +74,7 @@ bool operator==( const IRProgram& lhs, const IRProgram& rhs )
 	if( lhs.elements.size() != rhs.elements.size() )
 		return false;
 
-	for( size_t i = 0; i < lhs.elements.size(); ++i )
+	for( std::size_t i = 0; i < lhs.elements.size(); ++i )
 		if( lhs.elements[i] != rhs.elements[i] )
 			return false;
 

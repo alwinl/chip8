@@ -37,9 +37,9 @@ void DisasmSymbolTable::sort_vectors()
 		symbol_list.erase( std::unique( symbol_list.begin(), symbol_list.end()), symbol_list.end() );
 	}
 
-	for( size_t kind = 0; kind < eSymbolKind::COUNT; ++ kind ) {
+	for( std::size_t kind = 0; kind < eSymbolKind::COUNT; ++ kind ) {
 
-		size_t idx = 0;
+		std::size_t idx = 0;
 
 		for( uint16_t address : symbol_lists[kind] ) {
 			if( address_label.find( address ) == address_label.end() ) {

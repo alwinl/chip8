@@ -72,8 +72,8 @@ void init_test_buffer()
 {
 	uint8_t content = 0x55;
 
-	for( size_t row = 0; row < 32; ++row ) {
-		for( size_t col = 0; col < 64/8; ++col )
+	for( std::size_t row = 0; row < 32; ++row ) {
+		for( std::size_t col = 0; col < 64/8; ++col )
 			test_buffer[row * 64/8 + col] = content;
 		content = (content == 0x55) ? 0xAA : 0x55;
 	}
@@ -120,7 +120,7 @@ std::string load_file( Chip8& device, std::string file_path )
 
     file.seekg( 0, std::ios::beg );
 
-	std::vector<uint8_t> buffer(static_cast<size_t>(size));
+	std::vector<uint8_t> buffer( static_cast<std::size_t>(size) );
     if( size > 0 && !file.read( reinterpret_cast<char*>(buffer.data()), size) )
         return "Failed to read file contents: " + file_path;
 

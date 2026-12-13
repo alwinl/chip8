@@ -47,7 +47,7 @@ public:
 	Chip8() = default;
 
 	void set_quirk_type( eQuirkType type );
-	void set_program( uint8_t * mem, size_t size );
+	void set_program( uint8_t * mem, std::size_t size );
 	void set_interrupt( bool on );
 	void set_keys_state( uint16_t new_state );
 	void decrease_timers();

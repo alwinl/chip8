@@ -63,7 +63,7 @@ void Chip8::set_quirk_type( eQuirkType type )
 	}
 }
 
-void Chip8::set_program( uint8_t *mem, size_t size )
+void Chip8::set_program( uint8_t *mem, std::size_t size )
 {
 	static std::array<uint8_t, 80> font = {
 		/* 0 */ 0xF0, 0x90, 0x90, 0x90, 0xF0,

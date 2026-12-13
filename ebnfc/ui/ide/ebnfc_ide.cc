@@ -477,7 +477,7 @@ void draw_graph_panel(IdeState& state)
     std::unordered_map<std::string, ImVec2> centers;
     centers.reserve( state.graph_nodes.size() );
 
-    for( size_t i = 0; i < state.graph_nodes.size(); ++i ) {
+    for( std::size_t i = 0; i < state.graph_nodes.size(); ++i ) {
 
         const int row = static_cast<int>(i) / columns;
         const int column = static_cast<int>(i) % columns;
@@ -516,7 +516,7 @@ void draw_graph_panel(IdeState& state)
         }
     }
 
-    for (size_t i = 0; i < state.graph_nodes.size(); ++i) {
+    for( std::size_t i = 0; i < state.graph_nodes.size(); ++i ) {
         const int row = static_cast<int>(i) / columns;
         const int column = static_cast<int>(i) % columns;
         const ImVec2 top_left(origin.x + column * (node_width + gap),

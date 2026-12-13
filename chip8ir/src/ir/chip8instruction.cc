@@ -106,7 +106,7 @@ bool operator==(const Instruction& lhs, const Instruction& rhs)
     if( lhs.operand_count_ != rhs.operand_count_ )
         return false;
 
-    for( size_t i = 0; i < lhs.operand_count_; ++i )
+    for( std::size_t i = 0; i < lhs.operand_count_; ++i )
 		if( !(lhs.operands_[i] == rhs.operands_[i]) )
 			return false;
 
@@ -144,7 +144,7 @@ std::ostream& operator<<(std::ostream& os, const Operand& operand)
 
 std::ostream& operator<<(std::ostream& os, const Instruction& instr)
 {
-    os << "Opcode: " << base.at(static_cast<size_t>(instr.opcode())).mnemonic;
+    os << "Opcode: " << base.at(static_cast<std::size_t>(instr.opcode())).mnemonic;
     os << " Operands: [";
 
     bool first = true;
@@ -165,13 +165,13 @@ std::ostream& operator<<(std::ostream& os, const Instruction& instr)
 
 uint16_t Instruction::to_binary( ) const
 {
-	const auto& op_data = base.at(static_cast<size_t>(opcode_));
+	const auto& op_data = base.at(static_cast<std::size_t>(opcode_));
 
 	assert( operand_count_ == op_data.op_count );
 
 	uint16_t result = op_data.base;
 
-	for( size_t idx = 0; idx < op_data.op_count; ++idx ) {
+	for( std::size_t idx = 0; idx < op_data.op_count; ++idx ) {
 
 		const auto shift = op_data.operands[idx].shift_by;
 

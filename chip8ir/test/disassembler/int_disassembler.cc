@@ -132,7 +132,7 @@ TEST(IntDisassembler, no_overlapping_elements)
                 EXPECT_TRUE(covered.insert(e.address).second);
                 EXPECT_TRUE(covered.insert(e.address + 1).second);
             } else {
-                for (size_t i = 0; i < e.bytes.size(); ++i)
+                for( std::size_t i = 0; i < e.bytes.size(); ++i )
                     EXPECT_TRUE(covered.insert(e.address + i).second);
             }
         }, el);

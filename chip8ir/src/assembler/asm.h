@@ -26,7 +26,7 @@
 struct ASMLine
 {
 	std::string text;
-	size_t line_no;
+	std::size_t line_no;
 };
 
 using ASMSource = std::vector<ASMLine>;

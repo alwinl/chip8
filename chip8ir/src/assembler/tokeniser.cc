@@ -48,9 +48,9 @@ namespace {
 		TokenMatcher{ std::regex(R"(^,)"), ASMToken::Type::COMMA, false }
 	};
 
-	void tokenise_line( const std::string& input, size_t line_no, ASMTokens & tokens )
+	void tokenise_line( const std::string& input, std::size_t line_no, ASMTokens & tokens )
 	{
-		size_t cursor = 0;
+		std::size_t cursor = 0;
 		auto end = input.cend();
 
 		while( cursor < input.size() ) {

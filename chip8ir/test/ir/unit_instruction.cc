@@ -138,8 +138,8 @@ TEST(UnitInstruction, FullOpcodeCoverage)
     }
 
  	// Cross-equality: no two different instructions should be equal
-    for (size_t i = 0; i < instructions.size(); ++i) {
-        for (size_t j = i + 1; j < instructions.size(); ++j) {
+    for( std::size_t i = 0; i < instructions.size(); ++i ) {
+        for( std::size_t j = i + 1; j < instructions.size(); ++j ) {
             EXPECT_FALSE(instructions[i] == instructions[j])
                 << "Instructions at index " << i << " and " << j
                 << " should not be equal!\n"
@@ -165,8 +165,8 @@ TEST(UnitInstruction, OperandEqualityFuzz)
     };
 
     // Test all pairwise combinations
-    for (size_t i = 0; i < operands.size(); ++i) {
-        for (size_t j = 0; j < operands.size(); ++j) {
+    for( std::size_t i = 0; i < operands.size(); ++i ) {
+        for( std::size_t j = 0; j < operands.size(); ++j ) {
             if (i == j) {
                 EXPECT_TRUE(operands[i] == operands[j])
                     << "Operand at index " << i << " should equal itself";
@@ -256,7 +256,7 @@ TEST(UnitInstruction, InstructionEqualityAndStream)
     }
 
 	// Mnemonics array
-    constexpr size_t opcode_count = (size_t)Opcode::LD_REGS + 1;
+    constexpr std::size_t opcode_count = static_cast<std::size_t>(Opcode::LD_REGS) + 1;
     static std::array<std::string, opcode_count> mnemonics = {
 		"NOP", "CLS", "RET", "JP", "CALL", "SE",
 		"SNE", "SE", "LD", "ADD", "LD", "OR", "AND",
@@ -267,8 +267,8 @@ TEST(UnitInstruction, InstructionEqualityAndStream)
     };
 
     // Test equality and streaming
-    for (size_t i = 0; i < instructions.size(); ++i) {
-        for (size_t j = 0; j < instructions.size(); ++j) {
+    for( std::size_t i = 0; i < instructions.size(); ++i ) {
+        for( std::size_t j = 0; j < instructions.size(); ++j ) {
             if (i == j) {
                 EXPECT_TRUE(instructions[i] == instructions[j])
                     << "Instruction should equal itself: " << instructions[i];

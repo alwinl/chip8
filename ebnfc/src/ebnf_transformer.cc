@@ -195,15 +195,15 @@ std::vector<std::string> dag_topo_sort_with_priority( const Graph& graph, const 
 //     std::vector<Node> sorted_list;
 
 //     // Step 1: Build node -> SCC index map
-//     std::unordered_map<Node, size_t> node_to_scc;
-//     for( size_t i = 0; i < sccs.size(); ++i )
+//     std::unordered_map<Node, std::size_t> node_to_scc;
+//     for( std::size_t i = 0; i < sccs.size(); ++i )
 //         for( const auto& node : sccs[i] )
 //             node_to_scc[node] = i;
 
 //     // Step 2: Collapse multi node cycles into a single node
-//     std::unordered_map<size_t, std::unordered_set<size_t>> meta_graph;
+//     std::unordered_map<std::size_t, std::unordered_set<std::size_t>> meta_graph;
 
-//     for( size_t i = 0; i < sccs.size(); ++i )                   // run through all component groups
+//     for( std::size_t i = 0; i < sccs.size(); ++i )                   // run through all component groups
 //         for( const auto& node : sccs[i] )                       // run through all components in this group
 //             for( const auto& dep : graph.at(node).edges )       // run through all adjacent nodes
 //                 if( node_to_scc[dep] != i )                     // if this adjacent node is not part of the current component group
@@ -211,10 +211,10 @@ std::vector<std::string> dag_topo_sort_with_priority( const Graph& graph, const 
 
 //     // Step 3: Topologically sort the meta-graph using DFS
 //     std::vector<bool> visited(sccs.size(), false);
-//     std::vector<size_t> sorted_scc_ids;
+//     std::vector<std::size_t> sorted_scc_ids;
 
-//     std::function<void(size_t)> dfs =
-//         [&]( size_t scc_id )
+//     std::function<void(std::size_t)> dfs =
+//         [&]( std::size_t scc_id )
 //         {
 //             if( visited[scc_id] )
 //                 return;
@@ -227,7 +227,7 @@ std::vector<std::string> dag_topo_sort_with_priority( const Graph& graph, const 
 //             sorted_scc_ids.push_back( scc_id );
 //         };
 
-//     for( size_t i = 0; i < sccs.size(); ++i )
+//     for( std::size_t i = 0; i < sccs.size(); ++i )
 //         dfs(i);
 
 //     std::reverse(sorted_scc_ids.begin(), sorted_scc_ids.end());
@@ -256,7 +256,7 @@ std::vector<std::string> dag_topo_sort_with_priority( const Graph& graph, const 
 
 //     // sorted_list = dag_topo_sort_with_priority(graph, forward_decls);
 //     // // Step 5: Flatten the SCCs back into sorted node list
-//     for( size_t id : sorted_scc_ids )
+//     for( std::size_t id : sorted_scc_ids )
 //         for( const auto& node : sccs[id] )
 //             sorted_list.emplace_back(node);
 
@@ -272,15 +272,15 @@ std::vector<Node> Transformer::ordered_class_list(const std::vector<std::string>
     std::vector<Node> sorted_list;
 
     // Step 1: Build node -> SCC index map
-    std::unordered_map<Node, size_t> node_to_scc;
-    for( size_t i = 0; i < sccs.size(); ++i )
+    std::unordered_map<Node, std::size_t> node_to_scc;
+    for( std::size_t i = 0; i < sccs.size(); ++i )
         for( const auto& node : sccs[i] )
             node_to_scc[node] = i;
 
     // Step 2: Collapse multi node cycles into a single node
-    std::unordered_map<size_t, std::unordered_set<size_t>> meta_graph;
+    std::unordered_map<std::size_t, std::unordered_set<std::size_t>> meta_graph;
 
-    for( size_t i = 0; i < sccs.size(); ++i )                   // run through all component groups
+    for( std::size_t i = 0; i < sccs.size(); ++i )                   // run through all component groups
         for( const auto& node : sccs[i] )                       // run through all components in this group
             for( const auto& dep : graph.at(node).edges )       // run through all adjacent nodes
                 if( node_to_scc[dep] != i )                     // if this adjacent node is not part of the current component group
@@ -288,10 +288,10 @@ std::vector<Node> Transformer::ordered_class_list(const std::vector<std::string>
 
     // Step 3: Topologically sort the meta-graph using DFS
     std::vector<bool> visited(sccs.size(), false);
-    std::vector<size_t> sorted_scc_ids;
+    std::vector<std::size_t> sorted_scc_ids;
 
-    std::function<void(size_t)> dfs =
-        [&]( size_t scc_id )
+    std::function<void(std::size_t)> dfs =
+        [&]( std::size_t scc_id )
         {
             if( visited[scc_id] )
                 return;
@@ -304,7 +304,7 @@ std::vector<Node> Transformer::ordered_class_list(const std::vector<std::string>
             sorted_scc_ids.push_back( scc_id );
         };
 
-    for( size_t i = 0; i < sccs.size(); ++i )
+    for( std::size_t i = 0; i < sccs.size(); ++i )
         dfs(i);
 
     // Defensive: ensure we have SCCs and meta order already computed.
@@ -316,7 +316,7 @@ std::vector<Node> Transformer::ordered_class_list(const std::vector<std::string>
 
     // Make a local copy of the SCC order produced by your meta-graph DFS.
     // The DFS produced `sorted_scc_ids` in post-order, so reverse it to get topological order.
-    std::vector<size_t> scc_order = sorted_scc_ids;
+    std::vector<std::size_t> scc_order = sorted_scc_ids;
     std::reverse(scc_order.begin(), scc_order.end());
 
     // Comparator used to sort nodes *inside* an SCC
@@ -346,7 +346,7 @@ std::vector<Node> Transformer::ordered_class_list(const std::vector<std::string>
     };
 
     // Process each SCC: sort members by the comparator and then move forward-declared non-base nodes to the end.
-    for (size_t scc_id : scc_order) {
+    for (std::size_t scc_id : scc_order) {
         auto& scc = sccs[scc_id];
 
         // stable sort so relative order among equal items remains deterministic
@@ -377,9 +377,9 @@ std::vector<Node> Transformer::ordered_class_list(const std::vector<std::string>
     // If this fails, it's a sign something earlier is wrong (graph direction or parent markers).
 #ifdef TRANSFORMER_DEBUG_VALIDATE_ORDER
     {
-        std::unordered_map<Node, size_t> index;
+        std::unordered_map<Node, std::size_t> index;
 
-        for( size_t i = 0; i < sorted_list.size(); ++i )
+        for( std::size_t i = 0; i < sorted_list.size(); ++i )
 			index[ sorted_list[i] ] = i;
 
         for( auto& [check_node, node_data] : graph ) {

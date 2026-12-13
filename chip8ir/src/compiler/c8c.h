@@ -23,7 +23,7 @@
 struct C8CLine
 {
 	std::string text;
-	size_t line_no;
+	std::size_t line_no;
 };
 
 using C8CSource = std::vector<C8CLine>;

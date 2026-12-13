@@ -23,7 +23,7 @@ C8CSource load_C8_source( std::istream& is )
 {
 	C8CSource source {};
 	std::string line;
-	size_t line_no {0};
+	std::size_t line_no {0};
 
 	while( std::getline( is, line ) ) {
 

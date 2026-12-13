@@ -41,7 +41,7 @@
 // 	void TearDown() override {
 // 	}
 
-// 	static uint16_t make_word(const BinImage& img, size_t offset = 0)
+// 	static uint16_t make_word(const BinImage& img, std::size_t offset = 0)
 // 	{
 // 		return (static_cast<uint16_t>(img[offset]) << 8) |  static_cast<uint16_t>(img[offset + 1]);
 // 	}
@@ -49,7 +49,10 @@
 
 TEST(IntIRProgram, EncoderDecoderRoundtrip)
 {
-	auto make_word = [](const BinImage& img, size_t offset = 0) -> uint16_t { return (static_cast<uint16_t>(img[offset]) << 8) |  static_cast<uint16_t>(img[offset + 1]); };
+	auto make_word = [](const BinImage& img, std::size_t offset = 0) -> uint16_t
+	{
+		return (static_cast<uint16_t>(img[offset]) << 8) |  static_cast<uint16_t>(img[offset + 1]);
+	};
 
 	const std::vector<Instruction> cases = {
 		Instruction::make_clear(),

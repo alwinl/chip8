@@ -38,7 +38,7 @@ namespace {
 	{
 		assert( !line.empty() && "strip_comments requires non-empty line" );
 
-		const size_t comment_start = line.find_first_of(';');
+		const std::size_t comment_start = line.find_first_of(';');
 
 		if( comment_start != std::string::npos )
 			line = line.substr(0, comment_start);
@@ -50,7 +50,7 @@ namespace {
 	{
 		assert( !line.empty() && "strip_trailing_whitespace requires non-empty line" );
 
-		size_t pos = line.length();
+		std::size_t pos = line.length();
 
 		while( (pos != 0) && (line[pos -1] == ' ' || line[pos -1] == '\t') )
 			--pos;
@@ -65,7 +65,7 @@ ASMSource load_assembly_source( std::istream& is )
 {
 	ASMSource source {};
 	std::string line;
-	size_t line_no = 0;
+	std::size_t line_no = 0;
 
 	while( std::getline( is, line ) ) {
 

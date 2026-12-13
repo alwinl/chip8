@@ -38,7 +38,7 @@ enum class Opcode
 	LD_SPRITE, BCD, ST_REGS, LD_REGS
 };
 
-constexpr size_t opcode_count = (size_t)Opcode::LD_REGS + 1;
+constexpr std::size_t opcode_count = static_cast<std::size_t>(Opcode::LD_REGS) + 1;
 
 struct Reg
 {
@@ -156,7 +156,7 @@ public:
 private:
     Opcode opcode_;
     std::array<Operand,3> operands_;
-	size_t operand_count_ = 0;
+	std::size_t operand_count_ = 0;
 
 	Instruction( Opcode opcode, std::initializer_list<Operand> operands ) : opcode_(opcode), operand_count_(operands.size())
 	{
