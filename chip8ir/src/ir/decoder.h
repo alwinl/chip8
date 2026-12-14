@@ -47,31 +47,4 @@ struct DecodeResult
 	uint16_t referenced_address = 0;
 };
 
-class Decoder
-{
-public:
-	Decoder() = default;
-
-	DecodeResult decode(uint16_t address, uint16_t opcode );
-
-private:
-	using Dispatcher = std::array<DecodeResult (Decoder::*)(uint16_t address, uint16_t opcode), 16>;
-	static Dispatcher dispatcher;
-
-	DecodeResult decode_SYS( uint16_t address, uint16_t opcode );
-	DecodeResult decode_JP( uint16_t address, uint16_t opcode );
-	DecodeResult decode_CALL( uint16_t address, uint16_t opcode );
-	DecodeResult decode_SEI( uint16_t address, uint16_t opcode );
-	DecodeResult decode_SNEI( uint16_t address, uint16_t opcode );
-	DecodeResult decode_SER( uint16_t address, uint16_t opcode );
-	DecodeResult decode_LD( uint16_t address, uint16_t opcode );
-	DecodeResult decode_ADD( uint16_t address, uint16_t opcode );
-	DecodeResult decode_MathOp( uint16_t address, uint16_t opcode );
-	DecodeResult decode_SNE( uint16_t address, uint16_t opcode );
-	DecodeResult decode_LDI( uint16_t address, uint16_t opcode );
-	DecodeResult decode_JMP( uint16_t address, uint16_t opcode );
-	DecodeResult decode_RND( uint16_t address, uint16_t opcode );
-	DecodeResult decode_DRW( uint16_t address, uint16_t opcode );
-	DecodeResult decode_Key( uint16_t address, uint16_t opcode );
-	DecodeResult decode_Misc( uint16_t address, uint16_t opcode );
-};
+DecodeResult decode(uint16_t address, uint16_t opcode );

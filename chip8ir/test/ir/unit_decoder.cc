@@ -24,11 +24,9 @@
 TEST(UnitDecoder, decode_system_and_flow)
 {
 	std::stringstream ss;
-	Decoder decoder;
-
 	auto expect = [&](uint16_t opcode, const char* text) {
 		ss.str("");
-		ss << decoder.decode(0x000, opcode).instruction;
+		ss << decode(0x000, opcode).instruction;
 		EXPECT_EQ(ss.str(), text);
 	};
 
@@ -46,11 +44,9 @@ TEST(UnitDecoder, decode_system_and_flow)
 TEST(UnitDecoder, decode_register_immediates)
 {
 	std::stringstream ss;
-	Decoder decoder;
-
 	auto expect = [&](uint16_t opcode, const char* text) {
 		ss.str("");
-		ss << decoder.decode(0x000, opcode).instruction;
+		ss << decode(0x000, opcode).instruction;
 		EXPECT_EQ(ss.str(), text);
 	};
 
@@ -62,11 +58,9 @@ TEST(UnitDecoder, decode_register_immediates)
 TEST(UnitDecoder, decode_arithmetic)
 {
 	std::stringstream ss;
-	Decoder decoder;
-
 	auto expect = [&](uint16_t opcode, const char* text) {
 		ss.str("");
-		ss << decoder.decode(0x000, opcode).instruction;
+		ss << decode(0x000, opcode).instruction;
 		EXPECT_EQ(ss.str(), text);
 	};
 
@@ -84,11 +78,9 @@ TEST(UnitDecoder, decode_arithmetic)
 TEST(UnitDecoder, decode_drawing_and_keys)
 {
 	std::stringstream ss;
-	Decoder decoder;
-
 	auto expect = [&](uint16_t opcode, const char* text) {
 		ss.str("");
-		ss << decoder.decode(0x000, opcode).instruction;
+		ss << decode(0x000, opcode).instruction;
 		EXPECT_EQ(ss.str(), text);
 	};
 
@@ -100,11 +92,9 @@ TEST(UnitDecoder, decode_drawing_and_keys)
 TEST(UnitDecoder, decode_fx_instructions)
 {
 	std::stringstream ss;
-	Decoder decoder;
-
 	auto expect = [&](uint16_t opcode, const char* text) {
 		ss.str("");
-		ss << decoder.decode(0x000, opcode).instruction;
+		ss << decode(0x000, opcode).instruction;
 		EXPECT_EQ(ss.str(), text);
 	};
 
@@ -123,11 +113,9 @@ TEST(UnitDecoder, decode_fx_instructions)
 TEST(UnitDecoder, decode_invalids)
 {
 	std::stringstream ss;
-	Decoder decoder;
-
 	auto expect = [&](uint16_t opcode, const char* text) {
 		ss.str("");
-		ss << decoder.decode(0x000, opcode).instruction;
+		ss << decode(0x000, opcode).instruction;
 		EXPECT_EQ(ss.str(), text) << opcode;
 	};
 
@@ -142,11 +130,9 @@ TEST(UnitDecoder, decode_invalids)
 TEST(UnitDecoder, decode_invalids_generated)
 {
     std::stringstream ss;
-	Decoder decoder;
-
     auto expect_nop = [&](uint16_t opcode) {
         ss.str("");
-        ss << decoder.decode(0x000, opcode).instruction;
+        ss << decode(0x000, opcode).instruction;
         EXPECT_EQ(ss.str(), "Opcode: NOP Operands: []") << " Failed for opcode: 0x"
                                                       << std::hex << std::uppercase << opcode;
     };
@@ -195,9 +181,7 @@ TEST(UnitDecoder, decode_invalids_generated)
 
 TEST(UnitDecoder, control_flow_unconditional)
 {
-	Decoder decoder;
-
-    auto r = decoder.decode(0x200, 0x1234); // JP 0x234
+    auto r = decode(0x200, 0x1234); // JP 0x234
 
     EXPECT_EQ(r.next_addresses.size(), 1);
     EXPECT_EQ(r.next_addresses[0], 0x234);
@@ -208,9 +192,7 @@ TEST(UnitDecoder, control_flow_unconditional)
 
 TEST(UnitDecoder, control_flow_call)
 {
-	Decoder decoder;
-
-    auto r = decoder.decode(0x200, 0x2ABC); // CALL 0xABC
+    auto r = decode(0x200, 0x2ABC); // CALL 0xABC
 
     EXPECT_EQ(r.next_addresses.size(), 2);
     EXPECT_EQ(r.next_addresses[0], 0x202);
@@ -222,9 +204,7 @@ TEST(UnitDecoder, control_flow_call)
 
 TEST(UnitDecoder, control_flow_ret)
 {
-	Decoder decoder;
-
-    auto r = decoder.decode(0x200, 0x00EE); // RET
+    auto r = decode(0x200, 0x00EE); // RET
 
     EXPECT_TRUE(r.next_addresses.empty());
     EXPECT_EQ(r.role, AddressRole::None );
@@ -232,10 +212,8 @@ TEST(UnitDecoder, control_flow_ret)
 
 TEST(UnitDecoder, control_flow_skip)
 {
-	Decoder decoder;
-
     // SE V1, #AA
-    auto r = decoder.decode(0x300, 0x31AA);
+    auto r = decode(0x300, 0x31AA);
 
     ASSERT_EQ(r.next_addresses.size(), 2);
     EXPECT_EQ(r.next_addresses[0], 0x302); // fallthrough
@@ -246,10 +224,8 @@ TEST(UnitDecoder, control_flow_skip)
 
 TEST(UnitDecoder, control_flow_key_skip)
 {
-	Decoder decoder;
-
     // SKP V9
-    auto r = decoder.decode(0x400, 0xE99E);
+    auto r = decode(0x400, 0xE99E);
 
     ASSERT_EQ(r.next_addresses.size(), 2);
     EXPECT_EQ(r.next_addresses[0], 0x402);
@@ -260,9 +236,7 @@ TEST(UnitDecoder, control_flow_key_skip)
 
 TEST(UnitDecoder, control_flow_fallthrough_only)
 {
-	Decoder decoder;
-
-    auto r = decoder.decode(0x500, 0x8374); // ADD V3, V7
+    auto r = decode(0x500, 0x8374); // ADD V3, V7
 
     ASSERT_EQ(r.next_addresses.size(), 1);
     EXPECT_EQ(r.next_addresses[0], 0x502);
@@ -272,9 +246,7 @@ TEST(UnitDecoder, control_flow_fallthrough_only)
 
 TEST(UnitDecoder, control_flow_invalid_opcode)
 {
-	Decoder decoder;
-
-    auto r = decoder.decode(0x600, 0xFFFF);
+    auto r = decode(0x600, 0xFFFF);
 
     ASSERT_EQ(r.next_addresses.size(), 1);
     EXPECT_EQ(r.next_addresses[0], 0x602);

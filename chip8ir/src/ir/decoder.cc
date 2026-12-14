@@ -19,32 +19,7 @@
 
 #include "ir/decoder.h"
 
-Decoder::Dispatcher Decoder::dispatcher =
-{
-	 &Decoder::decode_SYS,
-	 &Decoder::decode_JP,
-	 &Decoder::decode_CALL,
-	 &Decoder::decode_SEI,
-	 &Decoder::decode_SNEI,
-	 &Decoder::decode_SER,
-	 &Decoder::decode_LD,
-	 &Decoder::decode_ADD,
-	 &Decoder::decode_MathOp,
-	 &Decoder::decode_SNE,
-	 &Decoder::decode_LDI,
-	 &Decoder::decode_JMP,
-	 &Decoder::decode_RND,
-	 &Decoder::decode_DRW,
-	 &Decoder::decode_Key,
-	 &Decoder::decode_Misc,
-};
-
-DecodeResult Decoder::decode( uint16_t address, uint16_t opcode )
-{
-	return (this->*dispatcher[(opcode >> 12) & 0x0F])( address, opcode );
-}
-
-DecodeResult Decoder::decode_SYS( uint16_t address, uint16_t opcode )
+DecodeResult decode_SYS( uint16_t address, uint16_t opcode )
 {
 	uint16_t next_address = address + 2;
 
@@ -67,7 +42,7 @@ DecodeResult Decoder::decode_SYS( uint16_t address, uint16_t opcode )
 	}
 }
 
-DecodeResult Decoder::decode_LD( uint16_t address, uint16_t opcode )
+DecodeResult decode_LD( uint16_t address, uint16_t opcode )
 {
 	Reg reg_x { uint8_t((opcode >> 8) & 0xF) };
 	Imm byte { uint8_t(opcode & 0xFF) };
@@ -76,7 +51,7 @@ DecodeResult Decoder::decode_LD( uint16_t address, uint16_t opcode )
 	return { Instruction::make_ld( reg_x, byte ), AddressList{ next_address } };
 }
 
-DecodeResult Decoder::decode_ADD( uint16_t address, uint16_t opcode )
+DecodeResult decode_ADD( uint16_t address, uint16_t opcode )
 {
 	Reg reg_x { uint8_t((opcode >> 8) & 0xF) };
 	Imm byte { uint8_t(opcode & 0xFF) };
@@ -85,7 +60,7 @@ DecodeResult Decoder::decode_ADD( uint16_t address, uint16_t opcode )
 	return { Instruction::make_add( reg_x, byte ), AddressList{ next_address } };
 }
 
-DecodeResult Decoder::decode_MathOp( uint16_t address, uint16_t opcode )
+DecodeResult decode_MathOp( uint16_t address, uint16_t opcode )
 {
 	Reg reg_x { uint8_t((opcode >> 8) & 0xF) };
 	Reg reg_y { uint8_t((opcode >> 4) & 0xF) };
@@ -133,7 +108,7 @@ DecodeResult Decoder::decode_MathOp( uint16_t address, uint16_t opcode )
 	}
 }
 
-DecodeResult Decoder::decode_RND( uint16_t address, uint16_t opcode )
+DecodeResult decode_RND( uint16_t address, uint16_t opcode )
 {
 	Reg reg_x { uint8_t((opcode >> 8) & 0xF) };
 	Imm byte { uint8_t(opcode & 0xFF) };
@@ -142,7 +117,7 @@ DecodeResult Decoder::decode_RND( uint16_t address, uint16_t opcode )
 	return { Instruction::make_rnd( reg_x, byte ), AddressList{ next_address } };
 }
 
-DecodeResult Decoder::decode_DRW( uint16_t address, uint16_t opcode )
+DecodeResult decode_DRW( uint16_t address, uint16_t opcode )
 {
 	Reg reg_x { uint8_t((opcode >> 8) & 0xF) };
 	Reg reg_y { uint8_t((opcode >> 4) & 0xF) };
@@ -152,7 +127,7 @@ DecodeResult Decoder::decode_DRW( uint16_t address, uint16_t opcode )
 	return { Instruction::make_drw( reg_x, reg_y, nibble ), AddressList{ next_address } };
 }
 
-DecodeResult Decoder::decode_Misc( uint16_t address, uint16_t opcode )
+DecodeResult decode_Misc( uint16_t address, uint16_t opcode )
 {
 	Reg reg_x { uint8_t((opcode >> 8) & 0xF) };
 	uint16_t next_address( address + 2 );
@@ -200,7 +175,7 @@ DecodeResult Decoder::decode_Misc( uint16_t address, uint16_t opcode )
 	}
 }
 
-DecodeResult Decoder::decode_SEI( uint16_t address, uint16_t opcode )
+DecodeResult decode_SEI( uint16_t address, uint16_t opcode )
 {
 	Reg reg_x { uint8_t((opcode >> 8) & 0xF) };
 	Imm byte { uint8_t(opcode & 0xFF) };
@@ -210,7 +185,7 @@ DecodeResult Decoder::decode_SEI( uint16_t address, uint16_t opcode )
     return { Instruction::make_skip_eq( reg_x, byte ), AddressList{ next_address, skip_address } };
 }
 
-DecodeResult Decoder::decode_SNEI( uint16_t address, uint16_t opcode )
+DecodeResult decode_SNEI( uint16_t address, uint16_t opcode )
 {
 	Reg reg_x { uint8_t((opcode >> 8) & 0xF) };
 	Imm byte { uint8_t(opcode & 0xFF) };
@@ -220,7 +195,7 @@ DecodeResult Decoder::decode_SNEI( uint16_t address, uint16_t opcode )
     return { Instruction::make_skip_neq( reg_x, byte ), AddressList{ next_address, skip_address } };
 }
 
-DecodeResult Decoder::decode_SER( uint16_t address, uint16_t opcode )
+DecodeResult decode_SER( uint16_t address, uint16_t opcode )
 {
 	Reg reg_x { uint8_t((opcode >> 8) & 0xF) };
 	Reg reg_y { uint8_t((opcode >> 4) & 0xF) };
@@ -238,7 +213,7 @@ DecodeResult Decoder::decode_SER( uint16_t address, uint16_t opcode )
 	}
 }
 
-DecodeResult Decoder::decode_SNE( uint16_t address, uint16_t opcode )
+DecodeResult decode_SNE( uint16_t address, uint16_t opcode )
 {
 	Reg reg_x { uint8_t((opcode >> 8) & 0xF) };
 	Reg reg_y { uint8_t((opcode >> 4) & 0xF) };
@@ -251,7 +226,7 @@ DecodeResult Decoder::decode_SNE( uint16_t address, uint16_t opcode )
     return { Instruction::make_skip_neq( reg_x, reg_y ), AddressList{ next_address, skip_address } };
 }
 
-DecodeResult Decoder::decode_Key( uint16_t address, uint16_t opcode )
+DecodeResult decode_Key( uint16_t address, uint16_t opcode )
 {
 	Reg reg_x { uint8_t((opcode >> 8) & 0xF) };
 	uint16_t next_address = address + 2;
@@ -272,7 +247,7 @@ DecodeResult Decoder::decode_Key( uint16_t address, uint16_t opcode )
 	}
 }
 
-DecodeResult Decoder::decode_JP( uint16_t address, uint16_t opcode )
+DecodeResult decode_JP( uint16_t address, uint16_t opcode )
 {
 	uint16_t jmp_address = opcode & 0xFFF;
 
@@ -286,7 +261,7 @@ DecodeResult Decoder::decode_JP( uint16_t address, uint16_t opcode )
 	};
 }
 
-DecodeResult Decoder::decode_CALL( uint16_t address, uint16_t opcode )
+DecodeResult decode_CALL( uint16_t address, uint16_t opcode )
 {
 	uint16_t jmp_address = opcode & 0xFFF;
 	uint16_t next_address = address + 2;
@@ -301,7 +276,7 @@ DecodeResult Decoder::decode_CALL( uint16_t address, uint16_t opcode )
 	};
 }
 
-DecodeResult Decoder::decode_LDI( uint16_t address, uint16_t opcode )
+DecodeResult decode_LDI( uint16_t address, uint16_t opcode )
 {
 	uint16_t load_address = opcode & 0xFFF;
 	uint16_t next_address = address + 2;
@@ -316,7 +291,7 @@ DecodeResult Decoder::decode_LDI( uint16_t address, uint16_t opcode )
 	};
 }
 
-DecodeResult Decoder::decode_JMP( uint16_t address, uint16_t opcode )
+DecodeResult decode_JMP( uint16_t address, uint16_t opcode )
 {
 	uint16_t table_base = ( opcode >> 0 ) & 0xFFF;
 	/*
@@ -335,4 +310,31 @@ DecodeResult Decoder::decode_JMP( uint16_t address, uint16_t opcode )
 		jmp_address,
 		// DecodedSymbol { table_base, eSymbolKind::INDEXED }
 	};
+}
+
+using Dispatcher = std::array<DecodeResult (*)(uint16_t address, uint16_t opcode), 16>;
+
+Dispatcher dispatcher =
+{
+	 &decode_SYS,
+	 &decode_JP,
+	 &decode_CALL,
+	 &decode_SEI,
+	 &decode_SNEI,
+	 &decode_SER,
+	 &decode_LD,
+	 &decode_ADD,
+	 &decode_MathOp,
+	 &decode_SNE,
+	 &decode_LDI,
+	 &decode_JMP,
+	 &decode_RND,
+	 &decode_DRW,
+	 &decode_Key,
+	 &decode_Misc,
+};
+
+DecodeResult decode( uint16_t address, uint16_t opcode )
+{
+	return (*dispatcher[(opcode >> 12) & 0x0F])( address, opcode );
 }

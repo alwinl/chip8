@@ -38,7 +38,6 @@ namespace {
 		std::stack<uint16_t> address_stack;
 		std::unordered_set<uint16_t> decoded_instructions;
 		std::vector<uint16_t> table_addresses;
-		Decoder decoder;
 
 		address_stack.push( memory.start() );	// Push the start address
 
@@ -57,7 +56,7 @@ namespace {
 				if( !memory.contains(address) || !memory.contains(address + 1) )
 					continue; // implicit termination
 
-				auto result = decoder.decode( address, memory.get_word( address ) );
+				auto result = decode( address, memory.get_word( address ) );
 
 				if( !result.valid )
 					continue;

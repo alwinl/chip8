@@ -57,8 +57,7 @@ TEST(IntIRProgram, EncoderDecoderRoundtrip)
 
         const uint16_t opcode = make_word(image);
 
-        Decoder decoder;
-        auto result = decoder.decode(0x200, opcode);
+        auto result = decode(0x200, opcode);
 
         ASSERT_TRUE(result.valid);
         EXPECT_EQ(result.instruction, instr);
