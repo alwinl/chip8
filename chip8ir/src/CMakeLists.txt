@@ -40,7 +40,7 @@ add_library(
 	assembler/assembler.cc
 	assembler/cmdlineparser.cc
 
-	disassembler/disassembler_symbols.cc
+	disassembler/symbols.cc
 	disassembler/disassembler.cc
 	disassembler/cmdlineparser.cc
 

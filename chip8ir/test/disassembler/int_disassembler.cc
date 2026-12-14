@@ -33,7 +33,7 @@ TEST(IntDisassembler, straight_line_with_data)
 
 	vectorstream is( bin );
 
-    auto [name, ir, symbols] = disassembler::build_ir( is, "test_program", 0x200 );
+    auto [name, ir, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
 
     ASSERT_EQ(ir.elements.size(), 3);
 
@@ -64,7 +64,7 @@ TEST(IntDisassembler, conditional_skip)
 
 	vectorstream is( bin );
 
-    auto [name, ir, symbols] = disassembler::build_ir( is, "test_program", 0x200 );
+    auto [name, ir, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
 
     // All three instructions must be discovered
     ASSERT_EQ(ir.elements.size(), 3);
@@ -93,7 +93,7 @@ TEST(IntDisassembler, jump_skips_data)
 
 	vectorstream is( bin );
 
-    auto [name, ir, symbols] = disassembler::build_ir( is, "test_program", 0x200 );
+    auto [name, ir, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
 
     ASSERT_EQ(ir.elements.size(), 3);
 
@@ -122,7 +122,7 @@ TEST(IntDisassembler, no_overlapping_elements)
 
 	vectorstream is( bin );
 
-    auto [name, ir, symbols] = disassembler::build_ir( is, "test_program", 0x200 );
+    auto [name, ir, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
 
     std::set<uint16_t> covered;
 
@@ -149,7 +149,7 @@ TEST(IntDisassembler, invalid_opcode_terminates_code_path)
 
 	vectorstream is( bin );
 
-    auto [name, ir, symbols] = disassembler::build_ir( is, "test_program", 0x200 );
+    auto [name, ir, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
 
     ASSERT_EQ(ir.elements.size(), 3);
 

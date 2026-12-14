@@ -44,3 +44,13 @@ uint16_t SymbolTable::get_address(const std::string& name) const
 
 	return (uint16_t) -1;
 }
+
+void SymbolTable::read_symbols( std::istream& is )
+{
+
+}
+
+void SymbolTable::write_symbols( std::ostream& os )
+{
+
+}

@@ -20,6 +20,7 @@
 #pragma once
 
 #include <string>
+#include <istream>
 #include <unordered_map>
 #include <cstdint>
 
@@ -38,6 +39,9 @@ public:
 
 	std::string get_label( uint16_t address ) const override;
 	uint16_t get_address(const std::string& name) const;
+
+	void read_symbols( std::istream& is );
+	void write_symbols( std::ostream& os );
 
 private:
     std::unordered_map<uint16_t, std::string> address_label;

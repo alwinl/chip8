@@ -29,11 +29,11 @@
 #include "ir/decoder.h"
 
 #include "disassembler/memory.h"
-#include "disassembler/disassembler_symbols.h"
+#include "disassembler/symbols.h"
 
 namespace {
 
-	void collect_instructions( std::vector<IRElement>& elements, DisasmMemory& memory, DisassemblerSymbols& symbols )
+	void collect_instructions( std::vector<IRElement>& elements, DisasmMemory& memory, DASMSymbols& symbols )
 	{
 		std::stack<uint16_t> address_stack;
 		std::unordered_set<uint16_t> decoded_instructions;
@@ -151,17 +151,17 @@ namespace {
 
 namespace disassembler
 {
-	IRBundle build_ir( std::istream& is, std::string program_name, uint16_t start_address )
+	IRBundle build_ir( std::istream& is, std::string program_name, const SymbolTable* symbols, uint16_t start_address )
 	{
 		DisasmMemory memory{ is, start_address };
-		DisassemblerSymbols symbols;
+		DASMSymbols dasm_symbols( symbols );
 		IRProgram ir_rep{ start_address, {} };
 
-		collect_instructions( ir_rep.elements, memory, symbols );
-		collect_data_bytes( ir_rep.elements, memory, symbols.build_table() );
+		collect_instructions( ir_rep.elements, memory, dasm_symbols );
+		collect_data_bytes( ir_rep.elements, memory, dasm_symbols.build_table() );
 		sort_elements( ir_rep.elements );
 
-		return { program_name, std::move(ir_rep), std::make_unique<SymbolTable>(symbols.build_table()) };
+		return { program_name, std::move(ir_rep), std::make_unique<SymbolTable>(dasm_symbols.build_table()) };
 	}
 
 } // namespace disassembler

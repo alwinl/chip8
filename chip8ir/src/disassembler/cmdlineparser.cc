@@ -55,6 +55,7 @@ namespace disassembler
 			( "d,dot", "Output a Dot file" )
 			( "u,uml", "Output a PlantUML file" )
 			( "o,output", "Output file name", cxxopts::value<std::string>() )
+			( "s,symbols", "Symbols file name", cxxopts::value<std::string>() )
 			( "source", "Source file name", cxxopts::value<std::string>() );
 
 		options.parse_positional({"source"});
@@ -107,6 +108,14 @@ namespace disassembler
 			return get_output_prefix() + ".asm";
 
 		return get_output_prefix() + ".lst";
+	}
+
+	std::string CmdLineParser::get_symbols_filename() const
+	{
+		if( result.count("s") == 0 )
+			return {};
+
+		return result["symbols"].as<std::string>();
 	}
 
 	std::string CmdLineParser::get_output_prefix() const

@@ -1,5 +1,5 @@
 /*
- * disassembler_symbols.cc Copyright 2026 Alwin Leerling dna.leerling@gmail.com
+ * symbols.cc Copyright 2026 Alwin Leerling dna.leerling@gmail.com
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,20 +17,20 @@
  * MA 02110-1301, USA.
  */
 
-#include "disassembler/disassembler_symbols.h"
+#include "disassembler/symbols.h"
 
 #include <algorithm>
 #include <cassert>
 #include <memory>
 
-void DisassemblerSymbols::define_label( eSymbolKind kind, uint16_t address )
+void DASMSymbols::define_label( eSymbolKind kind, uint16_t address )
 {
 	symbol_lists[kind].push_back( address );
 
 	sorted = false;
 }
 
-void DisassemblerSymbols::generate_new_table()
+void DASMSymbols::generate_new_table()
 {
 	static constexpr std::array<const char *,eSymbolKind::COUNT> prefixes{ "DATA", "FUNC", "LABEL" };
 
@@ -39,7 +39,7 @@ void DisassemblerSymbols::generate_new_table()
 		symbol_list.erase( std::unique( symbol_list.begin(), symbol_list.end()), symbol_list.end() );
 	}
 
-	SymbolTable new_table;
+	SymbolTable new_table = fixed_table;
 
 	for( std::size_t kind = 0; kind < eSymbolKind::COUNT; ++ kind ) {
 
@@ -59,7 +59,7 @@ void DisassemblerSymbols::generate_new_table()
 	sorted = true;
 }
 
-SymbolTable& DisassemblerSymbols::build_table()
+SymbolTable& DASMSymbols::build_table()
 {
 	if( ! sorted)
 		generate_new_table();

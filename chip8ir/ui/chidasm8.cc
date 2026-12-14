@@ -35,8 +35,14 @@ int main( int argc, char ** argv )
         if( !args.parse_args( argc, argv ) )
 			return 1;
 
+		SymbolTable table;
+		if( !args.get_symbols_filename().empty() ) {
+			std::ifstream is( args.get_symbols_filename() );
+			table.read_symbols( is );
+		}
+
 		std::ifstream is( args.get_source_name(), std::ios::binary );
-		const IRBundle bundle = disassembler::build_ir( is, args.get_output_name(), args.get_origin() );
+		const IRBundle bundle = disassembler::build_ir( is, args.get_output_name(), &table, args.get_origin() );
 
 		std::ofstream os( args.get_output_name() );
 		asm_emitter::emit( os, bundle, args.is_clean() ? asm_emitter::OutputMode::Assembly : asm_emitter::OutputMode::Listing );

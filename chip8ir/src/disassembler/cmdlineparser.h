@@ -37,6 +37,7 @@ namespace disassembler
 
 		std::string get_source_name() const;
 		std::string get_program_name() const;
+		std::string get_symbols_filename() const;
 		std::string get_output_name() const;
 		std::string get_dot_name() const;
 		std::string get_uml_name() const;

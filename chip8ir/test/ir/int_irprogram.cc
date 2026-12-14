@@ -101,7 +101,7 @@ TEST(IntIRProgram, EncoderDecoderRoundtripMultiStatement)
 
 	vectorstream is( image );
 
-    auto reconstructed = disassembler::build_ir( is, "test_program", 0x200 );
+    auto reconstructed = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
 
 	EXPECT_EQ( reconstructed.ir, ir );
 }
