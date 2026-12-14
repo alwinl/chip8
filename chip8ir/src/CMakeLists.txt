@@ -34,7 +34,7 @@ add_library(
 	assembler/tokeniser.cc
 	assembler/parser.cc
 	assembler/expression.cc
-	assembler/assembler_symbols.cc
+	assembler/symbols.cc
 	assembler/instruction_generator.cc
 	assembler/ir_generator.cc
 	assembler/assembler.cc

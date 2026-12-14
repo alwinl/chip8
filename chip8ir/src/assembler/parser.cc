@@ -96,7 +96,7 @@ namespace {
 	{
 		auto make_upper = [](unsigned char chr){ return std::toupper(chr); };
 
-		ASTElement element { .body = ASTEmpty{} };
+		ASTElement element;
 
 		element.line = peek().line;
 

@@ -20,6 +20,6 @@
 #pragma once
 
 #include "assembler/ast.h"
-#include "assembler/assembler_symbols.h"
+#include "assembler/symbols.h"
 
-uint16_t evaluate_expression( const ASTExpression& expr, const AssemblerSymbols& symbols );
+uint16_t evaluate_expression( const ASTExpression& expr, const ASMSymbols& symbols );

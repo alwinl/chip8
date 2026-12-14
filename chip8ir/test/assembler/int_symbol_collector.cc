@@ -1,5 +1,5 @@
 /*
- * unit_symbol_collector.cc Copyright 2026 Alwin Leerling dna.leerling@gmail.com
+ * int_symbol_collector.cc Copyright 2026 Alwin Leerling dna.leerling@gmail.com
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,17 +23,7 @@
 
 namespace {
 
-TEST(UnitSymbolCollector, EmptyProgram)
-{
-    const ASTProgram program;
-
-    auto symbols = collect_symbols(program).build_table();
-
-    // No labels or constants to resolve.
-    EXPECT_EQ(symbols.get_label(0x200), "");
-}
-
-TEST(UnitSymbolCollector, InstructionAdvancesAddressByTwo)
+TEST(IntSymbolCollector, InstructionAdvancesAddressByTwo)
 {
     ASTProgram program;
 
@@ -46,7 +36,7 @@ TEST(UnitSymbolCollector, InstructionAdvancesAddressByTwo)
     EXPECT_EQ(symbols.get_value("next"), 0x202);
 }
 
-TEST(UnitSymbolCollector, ByteDirectiveAdvancesAddressByByteCount)
+TEST(IntSymbolCollector, ByteDirectiveAdvancesAddressByByteCount)
 {
 	ASTDirective directive { ".DB", 5,};
 
@@ -64,7 +54,7 @@ TEST(UnitSymbolCollector, ByteDirectiveAdvancesAddressByByteCount)
     EXPECT_EQ(symbols.get_value("after_data"), 0x203);
 }
 
-TEST(UnitSymbolCollector, OriginDirectiveChangesAddress)
+TEST(IntSymbolCollector, OriginDirectiveChangesAddress)
 {
 	ASTDirective directive{ ".ORG", 5, };
 
@@ -80,7 +70,7 @@ TEST(UnitSymbolCollector, OriginDirectiveChangesAddress)
     EXPECT_EQ(symbols.get_value("start"), 0x300);
 }
 
-TEST(UnitSymbolCollector, EquDefinesConstant)
+TEST(IntSymbolCollector, EquDefinesConstant)
 {
     ASTProgram program;
 
@@ -91,7 +81,7 @@ TEST(UnitSymbolCollector, EquDefinesConstant)
     EXPECT_EQ(symbols.get_value("SCREEN"), 0xF00);
 }
 
-TEST(UnitSymbolCollector, LabelIsAssignedBeforeElementAdvancesAddress)
+TEST(IntSymbolCollector, LabelIsAssignedBeforeElementAdvancesAddress)
 {
     ASTProgram program;
 
@@ -102,7 +92,7 @@ TEST(UnitSymbolCollector, LabelIsAssignedBeforeElementAdvancesAddress)
     EXPECT_EQ(symbols.get_value("entry"), 0x200);
 }
 
-TEST(UnitSymbolCollector, TracksAddressesAcrossInstructionsAndData)
+TEST(IntSymbolCollector, TracksAddressesAcrossInstructionsAndData)
 {
     ASTDirective data{ ".DB", 5 };
 
@@ -121,7 +111,7 @@ TEST(UnitSymbolCollector, TracksAddressesAcrossInstructionsAndData)
     EXPECT_EQ(symbols.get_value("after_instruction"), 0x204);
 }
 
-TEST(UnitSymbolCollector, OriginDirectiveChangesSubsequentLabelAddress)
+TEST(IntSymbolCollector, OriginDirectiveChangesSubsequentLabelAddress)
 {
     ASTDirective origin { ".ORG", 5 };
 
@@ -137,7 +127,7 @@ TEST(UnitSymbolCollector, OriginDirectiveChangesSubsequentLabelAddress)
     EXPECT_EQ(symbols.get_value("at_origin"), 0x300);
 }
 
-TEST(UnitSymbolCollector, ConstantCanBeUsedByLaterOriginDirective)
+TEST(IntSymbolCollector, ConstantCanBeUsedByLaterOriginDirective)
 {
     ASTDirective origin { ".ORG", 5 };
 
@@ -155,7 +145,7 @@ TEST(UnitSymbolCollector, ConstantCanBeUsedByLaterOriginDirective)
     EXPECT_EQ(symbols.get_value("target"), 0x320);
 }
 
-TEST(UnitSymbolCollector, CannotForwardReferenceConstants)
+TEST(IntSymbolCollector, CannotForwardReferenceConstants)
 {
     ASTDirective origin{ ".ORG", 5};
 

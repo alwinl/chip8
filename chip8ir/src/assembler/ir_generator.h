@@ -20,12 +20,8 @@
 #pragma once
 
 #include "ir/chip8ir.h"
-#include "ir/ir_bundle.h"
 
 #include <assembler/ast.h>
-#include <assembler/assembler_symbols.h>
+#include <assembler/symbols.h>
 
-AssemblerSymbols collect_symbols( const ASTProgram& program );
-IRProgram generate_ir( const ASTProgram& program, const AssemblerSymbols& symbols );
-
-IRBundle generate_ir_bundle( const ASTProgram& program, std::string program_name );
+IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols );

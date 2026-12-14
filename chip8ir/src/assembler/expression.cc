@@ -21,7 +21,7 @@
 #include <cassert>
 
 uint16_t evaluate_expression(const ASTExpression &expr,
-                             const AssemblerSymbols &symbols) {
+                             const ASMSymbols &symbols) {
   return std::visit(
       [&](auto &&expression) -> uint16_t {
         using T = std::decay_t<decltype(expression)>;
@@ -52,7 +52,11 @@ uint16_t evaluate_expression(const ASTExpression &expr,
 
           throw(std::runtime_error("Invalid operator"));
 
-        } else
+        } else if constexpr (std::is_same_v<T, ASTEmptyExpr>)
+
+			throw(std::runtime_error("Not an initialised expression"));
+
+        else
           static_assert(std::is_same_v<T, void>, "Unhandled expression type");
       },
       expr.expression);

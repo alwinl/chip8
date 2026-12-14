@@ -22,6 +22,7 @@
 #include "assembler/loader.h"
 #include "assembler/tokeniser.h"
 #include "assembler/parser.h"
+#include "assembler/symbols.h"
 #include "assembler/ir_generator.h"
 
 namespace assembler
@@ -32,6 +33,9 @@ namespace assembler
 		const ASMTokens tokens = tokenise_assembly( source );
 		const ASTProgram program = parse_tokens(tokens);
 
-		return generate_ir_bundle( program, program_name );
+		const ASMSymbols symbols = collect_symbols( program );
+		const IRProgram int_rep = generate_ir( program, symbols );
+
+		return { program_name, std::move(int_rep), std::make_unique<SymbolTable>( symbols.build_table() ) };
 	}
 } // namespace assembler

@@ -24,62 +24,13 @@
 #include "instruction_generator.h"
 #include "expression.h"
 
-AssemblerSymbols collect_symbols( const ASTProgram& program )
-{
-	AssemblerSymbols symbols{};
-	uint16_t address = 0x200;
-
-	for( const ASTElement& element : program ) {
-
-		if( element.label )
-			symbols.define_label( element.label->name, address );
-
-		address = std::visit( [&]( auto&& body ) -> uint16_t
-		{
-			using T = std::decay_t<decltype(body)>;
-
-			if constexpr( std::is_same_v<T, ASTInstruction> ) {
-
-				return address + 2;
-
-			}
-			else if constexpr( std::is_same_v<T, ASTDirective> ) {
-
-				if( (body.name == ".DB") || (body.name == "DB") )
-					address += body.args.size();
-
-				if( (body.name == ".ORG") || (body.name == "ORG") )
-					address = evaluate_expression( body.args[0], symbols );
-
-				return address;
-
-			}
-			else if constexpr( std::is_same_v<T, ASTEqu> ) {
-
-				symbols.define_constant( body.name, evaluate_expression( body.value, symbols ) );
-				return address;
-
-			}
-			else if constexpr( std::is_same_v<T, ASTEmpty> ) {
-
-				return address;
-
-			}
-			else
-				static_assert(std::is_same_v<T, void>, "Unhandled AST type");
-
-		}, element.body );
-	}
-
-	return symbols;
-}
-
-IRProgram generate_ir( const ASTProgram& program, const AssemblerSymbols& symbols )
+IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols )
 {
 	IRProgram int_rep{};
 	uint16_t address = 0x200;
 
-	for( const ASTElement& element : program )
+	for( const ASTElement& element : program ) {
+
 		address = std::visit( [&]( auto&& body ) -> uint16_t
 		{
 			using T = std::decay_t<decltype(body)>;
@@ -121,13 +72,7 @@ IRProgram generate_ir( const ASTProgram& program, const AssemblerSymbols& symbol
 
 		}, element.body );
 
+	}
+
 	return int_rep;
-}
-
-IRBundle generate_ir_bundle( const ASTProgram& program, std::string program_name )
-{
-	AssemblerSymbols symbols = collect_symbols( program );
-	IRProgram int_rep = generate_ir( program, symbols );
-
-	return { program_name, std::move(int_rep), std::make_unique<SymbolTable>( symbols.build_table() ) };
 }
