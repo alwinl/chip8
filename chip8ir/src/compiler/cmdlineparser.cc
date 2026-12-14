@@ -52,6 +52,7 @@ namespace compiler {
 			("h,help", "Show this help message")
 			("v,verbose", "Verbose output")
 			("o", "Output file name", cxxopts::value<std::string>())
+			("s,symbols", "Generate symbols file (optional filename)", cxxopts::value<std::string>()->implicit_value("__absent__") )
 			("source", "Input file name", cxxopts::value<std::string>());
 
 		options.parse_positional({"source"});
@@ -83,9 +84,6 @@ namespace compiler {
 
 	std::string CmdLineParser::get_input_name() const
 	{
-		if (result.count("source") == 0U)
-			return {};
-
 		return result["source"].as<std::string>();
 	}
 
@@ -94,12 +92,7 @@ namespace compiler {
 		if( result.count("o") != 0 )
 			return result["o"].as<std::string>();
 
-		if (result.count("source") == 0U)
-			return {};
-
-		std::string const source = result["source"].as<std::string>();
-		std::filesystem::path const path(source);
-		return path.stem().string() + ".ch8";
+		return get_output_prefix() +  ".ch8";
 	}
 
 	std::string CmdLineParser::get_listing_name() const
@@ -107,11 +100,19 @@ namespace compiler {
 		if( result.count("listing") == 0 )
 			return "";
 
-		if( result["listing"].as<std::string>() == "__absent__" ) {
-			const std::string source = get_input_name();
-			const std::filesystem::path path(source);
-			return path.stem().string() + ".ch8.lst";
-		}
+		if( result["listing"].as<std::string>() == "__absent__" )
+			return get_output_prefix() +  ".sym";
+
+		return result["listing"].as<std::string>();
+	}
+
+	std::string CmdLineParser::get_symbols_name() const
+	{
+		if( result.count("symbols") == 0 )
+			return "";
+
+		if( result["symbols"].as<std::string>() == "__absent__" )
+			return get_output_prefix() +  ".sym";
 
 		return result["listing"].as<std::string>();
 	}
@@ -125,4 +126,12 @@ namespace compiler {
 	{
 		return result.count("help") > 0;
 	}
+
+	std::string CmdLineParser::get_output_prefix() const
+	{
+		const std::string source = get_input_name();
+		const std::filesystem::path path(source);
+		return path.stem().string();
+	}
+
 } // namespace compiler

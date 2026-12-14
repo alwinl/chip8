@@ -38,12 +38,15 @@ namespace compiler
 		std::string get_input_name() const;
 		std::string get_output_name() const;
 		std::string get_listing_name() const;
+		std::string get_symbols_name() const;
 
 		bool is_verbose() const;
 		bool show_help() const;
 
 	private:
 		cxxopts::ParseResult result;
+
+		std::string get_output_prefix() const;
 	};
 
 } // namespace compiler

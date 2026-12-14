@@ -50,7 +50,7 @@ void IRSymbolTable::read_symbols( std::istream& is )
 
 }
 
-void IRSymbolTable::write_symbols( std::ostream& os )
+void IRSymbolTable::write_symbols( std::ostream& os ) const
 {
 
 }

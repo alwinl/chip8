@@ -45,6 +45,11 @@ int main( int argc, char ** argv )
 			std::ofstream listing_os( args.get_listing_name() );
 			asm_emitter::emit( listing_os, bundle, asm_emitter::OutputMode::Listing );
 		}
+
+		if( !args.get_symbols_name().empty() ) {
+			std::ofstream symbols_os( args.get_symbols_name() );
+			bundle.symbols.write_symbols( symbols_os );
+		}
     }
 
 	catch( const std::exception &e ) {

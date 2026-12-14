@@ -49,6 +49,7 @@ int main( int argc, char ** argv )
 
 		if( !args.get_symbols_name().empty() ) {
 			std::ofstream symbols_os( args.get_symbols_name() );
+			bundle.symbols.write_symbols( symbols_os );
 		}
 	}
 

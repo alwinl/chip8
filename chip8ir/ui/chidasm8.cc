@@ -36,6 +36,7 @@ int main( int argc, char ** argv )
 			return 1;
 
 		IRSymbolTable table;
+
 		if( !args.get_symbols_filename().empty() ) {
 			std::ifstream is( args.get_symbols_filename() );
 			table.read_symbols( is );
@@ -50,13 +51,11 @@ int main( int argc, char ** argv )
 		if( !args.get_uml_name().empty() ) {
 			std::ofstream plantuml_file(args.get_uml_name());
 			cfg_emitter::emit(plantuml_file, bundle.ir, cfg_emitter::OutputMode::PlantUML);
-			plantuml_file.close();
 		}
 
 		if( !args.get_dot_name().empty() ) {
 			std::ofstream dot_file(args.get_dot_name());
 			cfg_emitter::emit(dot_file, bundle.ir, cfg_emitter::OutputMode::Dot);
-			dot_file.close();
 		}
     }
 

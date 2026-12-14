@@ -33,7 +33,7 @@ public:
 	uint16_t get_address(const std::string& name) const;
 
 	void read_symbols( std::istream& is );
-	void write_symbols( std::ostream& os );
+	void write_symbols( std::ostream& os ) const;
 
 private:
     std::unordered_map<uint16_t, std::string> address_label;
