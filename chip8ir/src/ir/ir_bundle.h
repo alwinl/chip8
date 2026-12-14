@@ -29,5 +29,5 @@ struct IRBundle
 {
 	std::string program_name;
     IRProgram ir;
-    std::unique_ptr<ILabelResolver> resolver;
+	IRSymbolTable symbols;
 };

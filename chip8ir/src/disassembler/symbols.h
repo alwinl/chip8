@@ -30,7 +30,7 @@ enum eSymbolKind { I_TARGET, SUBROUTINE, JUMP, COUNT };
 class DASMSymbols
 {
 public:
-	DASMSymbols( const SymbolTable* supplied_table )
+	DASMSymbols( const IRSymbolTable* supplied_table )
 	{
 		if( supplied_table != nullptr )
 			fixed_table = *supplied_table;
@@ -38,11 +38,11 @@ public:
 
 	void define_label( eSymbolKind kind, uint16_t address );
 
-	SymbolTable& build_table();
+	IRSymbolTable& build_table();
 
 private:
-	SymbolTable fixed_table;
-	SymbolTable table;
+	IRSymbolTable fixed_table;
+	IRSymbolTable table;
 
 	using ListArray = std::array<std::vector<uint16_t>, eSymbolKind::COUNT>;
 

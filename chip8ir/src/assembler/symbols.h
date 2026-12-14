@@ -35,10 +35,10 @@ public:
 
 	uint16_t get_value( const std::string& name ) const;
 
-	const SymbolTable& build_table() const { return table; };
+	const IRSymbolTable& build_table() const { return table; };
 
 private:
-	SymbolTable table;
+	IRSymbolTable table;
 
 	std::unordered_map<std::string, uint16_t> constants;
 };

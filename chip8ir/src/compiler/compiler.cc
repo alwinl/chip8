@@ -28,6 +28,6 @@ namespace compiler
 	{
 		const C8CSource source = load_C8_source( is );
 
-		return { program_name, IRProgram {}, std::make_unique<CompilerSymbols>() };
+		return { program_name, IRProgram {}, IRSymbolTable {} };
 	};
 } // namespace compiler

@@ -35,7 +35,7 @@ int main( int argc, char ** argv )
         if( !args.parse_args( argc, argv ) )
 			return 1;
 
-		SymbolTable table;
+		IRSymbolTable table;
 		if( !args.get_symbols_filename().empty() ) {
 			std::ifstream is( args.get_symbols_filename() );
 			table.read_symbols( is );

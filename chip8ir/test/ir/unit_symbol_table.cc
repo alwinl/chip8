@@ -23,7 +23,7 @@
 
 TEST(UnitSymbolTable, unknown_address_returns_empty)
 {
-    SymbolTable symbols;
+    IRSymbolTable symbols;
 
     symbols.define_label( "START", 0x200 );
 

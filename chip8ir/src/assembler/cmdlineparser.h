@@ -38,6 +38,7 @@ namespace assembler
 		std::string get_source_name();
 		std::string get_binary_name();
 		std::string get_listing_name();
+		std::string get_symbols_name();
 		bool is_verbose() const;
 		bool show_help() const;
 

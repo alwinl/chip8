@@ -24,20 +24,12 @@
 #include <unordered_map>
 #include <cstdint>
 
-class ILabelResolver
-{
-public:
-	virtual ~ILabelResolver() = default;
-
-	virtual std::string get_label( uint16_t address ) const = 0;
-};
-
-class SymbolTable : public ILabelResolver
+class IRSymbolTable
 {
 public:
 	void define_label( std::string name, uint16_t address );
 
-	std::string get_label( uint16_t address ) const override;
+	std::string get_label( uint16_t address ) const;
 	uint16_t get_address(const std::string& name) const;
 
 	void read_symbols( std::istream& is );

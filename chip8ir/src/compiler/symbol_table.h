@@ -17,15 +17,15 @@
  * MA 02110-1301, USA.
  */
 
-#include <string>
+// #include <string>
 
-#include "ir/symbol_table.h"
+// #include "ir/symbol_table.h"
 
 
-class CompilerSymbols : public ILabelResolver
-{
-public:
-	std::string get_label( uint16_t address ) const override { return ""; }
-};
+// class CompilerSymbols : public ILabelResolver
+// {
+// public:
+// 	std::string get_label( uint16_t address ) const override { return ""; }
+// };
 
 

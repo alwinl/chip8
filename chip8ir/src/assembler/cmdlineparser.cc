@@ -49,6 +49,7 @@ namespace assembler
 
 		options.add_options()
 			( "l,listing", "Generate listing file (optional filename)", cxxopts::value<std::string>()->implicit_value("__absent__") )
+			( "s,symbols", "Generate symbols file (optional filename)", cxxopts::value<std::string>()->implicit_value("__absent__") )
 			( "h,help", "Show this help message" )
 			( "v,verbose", "Verbose output" )
 			( "o", "Output binary file name", cxxopts::value<std::string>() )
@@ -101,6 +102,18 @@ namespace assembler
 
 		return result["listing"].as<std::string>();
 	}
+
+	std::string CmdLineParser::get_symbols_name()
+	{
+		if( result.count("symbols") == 0 )
+			return "";
+
+		if( result["symbols"].as<std::string>() == "__absent__" )
+			return get_output_prefix() + ".sym";
+
+		return result["listing"].as<std::string>();
+	}
+
 
 	bool CmdLineParser::is_verbose() const
 	{

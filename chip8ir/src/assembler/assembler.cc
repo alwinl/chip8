@@ -36,6 +36,6 @@ namespace assembler
 		const ASMSymbols symbols = collect_symbols( program );
 		const IRProgram int_rep = generate_ir( program, symbols );
 
-		return { program_name, std::move(int_rep), std::make_unique<SymbolTable>( symbols.build_table() ) };
+		return { program_name, std::move(int_rep), symbols.build_table() };
 	}
 } // namespace assembler

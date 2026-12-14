@@ -39,7 +39,7 @@ void DASMSymbols::generate_new_table()
 		symbol_list.erase( std::unique( symbol_list.begin(), symbol_list.end()), symbol_list.end() );
 	}
 
-	SymbolTable new_table = fixed_table;
+	IRSymbolTable new_table = fixed_table;
 
 	for( std::size_t kind = 0; kind < eSymbolKind::COUNT; ++ kind ) {
 
@@ -59,7 +59,7 @@ void DASMSymbols::generate_new_table()
 	sorted = true;
 }
 
-SymbolTable& DASMSymbols::build_table()
+IRSymbolTable& DASMSymbols::build_table()
 {
 	if( ! sorted)
 		generate_new_table();

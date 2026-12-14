@@ -103,7 +103,7 @@ namespace
 		os << mnemonics[ static_cast<int>(opcode) ];
 	}
 
-	void emit_operand( std::ostream& os, const Operand& opr, ILabelResolver* resolver )
+	void emit_operand( std::ostream& os, const Operand& opr, const IRSymbolTable& symbols )
 	{
 		std::visit( [&](auto&& operand)
 		{
@@ -115,7 +115,7 @@ namespace
 				os << "V" << std::uppercase << std::hex << +operand.get_index();
 
 			else if constexpr( std::is_same_v<T, Addr> ) {
-				const std::string target = resolver->get_label( operand.get_value() );
+				const std::string target = symbols.get_label( operand.get_value() );
 				if( target.empty() )
 					os << "0x" << std::uppercase << std::hex << std::setw(3) << std::setfill('0') << +operand.get_value();
 				else
@@ -131,7 +131,7 @@ namespace
 		}, opr);
 	}
 
-	void emit_instruction( std::ostream& os, const IRInstruction& element, asm_emitter::OutputMode mode, ILabelResolver* resolver )
+	void emit_instruction( std::ostream& os, const IRInstruction& element, asm_emitter::OutputMode mode, const IRSymbolTable& symbols )
 	{
 		const Instruction& instruction = element.instruction;
 
@@ -140,7 +140,7 @@ namespace
 			emit_opcode( os, instruction.to_binary() );
 		}
 
-		const std::string label = resolver->get_label( element.address );
+		const std::string label = symbols.get_label( element.address );
 
 		emit_label( os, label );
 
@@ -151,18 +151,18 @@ namespace
 			os << (first ? " " : ", " );
 			first = false;
 
-			emit_operand( os, operand, resolver );
+			emit_operand( os, operand, symbols );
 		}
 
 		os << "\n";
 	}
 
-	void emit_datablock( std::ostream& os, const IRDataBlock& element, asm_emitter::OutputMode mode, ILabelResolver* resolver )
+	void emit_datablock( std::ostream& os, const IRDataBlock& element, asm_emitter::OutputMode mode, const IRSymbolTable& symbols )
 	{
 		if( mode == asm_emitter::OutputMode::Listing )
 			emit_address( os, element.address );
 
-		std::string label = resolver->get_label( element.address );
+		std::string label = symbols.get_label( element.address );
 		emit_label( os, label );
 
 		os << ".DB";
@@ -187,7 +187,7 @@ namespace asm_emitter
 {
 	void emit( std::ostream& os, const IRBundle& bundle, OutputMode mode )
 	{
-		auto * resolver = bundle.resolver.get();
+		// auto * resolver = &bundle.symbols;
 
 		emit_header( os, bundle.ir.origin, bundle.program_name );
 
@@ -198,11 +198,11 @@ namespace asm_emitter
 				using T = std::decay_t<decltype(element)>;
 
 				if constexpr( std::is_same_v<T, IRInstruction> ) {
-					emit_instruction( os, element, mode, resolver );
+					emit_instruction( os, element, mode, bundle.symbols );
 
 				}
 				else if constexpr( std::is_same_v<T, IRDataBlock> ) {
-					emit_datablock( os, element, mode, resolver );
+					emit_datablock( os, element, mode, bundle.symbols );
 
 				}
 				else

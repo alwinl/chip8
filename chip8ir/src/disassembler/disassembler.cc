@@ -96,7 +96,7 @@ namespace {
 		}
 	}
 
-	void collect_data_bytes( std::vector<IRElement>& elements, DASMMemory& memory, const SymbolTable& symbols )
+	void collect_data_bytes( std::vector<IRElement>& elements, DASMMemory& memory, const IRSymbolTable& symbols )
 	{
 		std::vector<uint8_t> datarun;
 		uint16_t run_start = 0;
@@ -151,7 +151,7 @@ namespace {
 
 namespace disassembler
 {
-	IRBundle build_ir( std::istream& is, std::string program_name, const SymbolTable* symbols, uint16_t start_address )
+	IRBundle build_ir( std::istream& is, std::string program_name, const IRSymbolTable* symbols, uint16_t start_address )
 	{
 		DASMMemory memory{ is, start_address };
 		DASMSymbols dasm_symbols( symbols );
@@ -161,7 +161,7 @@ namespace disassembler
 		collect_data_bytes( ir_rep.elements, memory, dasm_symbols.build_table() );
 		sort_elements( ir_rep.elements );
 
-		return { program_name, std::move(ir_rep), std::make_unique<SymbolTable>(dasm_symbols.build_table()) };
+		return { program_name, std::move(ir_rep), dasm_symbols.build_table() };
 	}
 
 } // namespace disassembler

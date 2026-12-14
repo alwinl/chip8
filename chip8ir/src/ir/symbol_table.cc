@@ -19,7 +19,7 @@
 
 #include "symbol_table.h"
 
-void SymbolTable::define_label( std::string name, uint16_t address )
+void IRSymbolTable::define_label( std::string name, uint16_t address )
 {
 	if( label_address.find( name) != label_address.end() | address_label.find( address ) != address_label.end() )
 		return;
@@ -29,7 +29,7 @@ void SymbolTable::define_label( std::string name, uint16_t address )
 
 }
 
-std::string SymbolTable::get_label( uint16_t address ) const
+std::string IRSymbolTable::get_label( uint16_t address ) const
 {
 	if( auto it = address_label.find( address); it != address_label.end() )
 		return it->second;
@@ -37,7 +37,7 @@ std::string SymbolTable::get_label( uint16_t address ) const
 	return "";
 }
 
-uint16_t SymbolTable::get_address(const std::string& name) const
+uint16_t IRSymbolTable::get_address(const std::string& name) const
 {
 	if( auto it = label_address.find( name ); it != label_address.end() )
 		return it->second;
@@ -45,12 +45,12 @@ uint16_t SymbolTable::get_address(const std::string& name) const
 	return (uint16_t) -1;
 }
 
-void SymbolTable::read_symbols( std::istream& is )
+void IRSymbolTable::read_symbols( std::istream& is )
 {
 
 }
 
-void SymbolTable::write_symbols( std::ostream& os )
+void IRSymbolTable::write_symbols( std::ostream& os )
 {
 
 }

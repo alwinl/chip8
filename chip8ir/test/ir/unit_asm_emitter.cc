@@ -18,7 +18,6 @@
  */
 #include <gtest/gtest.h>
 
-#include <map>
 #include <cstdint>
 
 #include "ir/asm_emitter.h"
@@ -26,23 +25,10 @@
 #include "ir/chip8ir.h"
 #include "ir/ir_bundle.h"
 
-class ASMEmitterTestResolver : public ILabelResolver
-{
-public:
-	void add( uint16_t address, std::string name )
-		{ symbols.insert( std::make_pair( address, name) ); }
-
-	std::string get_label( uint16_t address ) const override
-		{ return symbols.find( address) != symbols.end() ? symbols.at(address) : ""; }
-
-private:
-	std::map<uint16_t,std::string> symbols;
-};
-
 TEST(UnitASMEmitter, manual_visual_inspection)
 {
     IRProgram ir;
-	ASMEmitterTestResolver resolver;
+	IRSymbolTable symbols;
 
     ir.origin = 0x200;
 
@@ -51,27 +37,19 @@ TEST(UnitASMEmitter, manual_visual_inspection)
     ir.elements.push_back( IRInstruction{ 0x204, Instruction::make_sprite_for( Reg {4} ) } );
     ir.elements.push_back( IRDataBlock{ 0x206, { 0x12, 0x34, 0x56, 0x78 } } );
 
-	resolver.add( 0x202, "LABEL0" );
-	resolver.add( 0x204, "DATA0" );
+	symbols.define_label( "LABEL0", 0x202 );
+	symbols.define_label( "DATA0", 0x204 );
 
-	IRBundle bundle { "test_program", ir, std::make_unique<ASMEmitterTestResolver>(resolver) };
+	IRBundle bundle { "test_program", ir, symbols };
 
 	{
 		std::cout << "\n===== ASM EMITTER OUTPUT =====\n";
-		// ASMEmitter emitter;
-		// emitter.configure( { "Test program" } );
-
 		asm_emitter::emit( std::cout, bundle, asm_emitter::OutputMode::Listing );
-
 		std::cout << "=============================\n";
 	}
 	{
 		std::cout << "\n===== ASM EMITTER OUTPUT =====\n";
-		// ASMEmitter emitter;
-		// emitter.configure( { "Test program (assembly)" } );
-
 		asm_emitter::emit(std::cout, bundle, asm_emitter::OutputMode::Assembly );
-
 		std::cout << "=============================\n";
 	}
 }
@@ -79,7 +57,7 @@ TEST(UnitASMEmitter, manual_visual_inspection)
 TEST(UnitASMEmitter, all_opcodes_visual_inspection)
 {
     IRProgram ir;
-	ASMEmitterTestResolver resolver;
+	IRSymbolTable symbols;
 
     ir.origin = 0x200;
 
@@ -132,10 +110,10 @@ TEST(UnitASMEmitter, all_opcodes_visual_inspection)
     addr += 4;
 
     // Add labels for some instructions to see labeling
-	resolver.add( 0x202, "LABEL0" );
-	resolver.add( 0x220, "DATA0" );
+	symbols.define_label( "LABEL0", 0x202 );
+	symbols.define_label( "DATA0", 0x220 );
 
-	IRBundle bundle { "test_program", ir, std::make_unique<ASMEmitterTestResolver>(resolver) };
+	IRBundle bundle { "test_program", ir, symbols };
 
     // Emit full and clean versions
     std::cout << "\n===== ASM EMITTER OUTPUT =====\n";
