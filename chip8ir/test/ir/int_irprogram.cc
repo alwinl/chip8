@@ -26,26 +26,7 @@
 #include "ir/decoder.h"
 
 #include "disassembler/disassembler.h"
-#include "disassembler/vectorstream.h"
-
-// class IntegrationTest : public ::testing::Test
-// {
-// protected:
-// 	BinaryEncoder encoder;
-//     IRProgram ir;
-// 	Decoder decoder;
-
-// 	void SetUp() override {
-
-// 	}
-// 	void TearDown() override {
-// 	}
-
-// 	static uint16_t make_word(const BinImage& img, std::size_t offset = 0)
-// 	{
-// 		return (static_cast<uint16_t>(img[offset]) << 8) |  static_cast<uint16_t>(img[offset + 1]);
-// 	}
-// };
+#include "../vectorstream.h"
 
 TEST(IntIRProgram, EncoderDecoderRoundtrip)
 {

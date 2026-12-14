@@ -20,7 +20,7 @@
 #include <gtest/gtest.h>
 #include "disassembler/disassembler.h"
 
-#include "disassembler/vectorstream.h"
+#include "../vectorstream.h"
 
 TEST(IntDisassembler, straight_line_with_data)
 {

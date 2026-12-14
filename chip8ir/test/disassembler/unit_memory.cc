@@ -22,7 +22,7 @@
 #include "ir/chip8formats.h"
 
 #include "disassembler/memory.h"
-#include "disassembler/vectorstream.h"
+#include "../vectorstream.h"
 
 TEST(UnitMemory, TestBoundaries)
 {
@@ -32,8 +32,6 @@ TEST(UnitMemory, TestBoundaries)
 	vectorstream is( image );
 	DASMMemory memory{is};
 
-	// EXPECT_EQ( memory.start(), memory.end() );
-	// memory.bind( image );
 	EXPECT_EQ( memory.start() + 4, memory.end() );
 }
 
