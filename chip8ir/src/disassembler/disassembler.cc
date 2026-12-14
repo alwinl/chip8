@@ -33,7 +33,7 @@
 
 namespace {
 
-	void collect_instructions( std::vector<IRElement>& elements, DisasmMemory& memory, DASMSymbols& symbols )
+	void collect_instructions( std::vector<IRElement>& elements, DASMMemory& memory, DASMSymbols& symbols )
 	{
 		std::stack<uint16_t> address_stack;
 		std::unordered_set<uint16_t> decoded_instructions;
@@ -96,7 +96,7 @@ namespace {
 		}
 	}
 
-	void collect_data_bytes( std::vector<IRElement>& elements, DisasmMemory& memory, const SymbolTable& symbols )
+	void collect_data_bytes( std::vector<IRElement>& elements, DASMMemory& memory, const SymbolTable& symbols )
 	{
 		std::vector<uint8_t> datarun;
 		uint16_t run_start = 0;
@@ -153,7 +153,7 @@ namespace disassembler
 {
 	IRBundle build_ir( std::istream& is, std::string program_name, const SymbolTable* symbols, uint16_t start_address )
 	{
-		DisasmMemory memory{ is, start_address };
+		DASMMemory memory{ is, start_address };
 		DASMSymbols dasm_symbols( symbols );
 		IRProgram ir_rep{ start_address, {} };
 

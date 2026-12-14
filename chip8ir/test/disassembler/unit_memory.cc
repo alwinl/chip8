@@ -30,7 +30,7 @@ TEST(UnitMemory, TestBoundaries)
 		0x01, 0x02, 0x03, 0x04
 	};
 	vectorstream is( image );
-	DisasmMemory memory{is};
+	DASMMemory memory{is};
 
 	// EXPECT_EQ( memory.start(), memory.end() );
 	// memory.bind( image );
@@ -43,7 +43,7 @@ TEST(UnitMemory, TestLimits)
 		0x01, 0x02, 0x03, 0x04
 	};
 	vectorstream is( image );
-	DisasmMemory memory{is};
+	DASMMemory memory{is};
 
 	EXPECT_FALSE( memory.contains( 0x1FF ) );
 	EXPECT_TRUE( memory.contains( 0x200 ) );
@@ -57,7 +57,7 @@ TEST(UnitMemory, GetBytes)
 		0x01, 0x02, 0x03, 0x04
 	};
 	vectorstream is( image );
-	DisasmMemory memory{is};
+	DASMMemory memory{is};
 
 	EXPECT_EQ( memory.get_byte( 0x200 ), 0x01 );
 	EXPECT_EQ( memory.get_byte( 0x201 ), 0x02 );
@@ -71,7 +71,7 @@ TEST(UnitMemory, GetWords)
 		0x01, 0x02, 0x03, 0x04
 	};
 	vectorstream is( image );
-	DisasmMemory memory{is};
+	DASMMemory memory{is};
 
 	EXPECT_EQ( memory.get_word( 0x200 ), 0x0102 );
 	EXPECT_EQ( memory.get_word( 0x201 ), 0x0203 );
@@ -84,7 +84,7 @@ TEST(UnitMemory, CheckValidInstructionMark)
 		0x01, 0x02, 0x03, 0x04, 0x05, 0x06
 	};
 	vectorstream is( image );
-	DisasmMemory memory{is};
+	DASMMemory memory{is};
 
 	memory.mark_instruction( 0x202 );
 
@@ -99,7 +99,7 @@ TEST(UnitMemory, CheckUnalignedInstructionMark)
 		0x01, 0x02, 0x03, 0x04, 0x05, 0x06
 	};
 	vectorstream is( image );
-	DisasmMemory memory{is};
+	DASMMemory memory{is};
 
 	memory.mark_instruction( 0x203 );
 
