@@ -21,7 +21,6 @@
 
 #include <cstdint>
 #include <vector>
-#include <array>
 
 #include "ir/chip8instruction.h"
 

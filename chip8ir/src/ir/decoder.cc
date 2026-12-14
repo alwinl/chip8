@@ -247,7 +247,7 @@ DecodeResult decode_Key( uint16_t address, uint16_t opcode )
 	}
 }
 
-DecodeResult decode_JP( uint16_t address, uint16_t opcode )
+DecodeResult decode_JP( uint16_t /*address*/, uint16_t opcode )
 {
 	uint16_t jmp_address = opcode & 0xFFF;
 
@@ -257,7 +257,6 @@ DecodeResult decode_JP( uint16_t address, uint16_t opcode )
 		true,
 		AddressRole::JumpTarget,
 		jmp_address
-		// DecodedSymbol { jmp_address, eSymbolKind::JUMP }
 	};
 }
 
@@ -272,7 +271,6 @@ DecodeResult decode_CALL( uint16_t address, uint16_t opcode )
 		true,
 		AddressRole::SubroutineTarget,
 		jmp_address
-		// DecodedSymbol { jmp_address, eSymbolKind::SUBROUTINE }
 	};
 }
 
@@ -287,7 +285,6 @@ DecodeResult decode_LDI( uint16_t address, uint16_t opcode )
 		true,
 		AddressRole::ILoadTarget,
 		load_address
-		// DecodedSymbol { load_address, eSymbolKind::I_TARGET }
 	};
 }
 
@@ -308,7 +305,6 @@ DecodeResult decode_JMP( uint16_t address, uint16_t opcode )
 		true,
 		AddressRole::IndexedBase,
 		jmp_address,
-		// DecodedSymbol { table_base, eSymbolKind::INDEXED }
 	};
 }
 
