@@ -39,7 +39,7 @@ int main( int argc, char ** argv )
 
 		if( !args.get_symbols_filename().empty() ) {
 			std::ifstream is( args.get_symbols_filename() );
-			table.read_symbols( is );
+			table.read_symbols( is, std::cerr );
 		}
 
 		std::ifstream is( args.get_source_name(), std::ios::binary );

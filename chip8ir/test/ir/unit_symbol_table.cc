@@ -19,14 +19,271 @@
 
 #include <gtest/gtest.h>
 
+#include <sstream>
+
 #include "ir/symbol_table.h"
+
+TEST(UnitSymbolTable, define_label_returns_true_for_new_symbol)
+{
+    IRSymbolTable symbols;
+
+    EXPECT_TRUE(symbols.define_label("START", 0x200));
+}
+
+TEST(UnitSymbolTable, define_label_rejects_duplicate_name)
+{
+    IRSymbolTable symbols;
+
+    EXPECT_TRUE(symbols.define_label("START", 0x200));
+    EXPECT_FALSE(symbols.define_label("START", 0x300));
+
+    EXPECT_EQ(symbols.get_address("START"), 0x200);
+}
+
+TEST(UnitSymbolTable, define_label_rejects_duplicate_address)
+{
+    IRSymbolTable symbols;
+
+    EXPECT_TRUE(symbols.define_label("START", 0x200));
+    EXPECT_FALSE(symbols.define_label("MAIN", 0x200));
+
+    EXPECT_EQ(symbols.get_label(0x200), "START");
+    EXPECT_EQ(symbols.get_address("MAIN"), static_cast<uint16_t>(-1));
+}
+
+TEST(UnitSymbolTable, get_label_returns_correct_label)
+{
+    IRSymbolTable symbols;
+
+    symbols.define_label("START", 0x200);
+    symbols.define_label("MAIN", 0x300);
+
+    EXPECT_EQ(symbols.get_label(0x200), "START");
+    EXPECT_EQ(symbols.get_label(0x300), "MAIN");
+}
+
+TEST(UnitSymbolTable, get_address_returns_correct_address)
+{
+    IRSymbolTable symbols;
+
+    symbols.define_label("START", 0x200);
+    symbols.define_label("MAIN", 0x300);
+
+    EXPECT_EQ(symbols.get_address("START"), 0x200);
+    EXPECT_EQ(symbols.get_address("MAIN"), 0x300);
+}
 
 TEST(UnitSymbolTable, unknown_address_returns_empty)
 {
     IRSymbolTable symbols;
 
-    symbols.define_label( "START", 0x200 );
+    symbols.define_label("START", 0x200);
 
     EXPECT_EQ(symbols.get_label(0x201), "");
 }
 
+TEST(UnitSymbolTable, unknown_name_returns_invalid_address)
+{
+    IRSymbolTable symbols;
+
+    symbols.define_label("START", 0x200);
+
+    EXPECT_EQ(symbols.get_address("UNKNOWN"), static_cast<uint16_t>(-1));
+}
+
+TEST(UnitSymbolTable, read_symbols_loads_labels)
+{
+    IRSymbolTable symbols;
+    std::istringstream input(
+        "0200 START\n"
+        "0300 MAIN\n"
+        "0400 DRAW\n"
+    );
+    std::ostringstream errors;
+
+    symbols.read_symbols(input, errors);
+
+    EXPECT_EQ(symbols.get_label(0x200), "START");
+    EXPECT_EQ(symbols.get_label(0x300), "MAIN");
+    EXPECT_EQ(symbols.get_label(0x400), "DRAW");
+    EXPECT_TRUE(errors.str().empty());
+}
+
+TEST(UnitSymbolTable, read_symbols_ignores_empty_lines)
+{
+    IRSymbolTable symbols;
+    std::istringstream input(
+        "0200 START\n"
+        "\n"
+        "0300 MAIN\n"
+    );
+    std::ostringstream errors;
+
+    symbols.read_symbols(input, errors);
+
+    EXPECT_EQ(symbols.get_label(0x200), "START");
+    EXPECT_EQ(symbols.get_label(0x300), "MAIN");
+    EXPECT_TRUE(errors.str().empty());
+}
+
+TEST(UnitSymbolTable, read_symbols_ignores_full_line_comments)
+{
+    IRSymbolTable symbols;
+    std::istringstream input(
+        "# Program entry point\n"
+        "0200 START\n"
+        "# Main routine\n"
+        "0300 MAIN\n"
+    );
+    std::ostringstream errors;
+
+    symbols.read_symbols(input, errors);
+
+    EXPECT_EQ(symbols.get_label(0x200), "START");
+    EXPECT_EQ(symbols.get_label(0x300), "MAIN");
+    EXPECT_TRUE(errors.str().empty());
+}
+
+TEST(UnitSymbolTable, read_symbols_accepts_inline_comments)
+{
+    IRSymbolTable symbols;
+    std::istringstream input(
+        "0200 START # Program entry point\n"
+        "0300 MAIN # Main routine\n"
+    );
+    std::ostringstream errors;
+
+    symbols.read_symbols(input, errors);
+
+    EXPECT_EQ(symbols.get_label(0x200), "START");
+    EXPECT_EQ(symbols.get_label(0x300), "MAIN");
+    EXPECT_TRUE(errors.str().empty());
+}
+
+TEST(UnitSymbolTable, read_symbols_reports_malformed_line)
+{
+    IRSymbolTable symbols;
+    std::istringstream input(
+        "0200 START\n"
+        "INVALID\n"
+        "0300 MAIN\n"
+    );
+    std::ostringstream errors;
+
+    symbols.read_symbols(input, errors);
+
+    EXPECT_EQ(symbols.get_label(0x200), "START");
+    EXPECT_EQ(symbols.get_label(0x300), "MAIN");
+    EXPECT_EQ(errors.str(), "Symbol parsing error on line 2\n");
+}
+
+TEST(UnitSymbolTable, read_symbols_reports_duplicate_symbols)
+{
+    IRSymbolTable symbols;
+    std::istringstream input(
+        "0200 START\n"
+        "0300 MAIN\n"
+        "0400 START\n"
+        "0300 DRAW\n"
+    );
+    std::ostringstream errors;
+
+    symbols.read_symbols(input, errors);
+
+    EXPECT_EQ(symbols.get_label(0x200), "START");
+    EXPECT_EQ(symbols.get_label(0x300), "MAIN");
+    EXPECT_EQ(symbols.get_label(0x400), "");
+
+    EXPECT_EQ(errors.str(),
+        "Duplicate symbol on line 3\n"
+        "Duplicate symbol on line 4\n");
+}
+
+TEST(UnitSymbolTable, read_symbols_warns_about_unexpected_text)
+{
+    IRSymbolTable symbols;
+    std::istringstream input(
+        "0200 START unexpected\n"
+    );
+    std::ostringstream errors;
+
+    symbols.read_symbols(input, errors);
+
+    EXPECT_EQ(symbols.get_label(0x200), "START");
+    EXPECT_EQ(errors.str(), "Warning: unexpected text on line 1\n");
+}
+
+TEST(UnitSymbolTable, write_symbols_outputs_labels)
+{
+    IRSymbolTable symbols;
+    symbols.define_label("START", 0x200);
+    symbols.define_label("MAIN", 0x300);
+
+    std::ostringstream output;
+
+    symbols.write_symbols(output);
+
+    EXPECT_EQ(output.str(),
+        "0200 START\n"
+        "0300 MAIN\n");
+}
+
+TEST(UnitSymbolTable, write_symbols_sorts_by_address)
+{
+    IRSymbolTable symbols;
+    symbols.define_label("DRAW", 0x400);
+    symbols.define_label("START", 0x200);
+    symbols.define_label("MAIN", 0x300);
+
+    std::ostringstream output;
+
+    symbols.write_symbols(output);
+
+    EXPECT_EQ(output.str(),
+        "0200 START\n"
+        "0300 MAIN\n"
+        "0400 DRAW\n");
+}
+
+TEST(UnitSymbolTable, write_symbols_uses_uppercase_hex)
+{
+    IRSymbolTable symbols;
+    symbols.define_label("TEST", 0x2ABC);
+
+    std::ostringstream output;
+
+    symbols.write_symbols(output);
+
+    EXPECT_EQ(output.str(), "2ABC TEST\n");
+}
+
+TEST(UnitSymbolTable, write_symbols_on_empty_table_produces_empty_output)
+{
+    IRSymbolTable symbols;
+    std::ostringstream output;
+
+    symbols.write_symbols(output);
+
+    EXPECT_TRUE(output.str().empty());
+}
+
+TEST(UnitSymbolTable, symbols_survive_write_and_read)
+{
+    IRSymbolTable original;
+    original.define_label("START", 0x200);
+    original.define_label("MAIN", 0x300);
+    original.define_label("DRAW", 0xABC);
+
+    std::stringstream file;
+    original.write_symbols(file);
+
+    IRSymbolTable loaded;
+    std::ostringstream errors;
+    loaded.read_symbols(file, errors);
+
+    EXPECT_TRUE(errors.str().empty());
+
+    EXPECT_EQ(loaded.get_label(0x200), "START");
+    EXPECT_EQ(loaded.get_label(0x300), "MAIN");
+    EXPECT_EQ(loaded.get_label(0xABC), "DRAW");
+}

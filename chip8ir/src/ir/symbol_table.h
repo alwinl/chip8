@@ -21,18 +21,19 @@
 
 #include <string>
 #include <istream>
+#include <ostream>
 #include <unordered_map>
 #include <cstdint>
 
 class IRSymbolTable
 {
 public:
-	void define_label( std::string name, uint16_t address );
+	bool define_label( std::string name, uint16_t address );
 
 	std::string get_label( uint16_t address ) const;
 	uint16_t get_address(const std::string& name) const;
 
-	void read_symbols( std::istream& is );
+	void read_symbols( std::istream& is, std::ostream& err_stream  );
 	void write_symbols( std::ostream& os ) const;
 
 private:
