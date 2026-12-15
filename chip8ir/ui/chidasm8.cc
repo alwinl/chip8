@@ -57,7 +57,13 @@ int main( int argc, char ** argv )
 			std::ofstream dot_file(args.get_dot_name());
 			cfg_emitter::emit(dot_file, bundle.ir, cfg_emitter::OutputMode::Dot);
 		}
-    }
+
+		if( !args.get_symbols_filename().empty() ) {
+			std::ofstream os( args.get_symbols_filename() );
+			bundle.symbols.write_symbols( os );
+		}
+
+	}
 
 	catch( const std::exception &e ) {
         std::cerr << e.what() << std::endl;
