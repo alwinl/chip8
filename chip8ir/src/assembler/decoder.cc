@@ -249,7 +249,7 @@ namespace {
 	}
 } // namespace
 
-Instruction generate_instruction( const ASTInstruction& instruction, const ASMSymbols& symbols )
+Instruction translate( const ASTInstruction& instruction, const ASMSymbols& symbols )
 {
     static const auto& generators = get_instruction_generators();
 

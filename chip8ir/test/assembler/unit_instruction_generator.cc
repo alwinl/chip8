@@ -36,7 +36,7 @@ TEST(UnitInstruction, LD_Immediate)
     inst.operands.emplace_back( ASTExpression{ ASTNumberExpr{42}, 0 } );
 
 	EXPECT_NO_THROW({
-		const Instruction ir = generate_instruction(inst, symbols);
+		const Instruction ir = translate(inst, symbols);
 		EXPECT_EQ(ir.opcode(), Opcode::LD_Imm);
 	});
 }
@@ -51,7 +51,7 @@ TEST(UnitInstruction, ADD_Register)
     inst.operands.emplace_back( ASTExpression{ ASTIdentifierExpr{"V2"}, 0 } );
 
 	EXPECT_NO_THROW({
-		const Instruction ir = generate_instruction(inst, symbols);
+		const Instruction ir = translate(inst, symbols);
 		EXPECT_EQ(ir.opcode(), Opcode::ADD_Reg);
 	});
 }
@@ -65,7 +65,7 @@ TEST(UnitInstruction, Jump)
     inst.operands.emplace_back( ASTExpression{ ASTNumberExpr{0x300}, 0 } );
 
 	EXPECT_NO_THROW({
-		const Instruction ir = generate_instruction(inst, symbols);
+		const Instruction ir = translate(inst, symbols);
 		EXPECT_EQ(ir.opcode(), Opcode::JP);
 	});
 }
@@ -77,10 +77,7 @@ TEST(UnitInstruction, UnknownMnemonic)
     ASTInstruction inst;
     inst.mnemonic = "UNKNOWN";
 
-    EXPECT_THROW(
-        generate_instruction(inst, symbols),
-        std::runtime_error
-    );
+    EXPECT_THROW( translate(inst, symbols), std::runtime_error );
 }
 
 TEST(UnitInstruction, InvalidRegister)
@@ -92,9 +89,6 @@ TEST(UnitInstruction, InvalidRegister)
     inst.operands.emplace_back( ASTExpression{ ASTIdentifierExpr{"V99"}, 0 } );
     inst.operands.emplace_back( ASTExpression{ ASTIdentifierExpr{"V99"}, 0 } );
 
-    EXPECT_THROW(
-        generate_instruction(inst, symbols),
-        std::runtime_error
-    );
+    EXPECT_THROW( translate(inst, symbols), std::runtime_error );
 }
 

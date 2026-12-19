@@ -56,7 +56,7 @@ namespace {
 				if( !memory.contains(address) || !memory.contains(address + 1) )
 					continue; // implicit termination
 
-				auto result = decode( address, memory.get_word( address ) );
+				auto result = translate( address, memory.get_word( address ) );
 
 				if( !result.valid )
 					continue;

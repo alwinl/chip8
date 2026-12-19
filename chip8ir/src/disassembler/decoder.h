@@ -46,4 +46,4 @@ struct DecodeResult
 	uint16_t referenced_address = 0;
 };
 
-DecodeResult decode(uint16_t address, uint16_t opcode );
+DecodeResult translate(uint16_t address, uint16_t opcode );

@@ -37,7 +37,7 @@ IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols )
 
 			if constexpr( std::is_same_v<T, ASTInstruction> ) {
 
-				const Instruction generated = generate_instruction(body, symbols);
+				const Instruction generated = translate(body, symbols);
 				int_rep.elements.emplace_back( IRInstruction{address, generated});
 				return address + 2;
 

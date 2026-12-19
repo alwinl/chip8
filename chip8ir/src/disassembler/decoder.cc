@@ -330,7 +330,7 @@ Dispatcher dispatcher =
 	 &decode_Misc,
 };
 
-DecodeResult decode( uint16_t address, uint16_t opcode )
+DecodeResult translate( uint16_t address, uint16_t opcode )
 {
 	return (*dispatcher[(opcode >> 12) & 0x0F])( address, opcode );
 }

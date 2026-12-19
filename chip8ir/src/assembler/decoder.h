@@ -24,4 +24,4 @@
 
 #include "ir/chip8ir.h"
 
-Instruction generate_instruction( const ASTInstruction& instruction, const ASMSymbols& symbols );
+Instruction translate( const ASTInstruction& instruction, const ASMSymbols& symbols );
