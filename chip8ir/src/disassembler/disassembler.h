@@ -26,6 +26,6 @@
 
 namespace disassembler
 {
-	IRBundle build_ir( std::istream& is, std::string program_name,  const IRSymbolTable* symbols = nullptr, uint16_t start_address = 0x200 );
+	IRBundle build_ir( std::istream& is, std::string program_name,  const IRSymbolTable* fixed_table = nullptr, uint16_t start_address = 0x200 );
 
 } // namespace disassembler

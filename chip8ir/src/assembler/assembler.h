@@ -20,10 +20,12 @@
 #pragma once
 
 #include <istream>
+#include <string>
 
 #include "ir/ir_bundle.h"
 
 namespace assembler
 {
 	IRBundle build_ir( std::istream& is, std::string program_name );
+
 } // namespace assembler

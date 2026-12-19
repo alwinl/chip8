@@ -150,17 +150,17 @@ namespace {
 
 namespace disassembler
 {
-	IRBundle build_ir( std::istream& is, std::string program_name, const IRSymbolTable* symbols, uint16_t start_address )
+	IRBundle build_ir( std::istream& is, std::string program_name, const IRSymbolTable* fixed_table, uint16_t start_address )
 	{
 		DASMMemory memory{ is, start_address };
-		DASMSymbols dasm_symbols( symbols );
+		DASMSymbols symbols( fixed_table );
 		IRProgram ir_rep{ start_address, {} };
 
-		collect_instructions( ir_rep.elements, memory, dasm_symbols );
-		collect_data_bytes( ir_rep.elements, memory, dasm_symbols.build_table() );
+		collect_instructions( ir_rep.elements, memory, symbols );
+		collect_data_bytes( ir_rep.elements, memory, symbols.build_table() );
 		sort_elements( ir_rep.elements );
 
-		return { program_name, std::move(ir_rep), dasm_symbols.build_table() };
+		return { program_name, std::move(ir_rep), symbols.build_table() };
 	}
 
 } // namespace disassembler
