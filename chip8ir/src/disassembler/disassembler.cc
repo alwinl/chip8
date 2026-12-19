@@ -27,7 +27,7 @@
 #include "ir/chip8ir.h"
 #include "ir/chip8formats.h"
 
-#include "disassembler/decoder.h"
+#include "disassembler/translator.h"
 #include "disassembler/memory.h"
 #include "disassembler/symbols.h"
 

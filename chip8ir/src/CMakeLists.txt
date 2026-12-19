@@ -34,13 +34,13 @@ add_library(
 	assembler/parser.cc
 	assembler/expression.cc
 	assembler/symbols.cc
-	assembler/decoder.cc
+	assembler/translator.cc
 	assembler/ir_generator.cc
 	assembler/assembler.cc
 	assembler/cmdlineparser.cc
 
 	disassembler/symbols.cc
-	disassembler/decoder.cc
+	disassembler/translator.cc
 	disassembler/disassembler.cc
 	disassembler/cmdlineparser.cc
 

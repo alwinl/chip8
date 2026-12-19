@@ -22,7 +22,7 @@
 #include "assembler/ast.h"
 #include "assembler/symbols.h"
 #include "assembler/assembler.h"
-#include "assembler/decoder.h"
+#include "assembler/translator.h"
 
 #include "ir/chip8ir.h"
 

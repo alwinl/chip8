@@ -21,8 +21,8 @@
 
 #include <cstdint>
 
-#include "decoder.h"
-#include "expression.h"
+#include "assembler/translator.h"
+#include "assembler/expression.h"
 
 IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols )
 {

@@ -19,7 +19,7 @@
 
 #include <gtest/gtest.h>
 
-#include "disassembler/decoder.h"
+#include "disassembler/translator.h"
 
 TEST(UnitDecoder, decode_system_and_flow)
 {

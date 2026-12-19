@@ -17,7 +17,7 @@
  * MA 02110-1301, USA.
  */
 
-#include "assembler/decoder.h"
+#include "assembler/translator.h"
 #include "assembler/expression.h"
 
 #include <unordered_map>
