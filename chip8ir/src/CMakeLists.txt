@@ -27,7 +27,6 @@ add_library(
 	ir/symbol_table.cc
 	ir/cfg_emitter.cc
 	ir/asm_emitter.cc
-	ir/decoder.cc
 	ir/encoder.cc
 
 	assembler/loader.cc
@@ -35,12 +34,13 @@ add_library(
 	assembler/parser.cc
 	assembler/expression.cc
 	assembler/symbols.cc
-	assembler/instruction_generator.cc
+	assembler/decoder.cc
 	assembler/ir_generator.cc
 	assembler/assembler.cc
 	assembler/cmdlineparser.cc
 
 	disassembler/symbols.cc
+	disassembler/decoder.cc
 	disassembler/disassembler.cc
 	disassembler/cmdlineparser.cc
 

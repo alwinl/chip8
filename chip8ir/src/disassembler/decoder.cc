@@ -17,7 +17,7 @@
  * MA 02110-1301, USA.
  */
 
-#include "ir/decoder.h"
+#include "disassembler/decoder.h"
 
 DecodeResult decode_SYS( uint16_t address, uint16_t opcode )
 {

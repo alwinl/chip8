@@ -21,7 +21,7 @@
 
 #include <cstdint>
 
-#include "instruction_generator.h"
+#include "decoder.h"
 #include "expression.h"
 
 IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols )

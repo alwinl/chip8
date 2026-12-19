@@ -23,7 +23,7 @@
 #include "ir/chip8ir.h"
 
 #include "ir/encoder.h"
-#include "ir/decoder.h"
+#include "disassembler/decoder.h"
 
 #include "disassembler/disassembler.h"
 #include "../vectorstream.h"

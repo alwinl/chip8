@@ -17,7 +17,7 @@
  * MA 02110-1301, USA.
  */
 
-#include "assembler/instruction_generator.h"
+#include "assembler/decoder.h"
 #include "assembler/expression.h"
 
 #include <unordered_map>
