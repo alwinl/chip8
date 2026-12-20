@@ -19,45 +19,45 @@
 
 #include <gtest/gtest.h>
 
-#include "ir/chip8ir.h"
-#include "ir/cfg_emitter.h"
+#include "ir/ir_bundle.h"
+#include "ir/emitters.h"
 
 #include <fstream>
 
 TEST(UnitCFGEmitter, create_plantuml )
 {
-	IRProgram ir;
+	IRBundle bundle;
 
-	ir.origin = 0x200;
+	bundle.ir.origin = 0x200;
 
 	// Add some instructions
-	ir.elements.emplace_back( IRInstruction{0x200, Instruction::make_ld( Reg{0}, Imm{5} )} );
-	ir.elements.emplace_back( IRInstruction{0x202, Instruction::make_skip_eq( Reg{0}, Imm{5} )} );
-	ir.elements.emplace_back( IRInstruction{0x204, Instruction::make_jump( Addr{ 0x208} )} );
-	ir.elements.emplace_back( IRInstruction{0x208, Instruction::make_ld( Reg{1}, Imm{1} )} );
+	bundle.ir.elements.emplace_back( IRInstruction{0x200, Instruction::make_ld( Reg{0}, Imm{5} )} );
+	bundle.ir.elements.emplace_back( IRInstruction{0x202, Instruction::make_skip_eq( Reg{0}, Imm{5} )} );
+	bundle.ir.elements.emplace_back( IRInstruction{0x204, Instruction::make_jump( Addr{ 0x208} )} );
+	bundle.ir.elements.emplace_back( IRInstruction{0x208, Instruction::make_ld( Reg{1}, Imm{1} )} );
 
 	std::ofstream plantuml_file("cfg_plantuml.plantuml");
 
-    cfg_emitter::emit(plantuml_file, ir, cfg_emitter::OutputMode::PlantUML);
+    emit_plantuml( plantuml_file, bundle );
 
     plantuml_file.close();
 }
 
 TEST(UnitCFGEmitter, create_dot )
 {
-	IRProgram ir;
+	IRBundle bundle;
 
-	ir.origin = 0x200;
+	bundle.ir.origin = 0x200;
 
 	// Add some instructions
-	ir.elements.emplace_back( IRInstruction{0x200, Instruction::make_ld( Reg{0}, Imm{5} )} );
-	ir.elements.emplace_back( IRInstruction{0x202, Instruction::make_skip_eq( Reg{0}, Imm{5} )} );
-	ir.elements.emplace_back( IRInstruction{0x204, Instruction::make_jump( Addr{ 0x208} )} );
-	ir.elements.emplace_back( IRInstruction{0x208, Instruction::make_ld( Reg{1}, Imm{1} )} );
+	bundle.ir.elements.emplace_back( IRInstruction{0x200, Instruction::make_ld( Reg{0}, Imm{5} )} );
+	bundle.ir.elements.emplace_back( IRInstruction{0x202, Instruction::make_skip_eq( Reg{0}, Imm{5} )} );
+	bundle.ir.elements.emplace_back( IRInstruction{0x204, Instruction::make_jump( Addr{ 0x208} )} );
+	bundle.ir.elements.emplace_back( IRInstruction{0x208, Instruction::make_ld( Reg{1}, Imm{1} )} );
 
 	std::ofstream dot_file("cfg_dot.dot");
 
-    cfg_emitter::emit(dot_file, ir, cfg_emitter::OutputMode::Dot);
+    emit_dot( dot_file, bundle );
 
     dot_file.close();
 }

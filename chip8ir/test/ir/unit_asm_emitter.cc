@@ -20,36 +20,35 @@
 
 #include <cstdint>
 
-#include "ir/asm_emitter.h"
+#include "ir/emitters.h"
 #include <ir/symbol_table.h>
 #include "ir/chip8ir.h"
 #include "ir/ir_bundle.h"
 
 TEST(UnitASMEmitter, manual_visual_inspection)
 {
-    IRProgram ir;
-	IRSymbolTable symbols;
+	IRBundle bundle;
 
-    ir.origin = 0x200;
+	bundle.program_name = "test_program";
 
-    ir.elements.push_back( IRInstruction{ 0x200, Instruction::make_clear() } );
-    ir.elements.push_back( IRInstruction{ 0x202, Instruction::make_jump( Addr {0x202} ) } );
-    ir.elements.push_back( IRInstruction{ 0x204, Instruction::make_sprite_for( Reg {4} ) } );
-    ir.elements.push_back( IRDataBlock{ 0x206, { 0x12, 0x34, 0x56, 0x78 } } );
+    bundle.ir.origin = 0x200;
 
-	symbols.define_label( "LABEL0", 0x202 );
-	symbols.define_label( "DATA0", 0x204 );
+    bundle.ir.elements.push_back( IRInstruction{ 0x200, Instruction::make_clear() } );
+    bundle.ir.elements.push_back( IRInstruction{ 0x202, Instruction::make_jump( Addr {0x202} ) } );
+    bundle.ir.elements.push_back( IRInstruction{ 0x204, Instruction::make_sprite_for( Reg {4} ) } );
+    bundle.ir.elements.push_back( IRDataBlock{ 0x206, { 0x12, 0x34, 0x56, 0x78 } } );
 
-	IRBundle bundle { "test_program", ir, symbols };
+	bundle.symbols.define_label( "LABEL0", 0x202 );
+	bundle.symbols.define_label( "DATA0", 0x204 );
 
 	{
 		std::cout << "\n===== ASM EMITTER OUTPUT =====\n";
-		asm_emitter::emit( std::cout, bundle, asm_emitter::OutputMode::Listing );
+		emit_listing( std::cout, bundle );
 		std::cout << "=============================\n";
 	}
 	{
 		std::cout << "\n===== ASM EMITTER OUTPUT =====\n";
-		asm_emitter::emit(std::cout, bundle, asm_emitter::OutputMode::Assembly );
+		emit_assembly( std::cout, bundle );
 		std::cout << "=============================\n";
 	}
 }
@@ -117,10 +116,10 @@ TEST(UnitASMEmitter, all_opcodes_visual_inspection)
 
     // Emit full and clean versions
     std::cout << "\n===== ASM EMITTER OUTPUT =====\n";
-    asm_emitter::emit(std::cout, bundle, asm_emitter::OutputMode::Listing);
+    emit_listing( std::cout, bundle );
     std::cout << "=============================\n";
 
     std::cout << "\n===== ASM EMITTER OUTPUT (clean) =====\n";
-    asm_emitter::emit(std::cout, bundle, asm_emitter::OutputMode::Assembly);
+    emit_assembly( std::cout, bundle );
     std::cout << "=============================\n";
 }

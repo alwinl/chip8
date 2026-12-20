@@ -1,5 +1,5 @@
 /*
- * asm_emitter.h Copyright 2026 Alwin Leerling dna.leerling@gmail.com
+ * emitters.h Copyright 2026 Alwin Leerling dna.leerling@gmail.com
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,17 +17,14 @@
  * MA 02110-1301, USA.
  */
 
-#pragma once
-
-#include <ostream>
-#include <string>
+#include <iosfwd>
 
 struct IRBundle;
 
-namespace asm_emitter
-{
-	enum class OutputMode { Assembly, Listing };
+void emit_binary( std::ostream& os, const IRBundle& bundle );
 
-	void emit( std::ostream& os, const IRBundle& bundle, OutputMode mode );
+void emit_plantuml( std::ostream& os, const IRBundle& bundle );
+void emit_dot( std::ostream& os, const IRBundle& bundle );
 
-} // namespace asm_emitter
+void emit_assembly( std::ostream& os, const IRBundle& bundle );
+void emit_listing( std::ostream& os, const IRBundle& bundle );

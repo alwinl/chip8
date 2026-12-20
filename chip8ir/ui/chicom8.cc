@@ -20,9 +20,7 @@
 #include <iostream>
 #include <fstream>
 
-#include "ir/binary_emitter.h"
-#include "ir/asm_emitter.h"
-#include "ir/encoder.h"
+#include "ir/emitters.h"
 
 #include "compiler/cmdlineparser.h"
 #include "compiler/compiler.h"
@@ -39,11 +37,11 @@ int main( int argc, char ** argv )
 		const IRBundle bundle = compiler::build_ir( is, args.get_input_name() );
 
 		std::ofstream os( args.get_output_name(), std::ios::binary );
-		binary_emitter::emit( os, bundle );
+		emit_binary( os, bundle );
 
 		if( !args.get_listing_name().empty() ) {
 			std::ofstream listing_os( args.get_listing_name() );
-			asm_emitter::emit( listing_os, bundle, asm_emitter::OutputMode::Listing );
+			emit_listing( listing_os, bundle );
 		}
 
 		if( !args.get_symbols_name().empty() ) {

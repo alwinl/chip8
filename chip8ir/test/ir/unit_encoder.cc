@@ -19,10 +19,11 @@
 
 #include <gtest/gtest.h>
 
+#include "ir/ir_bundle.h"
 #include "ir/chip8formats.h"
-#include "ir/chip8ir.h"
+#include "ir/emitters.h"
 
-#include "ir/encoder.h"
+#include "../vectorstream.h"
 
 namespace {
 
@@ -34,11 +35,14 @@ namespace {
 
 TEST( UnitEncoder, EncodesCLS )
 {
-    IRProgram ir;
+    IRBundle bundle;
 
-    ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_clear() } );
+    bundle.ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_clear() } );
 
-    auto image = encode(ir);
+	std::vector<uint8_t> image;
+	ovectorstream image_stream( image );
+
+	emit_binary( image_stream, bundle );
 
     ASSERT_EQ( image.size(), 2 );
     EXPECT_EQ( make_word(image), 0x00E0 );
@@ -46,11 +50,14 @@ TEST( UnitEncoder, EncodesCLS )
 
 TEST( UnitEncoder, Encodes_JP_Address )
 {
-    IRProgram ir;
+    IRBundle bundle;
 
-    ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_jump( Addr { 0x234 }) } );
+    bundle.ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_jump( Addr { 0x234 }) } );
 
-    auto image = encode(ir);
+	std::vector<uint8_t> image;
+	ovectorstream image_stream( image );
+
+	emit_binary( image_stream, bundle );
 
     ASSERT_EQ(image.size(), 2);
     EXPECT_EQ(make_word(image), 0x1234);
@@ -58,11 +65,14 @@ TEST( UnitEncoder, Encodes_JP_Address )
 
 TEST( UnitEncoder, Encodes_LD_Imm )
 {
-    IRProgram ir;
+    IRBundle bundle;
 
-    ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_ld( Reg{1}, Imm{0xAB} ) } );
+    bundle.ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_ld( Reg{1}, Imm{0xAB} ) } );
 
-    auto image = encode(ir);
+	std::vector<uint8_t> image;
+	ovectorstream image_stream( image );
+
+	emit_binary( image_stream, bundle );
 
     ASSERT_EQ(image.size(), 2);
     EXPECT_EQ(make_word(image), 0x61AB);
@@ -70,11 +80,14 @@ TEST( UnitEncoder, Encodes_LD_Imm )
 
 TEST( UnitEncoder, Encodes_ADD_Reg )
 {
-    IRProgram ir;
+    IRBundle bundle;
 
-    ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_add( Reg{2}, Reg{3} ) } );
+    bundle.ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_add( Reg{2}, Reg{3} ) } );
 
-    auto image = encode(ir);
+	std::vector<uint8_t> image;
+	ovectorstream image_stream( image );
+
+	emit_binary( image_stream, bundle );
 
     ASSERT_EQ(image.size(), 2);
     EXPECT_EQ(make_word(image), 0x8234);
@@ -82,11 +95,14 @@ TEST( UnitEncoder, Encodes_ADD_Reg )
 
 TEST( UnitEncoder, Encodes_DRW )
 {
-    IRProgram ir;
+    IRBundle bundle;
 
-    ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_drw( Reg{1}, Reg{2}, Nibble{5} ) } );
+    bundle.ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_drw( Reg{1}, Reg{2}, Nibble{5} ) } );
 
-    auto image = encode(ir);
+	std::vector<uint8_t> image;
+	ovectorstream image_stream( image );
+
+	emit_binary( image_stream, bundle );
 
     ASSERT_EQ(image.size(), 2);
     EXPECT_EQ(make_word(image), 0xD125);
@@ -94,11 +110,14 @@ TEST( UnitEncoder, Encodes_DRW )
 
 TEST( UnitEncoder, Encodes_IRDataBlock )
 {
-    IRProgram ir;
+    IRBundle bundle;
 
-    ir.elements.emplace_back( IRDataBlock { 0x300, { 0xDE, 0xAD, 0xBE, 0xEF } } );
+    bundle.ir.elements.emplace_back( IRDataBlock { 0x300, { 0xDE, 0xAD, 0xBE, 0xEF } } );
 
-    auto image = encode(ir);
+	std::vector<uint8_t> image;
+	ovectorstream image_stream( image );
+
+	emit_binary( image_stream, bundle );
 
     ASSERT_EQ(image.size(), 4);
 
@@ -110,14 +129,17 @@ TEST( UnitEncoder, Encodes_IRDataBlock )
 
 TEST( UnitEncoder, Encodes_MixedProgram )
 {
-    IRProgram ir;
+    IRBundle bundle;
 
-    ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_clear() } );
-    ir.elements.emplace_back( IRInstruction{ 0x202, Instruction::make_ld( Reg{1}, Imm{0x10} ) } );
-    ir.elements.emplace_back( IRInstruction{ 0x204, Instruction::make_jump( Addr { 0x300 }) } );
-    ir.elements.emplace_back( IRDataBlock{ 0x206, { 0xAA, 0xBB } } );
+    bundle.ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_clear() } );
+    bundle.ir.elements.emplace_back( IRInstruction{ 0x202, Instruction::make_ld( Reg{1}, Imm{0x10} ) } );
+    bundle.ir.elements.emplace_back( IRInstruction{ 0x204, Instruction::make_jump( Addr { 0x300 }) } );
+    bundle.ir.elements.emplace_back( IRDataBlock{ 0x206, { 0xAA, 0xBB } } );
 
-    auto image = encode(ir);
+	std::vector<uint8_t> image;
+	ovectorstream image_stream( image );
+
+	emit_binary( image_stream, bundle );
 
     ASSERT_EQ(image.size(), 8);
 
@@ -130,11 +152,14 @@ TEST( UnitEncoder, Encodes_MixedProgram )
 
 TEST( UnitEncoder, Encodes_MaxValues )
 {
-    IRProgram ir;
+    IRBundle bundle;
 
-    ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_skip_eq( Reg{15}, Imm{0xFF} ) } );
+    bundle.ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_skip_eq( Reg{15}, Imm{0xFF} ) } );
 
-    auto image = encode(ir);
+	std::vector<uint8_t> image;
+	ovectorstream image_stream( image );
+
+	emit_binary( image_stream, bundle );
 
     ASSERT_EQ(image.size(), 2);
     EXPECT_EQ(make_word(image), 0x3FFF);
@@ -142,12 +167,15 @@ TEST( UnitEncoder, Encodes_MaxValues )
 
 TEST( UnitEncoder, IgnoresElementAddresses )
 {
-    IRProgram ir;
+    IRBundle bundle;
 
-    ir.elements.emplace_back( IRInstruction{ 0x400, Instruction::make_clear() } );
-    ir.elements.emplace_back( IRInstruction{ 0x100, Instruction::make_return() } );
+    bundle.ir.elements.emplace_back( IRInstruction{ 0x400, Instruction::make_clear() } );
+    bundle.ir.elements.emplace_back( IRInstruction{ 0x100, Instruction::make_return() } );
 
-    auto image = encode(ir);
+	std::vector<uint8_t> image;
+	ovectorstream image_stream( image );
+
+	emit_binary( image_stream, bundle );
 
     ASSERT_EQ(image.size(), 4);
     EXPECT_EQ(make_word(image, 0), 0x00E0);
@@ -156,11 +184,14 @@ TEST( UnitEncoder, IgnoresElementAddresses )
 
 TEST( UnitEncoder, Encodes_SKP )
 {
-    IRProgram ir;
+    IRBundle bundle;
 
-    ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_skip_if_key(Reg{3}) } );
+    bundle.ir.elements.emplace_back( IRInstruction{ 0x200, Instruction::make_skip_if_key(Reg{3}) } );
 
-    auto image = encode(ir);
+	std::vector<uint8_t> image;
+	ovectorstream image_stream( image );
+
+	emit_binary( image_stream, bundle );
 
     ASSERT_EQ(image.size(), 2);
     EXPECT_EQ(make_word(image), 0xE39E);

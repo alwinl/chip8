@@ -20,8 +20,7 @@
 #include <iostream>
 #include <fstream>
 
-#include "ir/asm_emitter.h"
-#include "ir/cfg_emitter.h"
+#include "ir/emitters.h"
 #include "ir/ir_bundle.h"
 
 #include "disassembler/cmdlineparser.h"
@@ -38,29 +37,32 @@ int main( int argc, char ** argv )
 		IRSymbolTable table;
 
 		if( !args.get_symbols_filename().empty() ) {
-			std::ifstream is( args.get_symbols_filename() );
-			table.read_symbols( is, std::cerr );
+			std::ifstream symbol_file( args.get_symbols_filename() );
+			table.read_symbols( symbol_file, std::cerr );
 		}
 
-		std::ifstream is( args.get_source_name(), std::ios::binary );
-		const IRBundle bundle = disassembler::build_ir( is, args.get_output_name(), &table, args.get_origin() );
+		std::ifstream bin_file( args.get_source_name(), std::ios::binary );
+		const IRBundle bundle = disassembler::build_ir( bin_file, args.get_output_name(), &table, args.get_origin() );
 
-		std::ofstream os( args.get_output_name() );
-		asm_emitter::emit( os, bundle, args.is_clean() ? asm_emitter::OutputMode::Assembly : asm_emitter::OutputMode::Listing );
+		std::ofstream out_file( args.get_output_name() );
+		if( args.is_clean() )
+			emit_assembly( out_file, bundle );
+		else
+			emit_listing( out_file, bundle );
 
 		if( !args.get_uml_name().empty() ) {
 			std::ofstream plantuml_file(args.get_uml_name());
-			cfg_emitter::emit(plantuml_file, bundle.ir, cfg_emitter::OutputMode::PlantUML);
+			emit_plantuml( plantuml_file, bundle );
 		}
 
 		if( !args.get_dot_name().empty() ) {
 			std::ofstream dot_file(args.get_dot_name());
-			cfg_emitter::emit(dot_file, bundle.ir, cfg_emitter::OutputMode::Dot);
+			emit_dot( dot_file, bundle );
 		}
 
 		if( !args.get_symbols_filename().empty() ) {
-			std::ofstream os( args.get_symbols_filename() );
-			bundle.symbols.write_symbols( os );
+			std::ofstream symbol_file( args.get_symbols_filename() );
+			bundle.symbols.write_symbols( symbol_file );
 		}
 
 	}

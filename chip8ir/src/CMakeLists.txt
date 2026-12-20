@@ -25,9 +25,10 @@ add_library(
 	ir/chip8ir.cc
 	ir/chip8instruction.cc
 	ir/symbol_table.cc
-	ir/cfg_emitter.cc
-	ir/asm_emitter.cc
-	ir/encoder.cc
+	ir/emitters.cc
+	# ir/cfg_emitter.cc
+	# ir/asm_emitter.cc
+	# ir/encoder.cc
 
 	assembler/loader.cc
 	assembler/tokeniser.cc
