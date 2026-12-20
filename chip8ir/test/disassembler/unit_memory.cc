@@ -19,14 +19,12 @@
 
 #include <gtest/gtest.h>
 
-#include "ir/chip8formats.h"
-
 #include "disassembler/memory.h"
 #include "../vectorstream.h"
 
 TEST(UnitMemory, TestBoundaries)
 {
-	BinImage image = {
+	std::vector<uint8_t> image = {
 		0x01, 0x02, 0x03, 0x04
 	};
 	vectorstream is( image );
@@ -37,7 +35,7 @@ TEST(UnitMemory, TestBoundaries)
 
 TEST(UnitMemory, TestLimits)
 {
-	BinImage image = {
+	std::vector<uint8_t> image = {
 		0x01, 0x02, 0x03, 0x04
 	};
 	vectorstream is( image );
@@ -51,7 +49,7 @@ TEST(UnitMemory, TestLimits)
 
 TEST(UnitMemory, GetBytes)
 {
-	BinImage image = {
+	std::vector<uint8_t> image = {
 		0x01, 0x02, 0x03, 0x04
 	};
 	vectorstream is( image );
@@ -65,7 +63,7 @@ TEST(UnitMemory, GetBytes)
 
 TEST(UnitMemory, GetWords)
 {
-	BinImage image = {
+	std::vector<uint8_t> image = {
 		0x01, 0x02, 0x03, 0x04
 	};
 	vectorstream is( image );
@@ -78,7 +76,7 @@ TEST(UnitMemory, GetWords)
 
 TEST(UnitMemory, CheckValidInstructionMark)
 {
-	BinImage image = {
+	std::vector<uint8_t> image = {
 		0x01, 0x02, 0x03, 0x04, 0x05, 0x06
 	};
 	vectorstream is( image );
@@ -93,7 +91,7 @@ TEST(UnitMemory, CheckValidInstructionMark)
 
 TEST(UnitMemory, CheckUnalignedInstructionMark)
 {
-	BinImage image = {
+	std::vector<uint8_t> image = {
 		0x01, 0x02, 0x03, 0x04, 0x05, 0x06
 	};
 	vectorstream is( image );

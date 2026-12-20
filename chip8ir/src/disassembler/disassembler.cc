@@ -25,7 +25,6 @@
 #include <istream>
 
 #include "ir/chip8ir.h"
-#include "ir/chip8formats.h"
 
 #include "disassembler/translator.h"
 #include "disassembler/memory.h"

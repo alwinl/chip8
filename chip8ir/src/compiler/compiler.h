@@ -20,7 +20,6 @@
 #pragma once
 
 #include "ir/chip8ir.h"
-#include "ir/chip8formats.h"
 #include "ir/ir_bundle.h"
 
 namespace compiler

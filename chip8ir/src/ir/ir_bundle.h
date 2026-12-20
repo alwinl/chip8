@@ -19,11 +19,10 @@
 
 #pragma once
 
+#include <string>
+
 #include "ir/chip8ir.h"
 #include "ir/symbol_table.h"
-
-#include <string>
-#include <memory>
 
 struct IRBundle
 {

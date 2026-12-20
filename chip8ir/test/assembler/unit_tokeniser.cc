@@ -20,7 +20,6 @@
 #include <gtest/gtest.h>
 
 #include "assembler/tokeniser.h"
-#include "ir/chip8formats.h"
 
 TEST(UnitTokeniser, empty_input_generates_EOI_token)
 {

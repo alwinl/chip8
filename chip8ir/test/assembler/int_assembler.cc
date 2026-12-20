@@ -19,7 +19,6 @@
 
 #include <gtest/gtest.h>
 
-#include "ir/chip8formats.h"
 #include "assembler/assembler.h"
 #include "assembler/loader.h"
 

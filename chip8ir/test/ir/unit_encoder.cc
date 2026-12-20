@@ -20,14 +20,13 @@
 #include <gtest/gtest.h>
 
 #include "ir/ir_bundle.h"
-#include "ir/chip8formats.h"
 #include "ir/emitters.h"
 
 #include "../vectorstream.h"
 
 namespace {
 
-	uint16_t make_word(const BinImage& img, std::size_t offset = 0)
+	uint16_t make_word(const std::vector<uint8_t>& img, std::size_t offset = 0)
 	{
 		return (static_cast<uint16_t>(img[offset]) << 8) |  static_cast<uint16_t>(img[offset + 1]);
 	}
