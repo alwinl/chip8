@@ -40,7 +40,7 @@ add_executable(
 	assembler/int_astgeneration.cc
 	assembler/unit_expression.cc
 	assembler/unit_assembler_symbols.cc
-	assembler/unit_instruction_generator.cc
+	assembler/unit_translator.cc
 	assembler/int_symbol_collector.cc
 	assembler/int_ir_generator.cc
 	assembler/int_assembler.cc

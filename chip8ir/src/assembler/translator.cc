@@ -27,11 +27,6 @@ namespace {
 
 	using InstructionGenerator = std::unordered_map< std::string, std::function<Instruction( const ASTInstruction&, const ASMSymbols& )> >;
 
-	bool is_register( const ASTExpression& expr )
-	{
-		return std::holds_alternative<ASTRegisterExpr>(expr.expression);
-	}
-
 	bool is_identifier( const ASTExpression& expr, std::string content )
 	{
 		if( !std::holds_alternative<ASTIdentifierExpr>(expr.expression) )
@@ -41,6 +36,17 @@ namespace {
 		return !identifier.empty() && content == identifier;
 	}
 
+	bool is_special_identifier( const ASTExpression& expr )
+	{
+		std::vector<std::string> exceptions = { "K", "DT", "ST", "F", "B", "[I]","I" };
+
+		for( const auto& exception : exceptions )
+			if( is_identifier(expr, exception ) )
+				return true;
+
+		return false;
+	}
+
 	void require_operand_count( const ASTInstruction& instruction, std::size_t expected )
 	{
 		if (instruction.operands.size() != expected)
@@ -48,12 +54,30 @@ namespace {
 				"Incorrect operand count for " + instruction.mnemonic);
 	}
 
-	Reg parse_reg( const ASTExpression& expr, const ASMSymbols &/*symbols*/ )
+	bool is_register( const ASTExpression& expr, const ASMSymbols &symbols )
 	{
-		if( !is_register(expr) )
+		if( std::holds_alternative<ASTRegisterExpr>(expr.expression) )
+			return true;
+
+		if( std::holds_alternative<ASTIdentifierExpr>(expr.expression) && !is_special_identifier(expr) ) {
+			auto val = evaluate_expression( expr, symbols );
+
+			if( val >= 0 && val <= 0xF )
+				return true;
+		}
+
+		return false;
+	}
+
+	Reg parse_reg( const ASTExpression& expr, const ASMSymbols &symbols )
+	{
+		if( !is_register(expr, symbols) )
 			throw std::runtime_error("Expected register");
 
-		return Reg{ static_cast<uint8_t>(std::get<ASTRegisterExpr>(expr.expression).value) };
+		if( std::holds_alternative<ASTIdentifierExpr>(expr.expression) )
+			return Reg{ static_cast<uint8_t>( evaluate_expression( expr, symbols ) ) };
+		else
+			return Reg{ static_cast<uint8_t>( std::get<ASTRegisterExpr>(expr.expression).value ) };
 	}
 
 	Addr parse_addr( const ASTExpression& expr, const ASMSymbols &symbols )
@@ -157,14 +181,14 @@ namespace {
 
 			{ "SNE",  []( const ASTInstruction &ast_inst, const ASMSymbols &symbols ) {
 				require_operand_count( ast_inst, 2 );
-				return ( is_register( ast_inst.operands[1] ) ) ?
+				return ( is_register( ast_inst.operands[1], symbols ) ) ?
 					Instruction::make_skip_neq( parse_reg( ast_inst.operands[0], symbols ), parse_reg( ast_inst.operands[1], symbols ) ) :
 					Instruction::make_skip_neq( parse_reg( ast_inst.operands[0], symbols ), parse_imm( ast_inst.operands[1], symbols ) );
 			} },
 
 			{ "SE", []( const ASTInstruction &ast_inst, const ASMSymbols &symbols ) {
 				require_operand_count( ast_inst, 2 );
-				return ( is_register( ast_inst.operands[1] ) ) ?
+				return ( is_register( ast_inst.operands[1], symbols ) ) ?
 					Instruction::make_skip_eq( parse_reg( ast_inst.operands[0], symbols ), parse_reg( ast_inst.operands[1], symbols ) ) :
 					Instruction::make_skip_eq( parse_reg( ast_inst.operands[0], symbols ), parse_imm( ast_inst.operands[1], symbols ) );
 			} },
@@ -174,7 +198,7 @@ namespace {
 				if( ast_inst.operands.empty() )
 					throw std::runtime_error("Need at least one operand in JP statement");
 
-				if( is_register(ast_inst.operands[0]) ) {
+				if( is_register(ast_inst.operands[0], symbols) ) {
 
 					require_operand_count( ast_inst, 2 );
 
@@ -194,7 +218,7 @@ namespace {
 
 				if( is_identifier( ast_inst.operands[0], "I" ) ) return Instruction::make_add_i( parse_reg( ast_inst.operands[1], symbols ) );
 
-				return ( is_register( ast_inst.operands[1] ) ) ?
+				return ( is_register( ast_inst.operands[1], symbols ) ) ?
 					Instruction::make_add( parse_reg( ast_inst.operands[0], symbols ), parse_reg( ast_inst.operands[1], symbols ) ) :
 					Instruction::make_add( parse_reg( ast_inst.operands[0], symbols ), parse_imm( ast_inst.operands[1], symbols ));
 			} },
@@ -202,13 +226,13 @@ namespace {
 
 				require_operand_count( ast_inst, 2 );
 
-				if( is_register( ast_inst.operands[0] ) ) {
+				if( is_register( ast_inst.operands[0], symbols ) ) {
 
 					if( is_identifier( ast_inst.operands[1], "K"   ) ) return Instruction::make_store_key( parse_reg( ast_inst.operands[0], symbols) );
 					if( is_identifier( ast_inst.operands[1], "DT"  ) ) return Instruction::make_store_delay_timer( parse_reg( ast_inst.operands[0], symbols) );
 					if( is_identifier( ast_inst.operands[1], "[I]" ) ) return Instruction::make_load_regs( parse_reg( ast_inst.operands[0], symbols) );
 
-					return( is_register( ast_inst.operands[1] ) ) ?
+					return( is_register( ast_inst.operands[1], symbols ) ) ?
 						Instruction::make_ld( parse_reg( ast_inst.operands[0], symbols ), parse_reg( ast_inst.operands[1], symbols ) ) :
 						Instruction::make_ld( parse_reg( ast_inst.operands[0], symbols ), parse_imm( ast_inst.operands[1], symbols ) );
 				}
