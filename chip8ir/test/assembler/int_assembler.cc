@@ -84,6 +84,27 @@ R"(
     EXPECT_EQ(std::get<Imm>(operands[1]).get_value(), 15);
 }
 
+TEST(IntAssembler, register_can_be_referenced)
+{
+	auto [name, ir, symbols] = bundle_builder(
+R"(
+	PLAYER_X EQU V1
+
+	LD PLAYER_X, 10
+)"
+	);
+
+    ASSERT_EQ(ir.elements.size(), 1);
+
+
+	const auto& inst = std::get<IRInstruction>(ir.elements[0]);
+
+    auto operands = inst.instruction.operands();
+
+    EXPECT_EQ( std::get<Reg>(operands[0]).get_index(), 1) ;
+
+}
+
 TEST(IntAssembler, SE_RegisterVsImmediate)
 {
 	auto [name, ir, _] = bundle_builder(

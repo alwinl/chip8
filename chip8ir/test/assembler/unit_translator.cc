@@ -111,6 +111,22 @@ TEST(UnitTranslator, all_opcodes)
 	}
 }
 
+TEST(UnitTranslator, referenced_register_is_recognised)
+{
+    ASMSymbols symbols;
+
+	symbols.define_constant( "PLAYER_X", 5 );
+
+    ASTInstruction inst;
+    inst.mnemonic = "LD";
+    inst.operands.emplace_back( ASTExpression{ ASTIdentifierExpr{"PLAYER_X"}, 0 } );
+    inst.operands.emplace_back( ASTExpression{ ASTNumberExpr{42}, 0 } );
+
+	std::stringstream ss;
+	ss << translate(inst, symbols);
+	EXPECT_EQ( ss.str(), "Opcode: LD_IMM Operands: [V5, #42]" );
+}
+
 TEST(UnitTranslator, LD_Immediate)
 {
     const ASMSymbols symbols;
