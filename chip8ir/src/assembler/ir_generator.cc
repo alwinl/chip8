@@ -62,7 +62,7 @@ IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols )
 				return address;
 
 			}
-			else if constexpr( std::is_same_v<T, ASTEqu> || std::is_same_v<T, ASTEmpty> ) {
+			else if constexpr( std::is_same_v<T, ASTEqu> || std::is_same_v<T, std::monostate> ) {
 
 				return address;
 

@@ -85,7 +85,7 @@ ASMSymbols collect_symbols( const ASTProgram& program )
 				return address;
 
 			}
-			else if constexpr( std::is_same_v<T, ASTEmpty> ) {
+			else if constexpr( std::is_same_v<T, std::monostate> ) {
 
 				return address;
 

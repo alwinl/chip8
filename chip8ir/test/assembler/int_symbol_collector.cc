@@ -29,7 +29,7 @@ TEST(IntSymbolCollector, InstructionAdvancesAddressByTwo)
 
     // First instruction at 0x200; label on the next element at 0x202.
     program.emplace_back( ASTElement{ 1, std::nullopt, ASTInstruction{"NOP", 5, {}} } );
-    program.emplace_back( ASTElement{ 2, ASTLabel{"next", 0}, ASTEmpty{} } );
+    program.emplace_back( ASTElement{ 2, ASTLabel{"next", 0}, {} } );
 
     auto symbols = collect_symbols(program);
 
@@ -47,7 +47,7 @@ TEST(IntSymbolCollector, ByteDirectiveAdvancesAddressByByteCount)
     ASTProgram program;
 
 	program.emplace_back( ASTElement{ 1, std::nullopt, std::move(directive) } );
-    program.emplace_back( ASTElement{ 2, ASTLabel{"after_data", 0}, ASTEmpty{} } );
+    program.emplace_back( ASTElement{ 2, ASTLabel{"after_data", 0}, {} } );
 
     auto symbols = collect_symbols(program);
 
@@ -63,7 +63,7 @@ TEST(IntSymbolCollector, OriginDirectiveChangesAddress)
     ASTProgram program;
 
 	program.emplace_back( ASTElement{ 1, std::nullopt, std::move( directive ) } );
-    program.emplace_back( ASTElement{ 2, ASTLabel{"start", 0}, ASTEmpty{} } );
+    program.emplace_back( ASTElement{ 2, ASTLabel{"start", 0}, {} } );
 
     auto symbols = collect_symbols(program);
 

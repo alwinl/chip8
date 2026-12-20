@@ -45,15 +45,11 @@ struct ASTBinaryExpr
     std::unique_ptr<ASTExpression> rhs;
 };
 
-struct ASTEmptyExpr
-{
-};
-
-using ASTExpressionType = std::variant<ASTNumberExpr, ASTIdentifierExpr, ASTBinaryExpr, ASTEmptyExpr>;
+using ASTExpressionType = std::variant< std::monostate, ASTNumberExpr, ASTIdentifierExpr, ASTBinaryExpr >;
 
 struct ASTExpression
 {
-	ASTExpressionType expression { ASTEmptyExpr() };
+	ASTExpressionType expression {};
 	std::size_t column;
 };
 
@@ -90,13 +86,13 @@ struct ASTEmpty
 {
 };
 
-using ASTElementKind = std::variant< ASTInstruction, ASTDirective, ASTEqu, ASTEmpty >;
+using ASTElementKind = std::variant< std::monostate, ASTInstruction, ASTDirective, ASTEqu >;
 
 struct ASTElement
 {
 	std::size_t line;
     std::optional<ASTLabel> label;
-    ASTElementKind body { ASTEmpty() };
+    ASTElementKind body {};
 };
 
 using ASTProgram = std::vector<ASTElement>;

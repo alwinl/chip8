@@ -52,7 +52,7 @@ uint16_t evaluate_expression(const ASTExpression &expr,
 
           throw(std::runtime_error("Invalid operator"));
 
-        } else if constexpr (std::is_same_v<T, ASTEmptyExpr>)
+        } else if constexpr (std::is_same_v<T, std::monostate>)
 
 			throw(std::runtime_error("Not an initialised expression"));
 

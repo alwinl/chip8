@@ -45,7 +45,7 @@ TEST(UnitParser, SingleLabel)
 
 	EXPECT_TRUE( program[0].label.has_value() );
 	EXPECT_EQ( program[0].label.value().name, "start" );
-	EXPECT_TRUE( std::holds_alternative<ASTEmpty>(program[0].body) );
+	EXPECT_TRUE( std::holds_alternative<std::monostate>(program[0].body) );
 }
 
 TEST(UnitParser, SingleMnemonic)
