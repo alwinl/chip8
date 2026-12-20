@@ -32,6 +32,9 @@ uint16_t evaluate_expression(const ASTExpression &expr,
         else if constexpr (std::is_same_v<T, ASTIdentifierExpr>)
           return symbols.get_value(expression.text);
 
+        else if constexpr (std::is_same_v<T, ASTRegisterExpr>)
+          return expression.value;
+
         else if constexpr (std::is_same_v<T, ASTBinaryExpr>) {
 
           auto lhs = evaluate_expression(*expression.lhs, symbols);

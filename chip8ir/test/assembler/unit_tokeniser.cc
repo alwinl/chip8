@@ -61,7 +61,7 @@ TEST(UnitTokeniser, ld_instruction_generates_four_tokens)
     EXPECT_EQ(tokens[0].type, ASMToken::Type::IDENTIFIER);
     EXPECT_EQ(tokens[0].lexeme, "LD");
 
-    EXPECT_EQ(tokens[1].type, ASMToken::Type::IDENTIFIER);
+    EXPECT_EQ(tokens[1].type, ASMToken::Type::REGISTER);
     EXPECT_EQ(tokens[1].lexeme, "V0");
 
     EXPECT_EQ(tokens[2].type, ASMToken::Type::COMMA);

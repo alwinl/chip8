@@ -72,7 +72,7 @@ R"(start:
 		EXPECT_EQ( instr_ptr->mnemonic, "LD" );
 
 		ASSERT_EQ( instr_ptr->operands.size(), 2 );
-		EXPECT_EQ( get_operand<ASTIdentifierExpr>(instr_ptr->operands[0])->text, "V0" );
+		EXPECT_EQ( get_operand<ASTRegisterExpr>(instr_ptr->operands[0])->value, 0 );
 		EXPECT_EQ( get_operand<ASTNumberExpr>(instr_ptr->operands[1])->value, 10 );
 	}
 	{
@@ -84,7 +84,7 @@ R"(start:
 		EXPECT_EQ( instr_ptr->mnemonic, "ADD" );
 
 		ASSERT_EQ( instr_ptr->operands.size(), 2 );
-		EXPECT_EQ( get_operand<ASTIdentifierExpr>(instr_ptr->operands[0])->text, "V0" );
+		EXPECT_EQ( get_operand<ASTRegisterExpr>(instr_ptr->operands[0])->value, 0 );
 		EXPECT_EQ( get_operand<ASTNumberExpr>(instr_ptr->operands[1])->value, 5 );
 	}
 	{
@@ -166,7 +166,7 @@ R"(start:          ; label comment
     ASSERT_NE(ld_ptr, nullptr);
     EXPECT_EQ(ld_ptr->mnemonic, "LD");
     ASSERT_EQ(ld_ptr->operands.size(), 2);
-    EXPECT_EQ(get_operand<ASTIdentifierExpr>(ld_ptr->operands[0])->text, "V0");
+    EXPECT_EQ(get_operand<ASTRegisterExpr>(ld_ptr->operands[0])->value, 0);
     EXPECT_EQ(get_operand<ASTNumberExpr>(ld_ptr->operands[1])->value, 0x10);
 
     // Full line comment should be skipped by tokeniser
@@ -193,7 +193,7 @@ R"(LD V0, 10+5*2
     ASSERT_NE(instr_ptr, nullptr);
     ASSERT_EQ(instr_ptr->operands.size(), 2);
 
-    EXPECT_EQ(get_operand<ASTIdentifierExpr>(instr_ptr->operands[0])->text, "V0");
+    EXPECT_EQ(get_operand<ASTRegisterExpr>(instr_ptr->operands[0])->value, 0);
 
     auto * expr_ptr = std::get_if<ASTBinaryExpr>(&instr_ptr->operands[1].expression);
     ASSERT_NE(expr_ptr, nullptr);

@@ -94,7 +94,7 @@ TEST(UnitParser, SingleInstructionWithArguments)
 {
 	const ASMTokens tokens {
 		ASMToken { ASMToken::Type::IDENTIFIER, "LD", 1, 4 },
-		ASMToken { ASMToken::Type::IDENTIFIER, "V0", 1, 7 },
+		ASMToken { ASMToken::Type::REGISTER, "V0", 1, 7 },
 		ASMToken { ASMToken::Type::COMMA, ",", 1, 9 },
 		ASMToken { ASMToken::Type::NUMBER, "10", 1, 11 },
 		ASMToken { ASMToken::Type::END_OF_INPUT, "", 0, 0 }
@@ -113,9 +113,9 @@ TEST(UnitParser, SingleInstructionWithArguments)
 
 	ASSERT_EQ( instr_ptr->operands.size(), 2 );
 
-	auto * operand1_ptr = std::get_if<ASTIdentifierExpr>(&instr_ptr->operands[0].expression);
+	auto * operand1_ptr = std::get_if<ASTRegisterExpr>(&instr_ptr->operands[0].expression);
 	ASSERT_NE(operand1_ptr, nullptr);
-	EXPECT_EQ( operand1_ptr->text, "V0" );
+	EXPECT_EQ( operand1_ptr->value, 0 );
 
 	auto * operand2_ptr = std::get_if<ASTNumberExpr>(&instr_ptr->operands[1].expression);
 	ASSERT_NE(operand2_ptr, nullptr);
@@ -127,7 +127,7 @@ TEST(UnitParser, SingleInstructionWithLabelAndArguments)
 	const ASMTokens tokens {
 		ASMToken { ASMToken::Type::LABEL, "start", 1, 1 },
 		ASMToken { ASMToken::Type::IDENTIFIER, "LD", 1, 4 },
-		ASMToken { ASMToken::Type::IDENTIFIER, "V0", 1, 7 },
+		ASMToken { ASMToken::Type::REGISTER, "V0", 1, 7 },
 		ASMToken { ASMToken::Type::COMMA, ",", 1, 7 },
 		ASMToken { ASMToken::Type::NUMBER, "10", 1, 7 },
 		ASMToken { ASMToken::Type::END_OF_INPUT, "", 0, 0 }
@@ -149,9 +149,9 @@ TEST(UnitParser, SingleInstructionWithLabelAndArguments)
 
 	ASSERT_EQ( instr_ptr->operands.size(), 2 );
 
-	auto * operand1_ptr = std::get_if<ASTIdentifierExpr>(&instr_ptr->operands[0].expression);
+	auto * operand1_ptr = std::get_if<ASTRegisterExpr>(&instr_ptr->operands[0].expression);
 	ASSERT_NE(operand1_ptr, nullptr);
-	EXPECT_EQ( operand1_ptr->text, "V0" );
+	EXPECT_EQ( operand1_ptr->value, 0 );
 
 	auto * operand2_ptr = std::get_if<ASTNumberExpr>(&instr_ptr->operands[1].expression);
 	ASSERT_NE(operand2_ptr, nullptr);
@@ -248,4 +248,29 @@ TEST(UnitParser, VariableDef)
 	auto * expr_ptr = std::get_if<ASTNumberExpr>(&instr_ptr->value.expression);
 	ASSERT_NE(expr_ptr, nullptr);
 	EXPECT_EQ( expr_ptr->value, 0x10 );
+}
+
+TEST(UnitParser, VariableRegisterDef)
+{
+	const ASMTokens tokens {
+		ASMToken { ASMToken::Type::IDENTIFIER, "X_POS", 1, 1 },
+		ASMToken { ASMToken::Type::ASSIGNMENT, "EQU", 1, 1 },
+		ASMToken { ASMToken::Type::REGISTER, "V0", 1, 7 },
+		ASMToken { ASMToken::Type::END_OF_INPUT, "", 0, 0 }
+	};
+
+	ASTProgram program = parse_tokens( tokens );
+
+	ASSERT_EQ( program.size(), 1 );
+
+	EXPECT_FALSE( program[0].label.has_value() );
+
+	auto * instr_ptr = std::get_if<ASTEqu>(&program[0].body);
+	ASSERT_NE(instr_ptr, nullptr);
+
+	EXPECT_EQ( instr_ptr->name, "X_POS" );
+
+	auto * expr_ptr = std::get_if<ASTRegisterExpr>(&instr_ptr->value.expression);
+	ASSERT_NE(expr_ptr, nullptr);
+	EXPECT_EQ( expr_ptr->value, 0 );
 }

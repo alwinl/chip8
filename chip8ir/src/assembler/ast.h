@@ -38,6 +38,11 @@ struct ASTNumberExpr
     uint32_t value;
 };
 
+struct ASTRegisterExpr
+{
+    uint32_t value;
+};
+
 struct ASTBinaryExpr
 {
 	char op;                       // '+', '-', '*', '/'
@@ -45,7 +50,7 @@ struct ASTBinaryExpr
     std::unique_ptr<ASTExpression> rhs;
 };
 
-using ASTExpressionType = std::variant< std::monostate, ASTNumberExpr, ASTIdentifierExpr, ASTBinaryExpr >;
+using ASTExpressionType = std::variant< std::monostate, ASTNumberExpr, ASTIdentifierExpr, ASTRegisterExpr, ASTBinaryExpr >;
 
 struct ASTExpression
 {
@@ -54,12 +59,6 @@ struct ASTExpression
 };
 
 using ASTExpressions = std::vector<ASTExpression>;
-
-struct ASTLabel
-{
-	std::string name;
-	std::size_t column;
-};
 
 struct ASTInstruction
 {
@@ -83,6 +82,12 @@ struct ASTEqu
 };
 
 using ASTElementKind = std::variant< std::monostate, ASTInstruction, ASTDirective, ASTEqu >;
+
+struct ASTLabel
+{
+	std::string name;
+	std::size_t column;
+};
 
 struct ASTElement
 {

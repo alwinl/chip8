@@ -51,6 +51,11 @@ namespace {
 		return std::stoul(temp, nullptr, base);
 	}
 
+	uint64_t parse_register(const std::string& lexeme)
+	{
+		return std::stoul(lexeme.substr(1), nullptr, 16);
+	}
+
 	class ASMParser
 	{
 	public:
@@ -153,7 +158,7 @@ namespace {
 
 		while( !end_of_current_line( line ) ) {
 
-			if( !match(ASMToken::Type::IDENTIFIER) && !match(ASMToken::Type::NUMBER) )
+			if( !match(ASMToken::Type::IDENTIFIER) && !match(ASMToken::Type::NUMBER) && !match(ASMToken::Type::REGISTER) )
 				break;
 
 			args.push_back( parse_expression() );
@@ -244,6 +249,15 @@ namespace {
 			return ASTExpression{ ASTNumberExpr{ static_cast<uint32_t>(tmp) }, col };
 		}
 
+		if( match(ASMToken::Type::REGISTER) )
+		{
+			const std::size_t col = cursor->column;
+			const std::string lexeme = consume( ASMToken::Type::REGISTER, "", "Expected register" ).lexeme;
+
+			return ASTExpression{ ASTRegisterExpr{ static_cast<uint32_t>(std::stoul(lexeme.substr(1), nullptr, 16)) }, col };
+		}
+
+
 		if( match(ASMToken::Type::IDENTIFIER) )
 		{
 			const std::size_t col = cursor->column;
@@ -252,7 +266,7 @@ namespace {
 		}
 
 		throw std::runtime_error(
-			"Parse error at line " + std::to_string(peek().line) + ", column " + std::to_string(peek().column) + ": expected number or identifier"
+			"Parse error at line " + std::to_string(peek().line) + ", column " + std::to_string(peek().column) + ": expected number, identifier or register"
 		);
 	}
 

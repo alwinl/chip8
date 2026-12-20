@@ -39,6 +39,7 @@ namespace {
 		TokenMatcher{ std::regex(R"(^[+/*\-])"), ASMToken::Type::OPERATOR, false },
 		TokenMatcher{ std::regex(R"(^(=|EQU)\b)", std::regex::icase), ASMToken::Type::ASSIGNMENT, false },
 		TokenMatcher{ std::regex(R"(^(OPTION|ALIGN|DB|DW)\b)", std::regex::icase), ASMToken::Type::DIRECTIVE, false },
+		TokenMatcher{ std::regex(R"(^[Vv][0-9a-fA-F]\b)"), ASMToken::Type::REGISTER, false },
 		TokenMatcher{ std::regex(R"(^[A-Za-z_][A-Za-z_0-9]*:)"), ASMToken::Type::LABEL, false },
 		TokenMatcher{ std::regex(R"(^\.[A-Za-z_][A-Za-z_0-9]*)"), ASMToken::Type::DIRECTIVE, false },
 		TokenMatcher{ std::regex(R"(^\[[A-Za-z_][A-Za-z_0-9]*\])"), ASMToken::Type::IDENTIFIER, false },
