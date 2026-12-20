@@ -82,10 +82,6 @@ struct ASTEqu
 	ASTExpression value;
 };
 
-struct ASTEmpty
-{
-};
-
 using ASTElementKind = std::variant< std::monostate, ASTInstruction, ASTDirective, ASTEqu >;
 
 struct ASTElement
