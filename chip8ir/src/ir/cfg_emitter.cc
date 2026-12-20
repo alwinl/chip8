@@ -72,11 +72,11 @@ CFGraph build_graph( const IRProgram &ir )
 			case Opcode::RET:
 				break;
 
-			case Opcode::SE_Imm:
-			case Opcode::SE_Reg:
+			case Opcode::SE_IMM:
+			case Opcode::SE_REG:
 			case Opcode::SKP:
-			case Opcode::SNE_Imm:
-			case Opcode::SNE_Reg:
+			case Opcode::SNE_IMM:
+			case Opcode::SNE_REG:
 			case Opcode::SKNP:
 				node.successors.push_back( { static_cast<uint16_t>(instruction_element->address + 2), "false" } );
 				node.successors.push_back( { static_cast<uint16_t>(instruction_element->address + 4), "true" } );

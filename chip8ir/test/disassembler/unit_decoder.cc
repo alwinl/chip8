@@ -21,7 +21,7 @@
 
 #include "disassembler/translator.h"
 
-TEST(UnitDecoder, decode_system_and_flow)
+TEST(UnitTranslator, instruction_system_and_flow)
 {
 	std::stringstream ss;
 	auto expect = [&](uint16_t opcode, const char* text) {
@@ -34,14 +34,14 @@ TEST(UnitDecoder, decode_system_and_flow)
     expect( 0x00EE, "Opcode: RET Operands: []" );
     expect( 0x1234, "Opcode: JP Operands: [0x234]" );
     expect( 0x2DEF, "Opcode: CALL Operands: [0xDEF]" );
-    expect( 0x34AA, "Opcode: SE Operands: [V4, #170]" );
-    expect( 0x44AA, "Opcode: SNE Operands: [V4, #170]" );
-    expect( 0x5370, "Opcode: SE Operands: [V3, V7]" );
-    expect( 0x9370, "Opcode: SNE Operands: [V3, V7]" );
-    expect( 0xB370, "Opcode: JP V0 Operands: [0x370]" );
+    expect( 0x34AA, "Opcode: SE_IMM Operands: [V4, #170]" );
+    expect( 0x44AA, "Opcode: SNE_IMM Operands: [V4, #170]" );
+    expect( 0x5370, "Opcode: SE_REG Operands: [V3, V7]" );
+    expect( 0x9370, "Opcode: SNE_REG Operands: [V3, V7]" );
+    expect( 0xB370, "Opcode: JP_V0 Operands: [0x370]" );
 }
 
-TEST(UnitDecoder, decode_register_immediates)
+TEST(UnitTranslator, instruction_register_immediates)
 {
 	std::stringstream ss;
 	auto expect = [&](uint16_t opcode, const char* text) {
@@ -50,12 +50,12 @@ TEST(UnitDecoder, decode_register_immediates)
 		EXPECT_EQ(ss.str(), text);
 	};
 
-    expect( 0x6020, "Opcode: LD Operands: [V0, #32]" );
-    expect( 0x71AA, "Opcode: ADD Operands: [V1, #170]" );
-    expect( 0xA370, "Opcode: LD I Operands: [0x370]" );
+    expect( 0x6020, "Opcode: LD_IMM Operands: [V0, #32]" );
+    expect( 0x71AA, "Opcode: ADD_IMM Operands: [V1, #170]" );
+    expect( 0xA370, "Opcode: LD_I Operands: [0x370]" );
 }
 
-TEST(UnitDecoder, decode_arithmetic)
+TEST(UnitTranslator, instruction_arithmetic)
 {
 	std::stringstream ss;
 	auto expect = [&](uint16_t opcode, const char* text) {
@@ -64,18 +64,18 @@ TEST(UnitDecoder, decode_arithmetic)
 		EXPECT_EQ(ss.str(), text);
 	};
 
-    expect( 0x8370, "Opcode: LD Operands: [V3, V7]" );
+    expect( 0x8370, "Opcode: LD_REG Operands: [V3, V7]" );
     expect( 0x8371, "Opcode: OR Operands: [V3, V7]" );
     expect( 0x8372, "Opcode: AND Operands: [V3, V7]" );
     expect( 0x8373, "Opcode: XOR Operands: [V3, V7]" );
-    expect( 0x8374, "Opcode: ADD Operands: [V3, V7]" );
+    expect( 0x8374, "Opcode: ADD_REG Operands: [V3, V7]" );
     expect( 0x8375, "Opcode: SUB Operands: [V3, V7]" );
     expect( 0x8376, "Opcode: SHR Operands: [V3, V7]" );
     expect( 0x8377, "Opcode: SUBN Operands: [V3, V7]" );
     expect( 0x837E, "Opcode: SHL Operands: [V3, V7]" );
 }
 
-TEST(UnitDecoder, decode_drawing_and_keys)
+TEST(UnitTranslator, instruction_drawing_and_keys)
 {
 	std::stringstream ss;
 	auto expect = [&](uint16_t opcode, const char* text) {
@@ -89,7 +89,7 @@ TEST(UnitDecoder, decode_drawing_and_keys)
     expect( 0xE8A1, "Opcode: SKNP Operands: [V8]" );
 }
 
-TEST(UnitDecoder, decode_fx_instructions)
+TEST(UnitTranslator, instruction_fx)
 {
 	std::stringstream ss;
 	auto expect = [&](uint16_t opcode, const char* text) {
@@ -99,35 +99,35 @@ TEST(UnitDecoder, decode_fx_instructions)
 	};
 
     expect( 0xC1AA, "Opcode: RND Operands: [V1, #170]" );
-    expect( 0xF207, "Opcode: ST DT Operands: [V2]" );
-    expect( 0xF20A, "Opcode: ST K Operands: [V2]" );
-    expect( 0xF215, "Opcode: LD DT Operands: [V2]" );
-    expect( 0xF218, "Opcode: LD ST Operands: [V2]" );
-    expect( 0xF21E, "Opcode: ADD I Operands: [V2]" );
-    expect( 0xF229, "Opcode: LD F Operands: [V2]" );
-    expect( 0xF233, "Opcode: LD B Operands: [V2]" );
-    expect( 0xF255, "Opcode: ST [I] Operands: [V2]" );
-    expect( 0xF265, "Opcode: LD [I] Operands: [V2]" );
+    expect( 0xF207, "Opcode: ST_DT Operands: [V2]" );
+    expect( 0xF20A, "Opcode: ST_KEY Operands: [V2]" );
+    expect( 0xF215, "Opcode: LD_DT Operands: [V2]" );
+    expect( 0xF218, "Opcode: LD_ST Operands: [V2]" );
+    expect( 0xF21E, "Opcode: ADD_I Operands: [V2]" );
+    expect( 0xF229, "Opcode: LD_SPRITE Operands: [V2]" );
+    expect( 0xF233, "Opcode: BCD Operands: [V2]" );
+    expect( 0xF255, "Opcode: ST_REGS Operands: [V2]" );
+    expect( 0xF265, "Opcode: LD_REGS Operands: [V2]" );
 }
 
-TEST(UnitDecoder, decode_invalids)
-{
-	std::stringstream ss;
-	auto expect = [&](uint16_t opcode, const char* text) {
-		ss.str("");
-		ss << translate(0x000, opcode).instruction;
-		EXPECT_EQ(ss.str(), text) << opcode;
-	};
+// TEST(UnitTranslator, invalids)
+// {
+// 	std::stringstream ss;
+// 	auto expect = [&](uint16_t opcode, const char* text) {
+// 		ss.str("");
+// 		ss << translate(0x000, opcode).instruction;
+// 		EXPECT_EQ(ss.str(), text) << opcode;
+// 	};
 
-    expect( 0x0000, "Opcode: NOP Operands: []" );
-    expect( 0x8FF8, "Opcode: NOP Operands: []" );
-    expect( 0x9001, "Opcode: NOP Operands: []" );
-    expect( 0xE99F, "Opcode: NOP Operands: []" );
-    expect( 0xFFFF, "Opcode: NOP Operands: []" );
-    expect( 0xF045, "Opcode: NOP Operands: []" );
-}
+//     expect( 0x0000, "Opcode: NOP Operands: []" );
+//     expect( 0x8FF8, "Opcode: NOP Operands: []" );
+//     expect( 0x9001, "Opcode: NOP Operands: []" );
+//     expect( 0xE99F, "Opcode: NOP Operands: []" );
+//     expect( 0xFFFF, "Opcode: NOP Operands: []" );
+//     expect( 0xF045, "Opcode: NOP Operands: []" );
+// }
 
-TEST(UnitDecoder, decode_invalids_generated)
+TEST(UnitTranslator, instruction_invalids_are_nops)
 {
     std::stringstream ss;
     auto expect_nop = [&](uint16_t opcode) {
@@ -179,7 +179,7 @@ TEST(UnitDecoder, decode_invalids_generated)
     }
 }
 
-TEST(UnitDecoder, control_flow_unconditional)
+TEST(UnitTranslator, control_flow_unconditional)
 {
     auto r = translate(0x200, 0x1234); // JP 0x234
 
@@ -190,7 +190,7 @@ TEST(UnitDecoder, control_flow_unconditional)
     EXPECT_EQ(r.referenced_address, 0x234);
 }
 
-TEST(UnitDecoder, control_flow_call)
+TEST(UnitTranslator, control_flow_call)
 {
     auto r = translate(0x200, 0x2ABC); // CALL 0xABC
 
@@ -202,7 +202,7 @@ TEST(UnitDecoder, control_flow_call)
     EXPECT_EQ(r.referenced_address, 0xABC);
 }
 
-TEST(UnitDecoder, control_flow_ret)
+TEST(UnitTranslator, control_flow_ret)
 {
     auto r = translate(0x200, 0x00EE); // RET
 
@@ -210,7 +210,7 @@ TEST(UnitDecoder, control_flow_ret)
     EXPECT_EQ(r.role, AddressRole::None );
 }
 
-TEST(UnitDecoder, control_flow_skip)
+TEST(UnitTranslator, control_flow_skip)
 {
     // SE V1, #AA
     auto r = translate(0x300, 0x31AA);
@@ -222,7 +222,7 @@ TEST(UnitDecoder, control_flow_skip)
     EXPECT_EQ(r.role, AddressRole::None );
 }
 
-TEST(UnitDecoder, control_flow_key_skip)
+TEST(UnitTranslator, control_flow_key_skip)
 {
     // SKP V9
     auto r = translate(0x400, 0xE99E);
@@ -234,7 +234,7 @@ TEST(UnitDecoder, control_flow_key_skip)
     EXPECT_EQ(r.role, AddressRole::None );
 }
 
-TEST(UnitDecoder, control_flow_fallthrough_only)
+TEST(UnitTranslator, control_flow_fallthrough_only)
 {
     auto r = translate(0x500, 0x8374); // ADD V3, V7
 
@@ -244,7 +244,7 @@ TEST(UnitDecoder, control_flow_fallthrough_only)
     EXPECT_EQ(r.role, AddressRole::None );
 }
 
-TEST(UnitDecoder, control_flow_invalid_opcode)
+TEST(UnitTranslator, control_flow_invalid_opcode)
 {
     auto r = translate(0x600, 0xFFFF);
 

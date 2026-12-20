@@ -22,7 +22,7 @@
 #include "assembler/tokeniser.h"
 #include "ir/chip8formats.h"
 
-TEST(UnitTokeniser, EmptyInput)
+TEST(UnitTokeniser, empty_input_generates_EOI_token)
 {
 	const ASMSource source {
 	};
@@ -33,7 +33,7 @@ TEST(UnitTokeniser, EmptyInput)
     EXPECT_EQ(tokens[0].type, ASMToken::Type::END_OF_INPUT);
 }
 
-TEST(UnitTokeniser, LabelOnly)
+TEST(UnitTokeniser, label_only_generates_two_tokens)
 {
 	const ASMSource source {
 		ASMLine { "start:", 1 }
@@ -49,7 +49,7 @@ TEST(UnitTokeniser, LabelOnly)
     EXPECT_EQ(tokens.back().type, ASMToken::Type::END_OF_INPUT);
 }
 
-TEST(UnitTokeniser, InstructionWithArguments)
+TEST(UnitTokeniser, ld_instruction_generates_four_tokens)
 {
 	const ASMSource source {
 		ASMLine { "LD V0, 10", 1 }
@@ -72,7 +72,7 @@ TEST(UnitTokeniser, InstructionWithArguments)
     EXPECT_EQ(tokens[3].lexeme, "10");
 }
 
-TEST(UnitTokeniser, Directive)
+TEST(UnitTokeniser, db_directive_generates_multiple_tokens)
 {
 	const ASMSource source {
 		ASMLine { ".DB 0xFF, 0x01", 1 }
@@ -88,7 +88,7 @@ TEST(UnitTokeniser, Directive)
     EXPECT_EQ(tokens[3].lexeme, "0x01");
 }
 
-TEST(UnitTokeniser, CommentIsTokenised)
+TEST(UnitTokeniser, comment_tokens_are_generated)
 {
 	const ASMSource source {
 		ASMLine { "LD V0, 1 ; comment here", 1 }
@@ -104,7 +104,7 @@ TEST(UnitTokeniser, CommentIsTokenised)
     EXPECT_TRUE(found_comment);
 }
 
-TEST(UnitTokeniser, Operators)
+TEST(UnitTokeniser, each_operator_generates_a_token)
 {
 	const ASMSource source {
 		ASMLine { "+-*/", 1 }

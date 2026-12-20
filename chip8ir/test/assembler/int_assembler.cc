@@ -94,8 +94,8 @@ R"(
 )"
 	);
 
-	EXPECT_EQ(std::get<IRInstruction>(ir.elements[0]).instruction.opcode(), Opcode::SE_Reg);
-    EXPECT_EQ(std::get<IRInstruction>(ir.elements[1]).instruction.opcode(), Opcode::SE_Imm);
+	EXPECT_EQ(std::get<IRInstruction>(ir.elements[0]).instruction.opcode(), Opcode::SE_REG);
+    EXPECT_EQ(std::get<IRInstruction>(ir.elements[1]).instruction.opcode(), Opcode::SE_IMM);
 }
 
 TEST(IntAssembler, JumpIndexedVsDirect)
