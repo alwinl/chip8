@@ -109,10 +109,6 @@ namespace {
 	{
 		static const InstructionGenerator generators =
 		{
-			{ "NOP",  []( const ASTInstruction &/*ast_inst*/, const ASMSymbols &/*symbols*/ ) {
-				return Instruction::make_nop();
-			} },
-
 			{ "CLS",  []( const ASTInstruction &/*ast_inst*/, const ASMSymbols &/*symbols*/ ) {
 				return Instruction::make_clear();
 			} },

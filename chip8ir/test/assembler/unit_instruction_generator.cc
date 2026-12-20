@@ -86,7 +86,6 @@ TEST(UnitTranslator, all_opcodes)
 	test_data.emplace_back( std::make_pair( instruction( "LD",   make_2_operand_vector( identifier("B"), identifier("V1") ) ), "Opcode: BCD Operands: [V1]" ) );
 	test_data.emplace_back( std::make_pair( instruction( "LD",   make_2_operand_vector( identifier("[I]"), identifier("V1") ) ), "Opcode: ST_REGS Operands: [V1]" ) );
 	test_data.emplace_back( std::make_pair( instruction( "LD",   make_2_operand_vector( identifier("V1"), identifier("[I]") ) ), "Opcode: LD_REGS Operands: [V1]" ) );
-	test_data.emplace_back( std::make_pair( instruction( "NOP",  {} ), "Opcode: NOP Operands: []" ) );
 	test_data.emplace_back( std::make_pair( instruction( "OR",   make_2_operand_vector( identifier("V1"), identifier("VA") ) ), "Opcode: OR Operands: [V1, VA]" ) );
 	test_data.emplace_back( std::make_pair( instruction( "RET",  {} ), "Opcode: RET Operands: []" ) );
 	test_data.emplace_back( std::make_pair( instruction( "RND",  make_2_operand_vector( identifier("V1"), number(0xAA) ) ), "Opcode: RND Operands: [V1, #170]" ) );

@@ -156,8 +156,8 @@ TEST(IntAssembler, ForwardJumpResolvesLabel)
 	auto [name, ir, _] = bundle_builder(
 R"(
         JP target
-        NOP
-target: NOP
+        LD V1, 0x10
+target: ADD V1, 0x02
 )"
 	);
 
