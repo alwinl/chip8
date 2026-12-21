@@ -24,6 +24,9 @@
 #include "assembler/translator.h"
 #include "assembler/expression.h"
 
+#include <assembler/symbols.h>
+
+
 IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols )
 {
 	IRProgram int_rep{};

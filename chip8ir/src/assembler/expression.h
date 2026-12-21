@@ -19,7 +19,9 @@
 
 #pragma once
 
-#include "assembler/ast.h"
-#include "assembler/symbols.h"
+#include <cstdint>
+
+struct ASTExpression;
+struct ASMSymbols;
 
 uint16_t evaluate_expression( const ASTExpression& expr, const ASMSymbols& symbols );

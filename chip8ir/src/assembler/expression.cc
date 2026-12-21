@@ -18,49 +18,53 @@
  */
 
 #include "assembler/expression.h"
-#include <cassert>
 
-uint16_t evaluate_expression(const ASTExpression &expr,
-                             const ASMSymbols &symbols) {
-  return std::visit(
-      [&](auto &&expression) -> uint16_t {
-        using T = std::decay_t<decltype(expression)>;
+#include <variant>
+#include <stdexcept>
 
-        if constexpr (std::is_same_v<T, ASTNumberExpr>)
-          return expression.value;
+#include "assembler/ast.h"
+#include "assembler/symbols.h"
 
-        else if constexpr (std::is_same_v<T, ASTIdentifierExpr>)
-          return symbols.get_value(expression.text);
+uint16_t evaluate_expression(const ASTExpression &expr, const ASMSymbols &symbols)
+{
+	return std::visit( [&](auto &&expression) -> uint16_t
+	{
+		using T = std::decay_t<decltype(expression)>;
 
-        else if constexpr (std::is_same_v<T, ASTRegisterExpr>)
-          return expression.value;
+		if constexpr (std::is_same_v<T, ASTNumberExpr>)
+			return expression.value;
 
-        else if constexpr (std::is_same_v<T, ASTBinaryExpr>) {
+		else if constexpr (std::is_same_v<T, ASTIdentifierExpr>)
+			return symbols.get_value(expression.text);
 
-          auto lhs = evaluate_expression(*expression.lhs, symbols);
-          auto rhs = evaluate_expression(*expression.rhs, symbols);
+		else if constexpr (std::is_same_v<T, ASTRegisterExpr>)
+			return expression.value;
 
-          switch (expression.op) {
-          case '+':
-            return lhs + rhs;
-          case '-':
-            return lhs - rhs;
-          case '*':
-            return lhs * rhs;
-          case '/':
-            if (rhs == 0)
-              throw(std::runtime_error("Division by zero"));
-            return lhs / rhs;
-          }
+		else if constexpr (std::is_same_v<T, ASTBinaryExpr>) {
 
-          throw(std::runtime_error("Invalid operator"));
+			uint16_t lhs = evaluate_expression(*expression.lhs, symbols);
+			uint16_t rhs = evaluate_expression(*expression.rhs, symbols);
 
-        } else if constexpr (std::is_same_v<T, std::monostate>)
+			switch (expression.op) {
+			case '+': return lhs + rhs;
+			case '-': return lhs - rhs;
+			case '*': return lhs * rhs;
+			case '/':
+				if (rhs == 0)
+					throw(std::runtime_error("Division by zero"));
+				return lhs / rhs;
+			}
+
+			throw(std::runtime_error("Invalid operator"));
+
+		} else if constexpr (std::is_same_v<T, std::monostate>) {
 
 			throw(std::runtime_error("Not an initialised expression"));
 
-        else
-          static_assert(std::is_same_v<T, void>, "Unhandled expression type");
-      },
-      expr.expression);
+		} else
+
+			static_assert(std::is_same_v<T, void>, "Unhandled expression type");
+
+	}, expr.expression );
+
 }

@@ -20,6 +20,7 @@
 #include <gtest/gtest.h>
 
 #include "assembler/ir_generator.h"
+#include <assembler/symbols.h>
 
 namespace {
 

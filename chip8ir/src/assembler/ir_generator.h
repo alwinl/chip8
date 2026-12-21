@@ -21,7 +21,8 @@
 
 #include "ir/chip8ir.h"
 
-#include <assembler/ast.h>
-#include <assembler/symbols.h>
+#include "assembler/ast.h"
+
+struct ASMSymbols;
 
 IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols );
