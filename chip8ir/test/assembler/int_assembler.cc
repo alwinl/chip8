@@ -171,6 +171,18 @@ R"(
 		), std::runtime_error);
 }
 
+TEST(IntAssembler, arithmatic_on_register_should_fail)
+{
+	EXPECT_THROW (
+		bundle_builder(
+R"(
+	PLAYER_X EQU V1
+
+	TEMP EQU PLAYER_X + 5
+)"
+		), std::runtime_error);
+}
+
 TEST(IntAssembler, SE_RegisterVsImmediate)
 {
 	auto [name, ir, _] = bundle_builder(
