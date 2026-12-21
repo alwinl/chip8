@@ -62,8 +62,7 @@ namespace {
 		if( std::holds_alternative<ASTIdentifierExpr>(expr.expression) && !is_special_identifier(expr) ) {
 			auto val = evaluate_expression( expr, symbols );
 
-			if( val >= 0 && val <= 0xF )
-				return true;
+			return std::holds_alternative<RegisterSymbol>(val);
 		}
 
 		return false;
@@ -71,40 +70,60 @@ namespace {
 
 	Reg parse_reg( const ASTExpression& expr, const ASMSymbols &symbols )
 	{
-		if( !is_register(expr, symbols) )
-			throw std::runtime_error("Expected register");
-
-		if( std::holds_alternative<ASTIdentifierExpr>(expr.expression) )
-			return Reg{ static_cast<uint8_t>( evaluate_expression( expr, symbols ) ) };
-		else
+		if( std::holds_alternative<ASTRegisterExpr>(expr.expression) )
 			return Reg{ static_cast<uint8_t>( std::get<ASTRegisterExpr>(expr.expression).value ) };
+
+		if( std::holds_alternative<ASTIdentifierExpr>(expr.expression) && !is_special_identifier(expr) ) {
+			auto val = evaluate_expression( expr, symbols );
+
+			if( std::holds_alternative<RegisterSymbol>(val) )
+				return Reg{ static_cast<uint8_t>(std::get<RegisterSymbol>(val).value) };
+		}
+
+		throw std::runtime_error("Expected register");
 	}
 
 	Addr parse_addr( const ASTExpression& expr, const ASMSymbols &symbols )
 	{
-		auto val = evaluate_expression( expr, symbols );
-		if (val > 0xFFF)
+		auto symbol = evaluate_expression( expr, symbols );
+
+		if( !std::holds_alternative<NumberSymbol>(symbol) )
+			throw std::runtime_error("An address needs to resolve to a number");
+
+		uint16_t addr = std::get<NumberSymbol>(symbol).value;
+
+		if (addr > 0xFFF)
 			throw std::runtime_error("Address out of range");
 
-		return Addr{ val };
+		return Addr{ addr };
 	}
 
 	Imm parse_imm( const ASTExpression& expr, const ASMSymbols &symbols )
 	{
-		auto val = evaluate_expression( expr, symbols );
-		if (val > 0xFF)
+		auto symbol = evaluate_expression( expr, symbols );
+
+		if( !std::holds_alternative<NumberSymbol>(symbol) )
+			throw std::runtime_error("An immediate needs to resolve to a number");
+
+		uint16_t immediate = std::get<NumberSymbol>(symbol).value;
+		if (immediate > 0xFF)
 			throw std::runtime_error("Immediate out of range");
 
-		return Imm{ static_cast<uint8_t>(val) };
+		return Imm{ static_cast<uint8_t>(immediate) };
 	}
 
 	Nibble parse_nibble( const ASTExpression& expr, const ASMSymbols &symbols )
 	{
-		auto val = evaluate_expression( expr, symbols );
-		if (val > 0xF)
+		auto symbol = evaluate_expression( expr, symbols );
+
+		if( !std::holds_alternative<NumberSymbol>(symbol) )
+			throw std::runtime_error("A nibble needs to resolve to a number");
+
+		uint16_t nibble = std::get<NumberSymbol>(symbol).value;
+		if (nibble > 0xF)
 			throw std::runtime_error("Nibble out of range");
 
-		return Nibble{ static_cast<uint8_t>(val) };
+		return Nibble{ static_cast<uint8_t>(nibble) };
 	}
 
 	const InstructionGenerator& get_instruction_generators()

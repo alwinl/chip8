@@ -22,25 +22,37 @@
 #include <cstdint>
 #include <string>
 #include <unordered_map>
+#include <variant>
 
 #include "ir/symbol_table.h"
 #include "assembler/ast.h"
 
+struct NumberSymbol
+{
+	uint32_t value;
+};
+
+struct RegisterSymbol
+{
+	uint32_t value;
+};
+
+using SymbolType = std::variant<NumberSymbol, RegisterSymbol>;
 
 class ASMSymbols
 {
 public:
 	void define_label( std::string name, uint16_t address );
-	void define_constant( std::string name, uint16_t value );
+	void define_constant( std::string name, SymbolType value );
 
-	uint16_t get_value( const std::string& name ) const;
+	SymbolType get_value( const std::string& name ) const;
 
 	const IRSymbolTable& build_table() const { return table; };
 
 private:
 	IRSymbolTable table;
 
-	std::unordered_map<std::string, uint16_t> constants;
+	std::unordered_map<std::string, SymbolType> constants;
 };
 
 ASMSymbols collect_symbols( const ASTProgram& program );

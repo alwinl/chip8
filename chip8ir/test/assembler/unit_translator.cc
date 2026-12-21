@@ -115,7 +115,7 @@ TEST(UnitTranslator, referenced_register_is_recognised)
 {
     ASMSymbols symbols;
 
-	symbols.define_constant( "PLAYER_X", 5 );
+	symbols.define_constant( "PLAYER_X", RegisterSymbol{5} );
 
     ASTInstruction inst;
     inst.mnemonic = "LD";

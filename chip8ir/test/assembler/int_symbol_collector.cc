@@ -34,7 +34,7 @@ TEST(IntSymbolCollector, InstructionAdvancesAddressByTwo)
 
     auto symbols = collect_symbols(program);
 
-    EXPECT_EQ(symbols.get_value("next"), 0x202);
+    EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("next")).value, 0x202);
 }
 
 TEST(IntSymbolCollector, ByteDirectiveAdvancesAddressByByteCount)
@@ -52,7 +52,7 @@ TEST(IntSymbolCollector, ByteDirectiveAdvancesAddressByByteCount)
 
     auto symbols = collect_symbols(program);
 
-    EXPECT_EQ(symbols.get_value("after_data"), 0x203);
+    EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("after_data")).value, 0x203);
 }
 
 TEST(IntSymbolCollector, OriginDirectiveChangesAddress)
@@ -68,7 +68,7 @@ TEST(IntSymbolCollector, OriginDirectiveChangesAddress)
 
     auto symbols = collect_symbols(program);
 
-    EXPECT_EQ(symbols.get_value("start"), 0x300);
+    EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("start")).value, 0x300);
 }
 
 TEST(IntSymbolCollector, EquDefinesConstant)
@@ -79,7 +79,7 @@ TEST(IntSymbolCollector, EquDefinesConstant)
 
     auto symbols = collect_symbols(program);
 
-    EXPECT_EQ(symbols.get_value("SCREEN"), 0xF00);
+    EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("SCREEN")).value, 0xF00);
 }
 
 TEST(IntSymbolCollector, EquDefinesRegister)
@@ -90,7 +90,7 @@ TEST(IntSymbolCollector, EquDefinesRegister)
 
     auto symbols = collect_symbols(program);
 
-    EXPECT_EQ(symbols.get_value("PLAYER_X"), 0xF);
+    EXPECT_EQ(std::get<RegisterSymbol>(symbols.get_value("PLAYER_X")).value, 0xF);
 }
 
 TEST(IntSymbolCollector, LabelIsAssignedBeforeElementAdvancesAddress)
@@ -101,7 +101,7 @@ TEST(IntSymbolCollector, LabelIsAssignedBeforeElementAdvancesAddress)
 
     auto symbols = collect_symbols(program);
 
-    EXPECT_EQ(symbols.get_value("entry"), 0x200);
+    EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("entry")).value, 0x200);
 }
 
 TEST(IntSymbolCollector, TracksAddressesAcrossInstructionsAndData)
@@ -119,8 +119,8 @@ TEST(IntSymbolCollector, TracksAddressesAcrossInstructionsAndData)
 
     const auto symbols = collect_symbols(program);
 
-    EXPECT_EQ(symbols.get_value("after_data"), 0x202);
-    EXPECT_EQ(symbols.get_value("after_instruction"), 0x204);
+    EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("after_data")).value, 0x202);
+    EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("after_instruction")).value, 0x204);
 }
 
 TEST(IntSymbolCollector, OriginDirectiveChangesSubsequentLabelAddress)
@@ -136,7 +136,7 @@ TEST(IntSymbolCollector, OriginDirectiveChangesSubsequentLabelAddress)
 
     const auto symbols = collect_symbols(program);
 
-    EXPECT_EQ(symbols.get_value("at_origin"), 0x300);
+    EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("at_origin")).value, 0x300);
 }
 
 TEST(IntSymbolCollector, ConstantCanBeUsedByLaterOriginDirective)
@@ -153,8 +153,8 @@ TEST(IntSymbolCollector, ConstantCanBeUsedByLaterOriginDirective)
 
     const auto symbols = collect_symbols(program);
 
-    EXPECT_EQ(symbols.get_value("start"), 0x320);
-    EXPECT_EQ(symbols.get_value("target"), 0x320);
+    EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("start")).value, 0x320);
+    EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("target")).value, 0x320);
 }
 
 TEST(IntSymbolCollector, CannotForwardReferenceConstants)

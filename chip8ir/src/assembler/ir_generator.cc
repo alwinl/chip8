@@ -52,15 +52,21 @@ IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols )
 					std::vector<uint8_t> byte_run;
 
 					for( std::size_t i = 0; i < body.args.size(); ++i )
-						byte_run.emplace_back( evaluate_expression( body.args[i], symbols ));
+						byte_run.emplace_back( std::get<NumberSymbol>(evaluate_expression( body.args[i], symbols )).value );
 
 					int_rep.elements.emplace_back( IRDataBlock {address, byte_run } );
 
 					address += body.args.size();
 				}
 
-				if( (body.name == ".ORG") || (body.name == "ORG") )
-					address = evaluate_expression( body.args[0], symbols );
+				if( (body.name == ".ORG") || (body.name == "ORG") ) {
+
+					auto symbol = evaluate_expression( body.args[0], symbols );
+					if( !std::holds_alternative<NumberSymbol>(symbol) )
+						throw std::runtime_error( "ORG directive parameter must evaluate to a number" );
+
+					address = std::get<NumberSymbol>(symbol).value;
+				}
 
 				return address;
 

@@ -29,17 +29,17 @@ TEST(UnitExpression, Literal)
 
     const ASTExpression expr{ ASTNumberExpr{42}, 0 };
 
-    EXPECT_EQ(evaluate_expression(expr, symbols), 42);
+    EXPECT_EQ(std::get<NumberSymbol>(evaluate_expression(expr, symbols)).value, 42);
 }
 
 TEST(UnitExpression, Identifier)
 {
     ASMSymbols symbols;
-    symbols.define_constant("FOO", 123);
+    symbols.define_constant("FOO", NumberSymbol{123});
 
     const ASTExpression expr{ ASTIdentifierExpr{"FOO"}, 0 };
 
-    EXPECT_EQ(evaluate_expression(expr, symbols), 123);
+    EXPECT_EQ(std::get<NumberSymbol>(evaluate_expression(expr, symbols)).value, 123);
 }
 
 TEST(UnitExpression, BinaryAdd)
@@ -57,7 +57,7 @@ TEST(UnitExpression, BinaryAdd)
 
     const ASTExpression expr{ std::move(bin), 0 };
 
-    EXPECT_EQ(evaluate_expression(expr, symbols), 15);
+    EXPECT_EQ(std::get<NumberSymbol>(evaluate_expression(expr, symbols)).value, 15);
 }
 
 TEST(UnitExpression, DivisionByZero)

@@ -1,5 +1,5 @@
 /*
- * assembler_symbols.cc Copyright 2026 Alwin Leerling dna.leerling@gmail.com
+ * symbols.cc Copyright 2026 Alwin Leerling dna.leerling@gmail.com
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,7 +29,7 @@ void ASMSymbols::define_label( std::string name, uint16_t address )
 	table.define_label( name, address );
 }
 
-void ASMSymbols::define_constant( std::string name, uint16_t value )
+void ASMSymbols::define_constant( std::string name, SymbolType value )
 {
 	if( constants.find( name) != constants.end() )
 		return;
@@ -37,14 +37,14 @@ void ASMSymbols::define_constant( std::string name, uint16_t value )
 	constants.insert( std::make_pair( name, value ));
 }
 
-uint16_t ASMSymbols::get_value( const std::string& name ) const
+SymbolType ASMSymbols::get_value( const std::string& name ) const
 {
 	if( auto it = constants.find( name); it != constants.end() )
 		return it->second;
 
 	uint16_t address = table.get_address( name );
 	if( address != (uint16_t)-1 )
-		return address;
+		return NumberSymbol{address};
 
 	throw std::runtime_error("Undefined symbol: " + name);
 }
@@ -73,8 +73,13 @@ ASMSymbols collect_symbols( const ASTProgram& program )
 				if( (body.name == ".DB") || (body.name == "DB") )
 					address += body.args.size();
 
-				if( (body.name == ".ORG") || (body.name == "ORG") )
-					address = evaluate_expression( body.args[0], symbols );
+				if( (body.name == ".ORG") || (body.name == "ORG") ) {
+					auto symbol = evaluate_expression( body.args[0], symbols );
+					if( !std::holds_alternative<NumberSymbol>(symbol) )
+						throw std::runtime_error( "ORG directive parameter must evaluate to a number" );
+
+					address = std::get<NumberSymbol>(symbol).value;
+				}
 
 				return address;
 

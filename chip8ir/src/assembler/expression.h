@@ -22,6 +22,8 @@
 #include <cstdint>
 
 struct ASTExpression;
-struct ASMSymbols;
+// struct ASMSymbols;
 
-uint16_t evaluate_expression( const ASTExpression& expr, const ASMSymbols& symbols );
+#include "assembler/symbols.h"
+
+SymbolType evaluate_expression( const ASTExpression& expr, const ASMSymbols& symbols );

@@ -27,7 +27,7 @@ TEST(UnitAssemblerSymbols, DefineLabel)
 
 	asm_symbols.define_label("start", 0x200);
 
-	EXPECT_EQ(asm_symbols.get_value("start"), 0x200);
+	EXPECT_EQ(std::get<NumberSymbol>(asm_symbols.get_value("start")).value, 0x200);
 
 	auto symbols = asm_symbols.build_table();
 
@@ -38,9 +38,9 @@ TEST(UnitAssemblerSymbols, DefineConstant)
 {
 	ASMSymbols asm_symbols;
 
-	asm_symbols.define_constant("SCREEN_WIDTH", 64);
+	asm_symbols.define_constant("SCREEN_WIDTH", NumberSymbol{64});
 
-	EXPECT_EQ(asm_symbols.get_value("SCREEN_WIDTH"), 64);
+	EXPECT_EQ(std::get<NumberSymbol>(asm_symbols.get_value("SCREEN_WIDTH")).value, 64 );
 }
 
 TEST(UnitAssemblerSymbols, DefineMultipleLabels)
@@ -50,8 +50,8 @@ TEST(UnitAssemblerSymbols, DefineMultipleLabels)
 	asm_symbols.define_label("start", 0x200);
 	asm_symbols.define_label("loop", 0x208);
 
-	EXPECT_EQ(asm_symbols.get_value("start"), 0x200);
-	EXPECT_EQ(asm_symbols.get_value("loop"), 0x208);
+	EXPECT_EQ(std::get<NumberSymbol>(asm_symbols.get_value("start")).value, 0x200);
+	EXPECT_EQ(std::get<NumberSymbol>(asm_symbols.get_value("loop")).value, 0x208);
 
 	auto symbols = asm_symbols.build_table();
 
@@ -63,11 +63,11 @@ TEST(UnitAssemblerSymbols, DefineMultipleConstants)
 {
 	ASMSymbols asm_symbols;
 
-	asm_symbols.define_constant("X_POS", 10);
-	asm_symbols.define_constant("Y_POS", 20);
+	asm_symbols.define_constant("X_POS", NumberSymbol{10});
+	asm_symbols.define_constant("Y_POS", NumberSymbol{20});
 
-	EXPECT_EQ(asm_symbols.get_value("X_POS"), 10);
-	EXPECT_EQ(asm_symbols.get_value("Y_POS"), 20);
+	EXPECT_EQ(std::get<NumberSymbol>(asm_symbols.get_value("X_POS")).value, 10);
+	EXPECT_EQ(std::get<NumberSymbol>(asm_symbols.get_value("Y_POS")).value, 20);
 }
 
 TEST(UnitAssemblerSymbols, LabelAndConstantCanCoexist)
@@ -75,13 +75,13 @@ TEST(UnitAssemblerSymbols, LabelAndConstantCanCoexist)
 	ASMSymbols asm_symbols;
 
 	asm_symbols.define_label("start", 0x200);
-	asm_symbols.define_constant("SCREEN_WIDTH", 64);
+	asm_symbols.define_constant("SCREEN_WIDTH", NumberSymbol{64});
 
 	auto symbols = asm_symbols.build_table();
 
-	EXPECT_EQ(asm_symbols.get_value("start"), 0x200);
+	EXPECT_EQ(std::get<NumberSymbol>(asm_symbols.get_value("start")).value, 0x200);
 	EXPECT_EQ(symbols.get_label(0x200), "start");
-	EXPECT_EQ(asm_symbols.get_value("SCREEN_WIDTH"), 64);
+	EXPECT_EQ(std::get<NumberSymbol>(asm_symbols.get_value("SCREEN_WIDTH")).value, 64);
 }
 
 TEST(UnitAssemblerSymbols, MissingLabelReturnsEmptyString)
@@ -107,7 +107,7 @@ TEST(UnitAssemblerSymbols, DuplicateLabelDoesNotOverwriteExistingDefinition)
 	asm_symbols.define_label("start", 0x200);
 	asm_symbols.define_label("start", 0x300);
 
-	EXPECT_EQ(asm_symbols.get_value("start"), 0x200);
+	EXPECT_EQ(std::get<NumberSymbol>(asm_symbols.get_value("start")).value, 0x200);
 
 	auto symbols = asm_symbols.build_table();
 
@@ -119,8 +119,8 @@ TEST(UnitAssemblerSymbols, DuplicateConstantDoesNotOverwriteExistingDefinition)
 {
 	ASMSymbols asm_symbols;
 
-	asm_symbols.define_constant("SCREEN_WIDTH", 64);
-	asm_symbols.define_constant("SCREEN_WIDTH", 128);
+	asm_symbols.define_constant("SCREEN_WIDTH", NumberSymbol{64});
+	asm_symbols.define_constant("SCREEN_WIDTH", NumberSymbol{128});
 
-	EXPECT_EQ(asm_symbols.get_value("SCREEN_WIDTH"), 64);
+	EXPECT_EQ(std::get<NumberSymbol>(asm_symbols.get_value("SCREEN_WIDTH")).value, 64);
 }

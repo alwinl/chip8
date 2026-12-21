@@ -25,34 +25,37 @@
 #include "assembler/ast.h"
 #include "assembler/symbols.h"
 
-uint16_t evaluate_expression(const ASTExpression &expr, const ASMSymbols &symbols)
+SymbolType evaluate_expression(const ASTExpression &expr, const ASMSymbols &symbols)
 {
-	return std::visit( [&](auto &&expression) -> uint16_t
+	return std::visit( [&](auto &&expression) -> SymbolType
 	{
 		using T = std::decay_t<decltype(expression)>;
 
 		if constexpr (std::is_same_v<T, ASTNumberExpr>)
-			return expression.value;
+			return NumberSymbol{ expression.value };
 
 		else if constexpr (std::is_same_v<T, ASTIdentifierExpr>)
 			return symbols.get_value(expression.text);
 
 		else if constexpr (std::is_same_v<T, ASTRegisterExpr>)
-			return expression.value;
+			return RegisterSymbol{ expression.value };
 
 		else if constexpr (std::is_same_v<T, ASTBinaryExpr>) {
 
-			uint16_t lhs = evaluate_expression(*expression.lhs, symbols);
-			uint16_t rhs = evaluate_expression(*expression.rhs, symbols);
+			auto lhs = evaluate_expression(*expression.lhs, symbols);
+			auto rhs = evaluate_expression(*expression.rhs, symbols);
+
+			if( !std::holds_alternative<NumberSymbol>(lhs) || !std::holds_alternative<NumberSymbol>(rhs) )
+				throw std::runtime_error( "Can only do arithmatic on number types" );
 
 			switch (expression.op) {
-			case '+': return lhs + rhs;
-			case '-': return lhs - rhs;
-			case '*': return lhs * rhs;
+			case '+': return NumberSymbol{ std::get<NumberSymbol>(lhs).value + std::get<NumberSymbol>(rhs).value };
+			case '-': return NumberSymbol{ std::get<NumberSymbol>(lhs).value - std::get<NumberSymbol>(rhs).value };
+			case '*': return NumberSymbol{ std::get<NumberSymbol>(lhs).value * std::get<NumberSymbol>(rhs).value };
 			case '/':
-				if (rhs == 0)
+				if (std::get<NumberSymbol>(rhs).value == 0)
 					throw(std::runtime_error("Division by zero"));
-				return lhs / rhs;
+				return NumberSymbol{ std::get<NumberSymbol>(lhs).value / std::get<NumberSymbol>(rhs).value };
 			}
 
 			throw(std::runtime_error("Invalid operator"));
