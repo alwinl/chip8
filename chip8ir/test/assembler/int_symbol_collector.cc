@@ -81,6 +81,17 @@ TEST(IntSymbolCollector, EquDefinesConstant)
     EXPECT_EQ(symbols.get_value("SCREEN"), 0xF00);
 }
 
+TEST(IntSymbolCollector, EquDefinesRegister)
+{
+    ASTProgram program;
+
+	program.emplace_back( ASTElement{ 1, std::nullopt, ASTEqu{ "PLAYER_X", 0, ASTExpression{ ASTRegisterExpr{0xF}, 0} } } );
+
+    auto symbols = collect_symbols(program);
+
+    EXPECT_EQ(symbols.get_value("PLAYER_X"), 0xF);
+}
+
 TEST(IntSymbolCollector, LabelIsAssignedBeforeElementAdvancesAddress)
 {
     ASTProgram program;

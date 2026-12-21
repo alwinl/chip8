@@ -120,3 +120,42 @@ TEST(UnitTokeniser, each_operator_generates_a_token)
 
     EXPECT_EQ(tokens[4].type, ASMToken::Type::END_OF_INPUT);
 }
+
+TEST(UnitTokeniser, all_registers_are_recognised)
+{
+	for (char c : std::string("0123456789ABCDEF")) {
+
+		const ASMSource source { ASMLine { std::string("V") + c, 1 } };
+
+		ASMTokens tokens = tokenise_assembly( source );
+
+		EXPECT_EQ(tokens[0].type, ASMToken::Type::REGISTER );
+		EXPECT_EQ(tokens[0].lexeme, std::string("V") + c );
+	}
+}
+
+TEST(UnitTokeniser, lowercase_register_is_recognised)
+{
+	for (char c : std::string("0123456789ABCDEF")) {
+
+		const ASMSource source { ASMLine { std::string("v") + c, 1 } };
+
+		ASMTokens tokens = tokenise_assembly( source );
+
+		EXPECT_EQ(tokens[0].type, ASMToken::Type::REGISTER );
+		EXPECT_EQ(tokens[0].lexeme, std::string("v") + c );
+	}
+}
+
+TEST(UnitTokeniser, identifiers_beginning_with_v_are_not_registers)
+{
+    for( const auto& str : {"VALUE", "VELOCITY", "VIDEO"} ) {
+
+		const ASMSource source { ASMLine { str, 1 } };
+
+		ASMTokens tokens = tokenise_assembly( source );
+
+		EXPECT_EQ(tokens[0].type, ASMToken::Type::IDENTIFIER );
+		EXPECT_EQ(tokens[0].lexeme, str );
+	}
+}

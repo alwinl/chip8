@@ -88,7 +88,7 @@ TEST(IntAssembler, register_can_be_referenced)
 {
 	auto [name, ir, symbols] = bundle_builder(
 R"(
-	PLAYER_X EQU V1
+	PLAYER_X EQU V0
 
 	LD PLAYER_X, 10
 )"
@@ -96,13 +96,86 @@ R"(
 
     ASSERT_EQ(ir.elements.size(), 1);
 
+	const auto& inst = std::get<IRInstruction>(ir.elements[0]);
+
+    auto operands = inst.instruction.operands();
+
+    EXPECT_EQ( std::get<Reg>(operands[0]).get_index(), 0) ;
+
+}
+
+TEST(IntAssembler, multiple_referenced_registers)
+{
+	auto [name, ir, symbols] = bundle_builder(
+R"(
+	PLAYER_X EQU V0
+	PLAYER_Y EQU VF
+	SPRITE_HEIGHT EQU 10
+
+	DRW PLAYER_X, PLAYER_Y, SPRITE_HEIGHT
+)"
+	);
+
+    ASSERT_EQ(ir.elements.size(), 1);
 
 	const auto& inst = std::get<IRInstruction>(ir.elements[0]);
 
     auto operands = inst.instruction.operands();
 
-    EXPECT_EQ( std::get<Reg>(operands[0]).get_index(), 1) ;
+    EXPECT_EQ( std::get<Reg>(operands[0]).get_index(), 0) ;
+    EXPECT_EQ( std::get<Reg>(operands[1]).get_index(), 15) ;
+    EXPECT_EQ( std::get<Nibble>(operands[2]).get_value(), 10) ;
+}
 
+TEST(IntAssembler, cascading_register_references_are_valid)
+{
+	auto [name, ir, symbols] = bundle_builder(
+R"(
+	REG EQU V0
+	PLAYER_X EQU REG
+
+	LD PLAYER_X, 10
+)"
+	);
+
+    ASSERT_EQ(ir.elements.size(), 1);
+
+	const auto& inst = std::get<IRInstruction>(ir.elements[0]);
+
+    auto operands = inst.instruction.operands();
+
+    EXPECT_EQ( std::get<Reg>(operands[0]).get_index(), 0) ;
+}
+
+// TEST(IntAssembler, wrong_register_definition_should_fail)
+// {
+// 	auto [name, ir, symbols] = bundle_builder(
+// R"(
+// 	PLAYER_X EQU 0
+
+// 	ADD PLAYER_X, 5
+// )"
+// 	);
+
+//     ASSERT_EQ(ir.elements.size(), 1);
+
+// 	const auto& inst = std::get<IRInstruction>(ir.elements[0]);
+
+//     auto operands = inst.instruction.operands();
+
+// 	EXPECT_EQ( std::holds_alternative<Reg>(operands[0]), false );
+// }
+
+TEST(IntAssembler, out_of_range_register_definition_should_fail)
+{
+	EXPECT_THROW (
+	bundle_builder(
+R"(
+	PLAYER_X EQU VG
+
+	ADD PLAYER_X, 5
+)"
+	), std::runtime_error);
 }
 
 TEST(IntAssembler, SE_RegisterVsImmediate)

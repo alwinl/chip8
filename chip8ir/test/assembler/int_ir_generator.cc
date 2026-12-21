@@ -184,11 +184,6 @@ R"(
 )" );
 
     ASSERT_EQ(program.size(), 2);
-    // ASTProgram program;
-    // program.emplace_back( element(ASTEmpty{}) );
-    // program.emplace_back( element(instruction("CLS")) );
-
-    // const AssemblerSymbols symbols;
 
     const IRProgram ir = generate_ir(program, symbols);
 
