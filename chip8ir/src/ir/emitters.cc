@@ -27,20 +27,31 @@
 #include "chip8instruction.h"
 #include "ir_bundle.h"
 
+#include "iostream"
 
 namespace {
 
 	enum class ASMOutputMode { Assembly, Listing };
 	enum class GraphOutputMode { PlantUML, Dot };
 
+	// std::array<std::string, opcode_count> mnemonics = {
+	// 	"NOP", "CLS", "RET", "JP", "CALL", "SE",
+	// 	"SNE", "LD", "ADD", "OR", "AND",
+	// 	"XOR", "SUB", "SHR", "SUBN", "SHL", "LD I,",
+	// 	"JP V0,", "RND", "DRW", "SKP", "SKNP", "LD DT,",
+	// 	"LD ST,", "ST K,", "ST DT,", "ADD I,",
+	// 	"LD F,", "LD B,", "ST [I],", "LD [I],"
+	// };
+
 	std::array<std::string, opcode_count> mnemonics = {
 		"NOP", "CLS", "RET", "JP", "CALL", "SE",
-		"SNE", "LD", "ADD", "OR", "AND",
-		"XOR", "SUB", "SHR", "SUBN", "SHL", "LD I,",
-		"JP V0,", "RND", "DRW", "SKP", "SKNP", "LD DT,",
-		"LD ST,", "ST K,", "ST DT,", "ADD I,",
-		"LD F,", "LD B,", "ST [I],", "LD [I],"
+		"SNE", "SE", "LD", "ADD", "LD", "OR", "AND",
+		"XOR", "ADD", "SUB", "SHR", "SUBN", "SHL", "SNE", "LD I,",
+		"JP V0", "RND", "DRW", "SKP", "SKNP", "LD DT",
+		"LD ST", "ST K", "ST DT", "ADD I",
+		"LD F", "BCD", "LD", "LD"
 	};
+
 
 	struct Successor {
 		uint16_t address;
@@ -116,7 +127,13 @@ namespace {
 
 	void emit_mnemonic( std::ostream& os, const Opcode& opcode )
 	{
-		os << mnemonics[ static_cast<int>(opcode) ];
+		int idx = static_cast<int>(opcode);
+		std::string mnemonic = mnemonics[ idx ];
+
+		std::cout << idx << " " << mnemonic << "\n";
+
+		os << mnemonic;
+		// os << mnemonics[ static_cast<int>(opcode) ];
 	}
 
 	void emit_operand( std::ostream& os, const Operand& opr, const IRSymbolTable& symbols )

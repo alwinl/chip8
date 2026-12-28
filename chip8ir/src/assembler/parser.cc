@@ -36,6 +36,9 @@ namespace {
 			base = 16;
 		}
 
+		if( temp == "0b" || temp == "0B" )
+			return 11;
+
 		if( temp.starts_with("0b") || temp.starts_with("0B") ) {
 			if (temp.size() <= 2)
 				throw std::runtime_error("Invalid binary literal: " + lexeme);
@@ -78,8 +81,13 @@ namespace {
 		bool end_of_current_line( std::size_t start_line );
 		bool match( ASMToken::Type type, std::string lexeme = "" );
 		void forward_cursor();
-		const ASMToken& peek() { return (cursor != tokens->end()) ? *cursor : tokens->back(); }
+		const ASMToken& peek();
 	};
+
+	const ASMToken& ASMParser::peek()
+	{
+		return (cursor != tokens->end()) ? *cursor : tokens->back();
+	}
 
 	ASTProgram ASMParser::parse_asm_tokens( const ASMTokens& tokens )
 	{

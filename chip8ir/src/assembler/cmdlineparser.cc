@@ -73,7 +73,7 @@ namespace assembler
 			return false;
 		}
 
-		if( result.count("source") != 0 ) {
+		if( result.count("source") == 0 ) {
 			std::cerr << "Error: Source file is required." << std::endl;
 			std::cerr << options.help() << std::endl;
 			return false;
@@ -111,7 +111,7 @@ namespace assembler
 		if( result["symbols"].as<std::string>() == "__absent__" )
 			return get_output_prefix() + ".sym";
 
-		return result["listing"].as<std::string>();
+		return result["symbols"].as<std::string>();
 	}
 
 

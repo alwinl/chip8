@@ -62,9 +62,6 @@ namespace disassembler
 		options.positional_help("<source>");
 		options.show_positional_help();
 
-		if( argc < 2 )
-			throw std::runtime_error( options.help() + "\nError: Source file is required.\n" );
-
 		try {
 			result = options.parse(argc, argv);
 		}

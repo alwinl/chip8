@@ -44,6 +44,7 @@ add_executable(
 	assembler/int_symbol_collector.cc
 	assembler/int_ir_generator.cc
 	assembler/int_assembler.cc
+	assembler/int_programs.cc
 )
 
 target_link_libraries( assembler_test PRIVATE gtest gtest_main chip8::ir )
