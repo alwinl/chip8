@@ -19,15 +19,20 @@
 
 #include "compiler/compiler.h"
 
-#include "compiler/loader.h"
-#include "compiler/symbol_table.h"
+#include "compiler/chate.h"
 
 namespace compiler
 {
 	IRBundle build_ir( std::istream& is, std::string program_name )
 	{
-		const C8CSource source = load_C8_source( is );
+		const ChateSource source = load_chate_source( is );
+		const ChateTokens tokens = tokenise_chate_source( source );
+		const ChateASTree ast    = parse_chate_tokens( tokens );
+
+		// const ChateSymbols symbols = collect_symbols( ast );
+		// const IRProgram int_rep = evaluate_chate_ast( ast, symbols );
 
 		return { program_name, IRProgram {}, IRSymbolTable {} };
 	};
+
 } // namespace compiler

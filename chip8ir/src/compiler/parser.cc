@@ -1,5 +1,5 @@
 /*
- * c8c.h Copyright 2026 Alwin Leerling dna.leerling@gmail.com
+ * parser.cc Copyright 2026 Alwin Leerling dna.leerling@gmail.com
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,13 +17,13 @@
  * MA 02110-1301, USA.
  */
 
-#include <vector>
-#include <string>
+#include "compiler/chate.h"
 
-struct C8CLine
+namespace compiler
 {
-	std::string text;
-	std::size_t line_no;
-};
+	ChateASTree parse_chate_tokens( const ChateTokens& tokens )
+	{
+		return ChateASTree{};
+	}
 
-using C8CSource = std::vector<C8CLine>;
+}

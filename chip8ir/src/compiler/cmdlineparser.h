@@ -21,7 +21,6 @@
 
 #include <string>
 #include <vector>
-#include <cstdint>
 
 #include <cxxopts.hpp>
 

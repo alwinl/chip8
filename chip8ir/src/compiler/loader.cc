@@ -1,5 +1,5 @@
 /*
- * c8c_loader.cc Copyright 2026 Alwin Leerling dna.leerling@gmail.com
+ * loader.cc Copyright 2026 Alwin Leerling dna.leerling@gmail.com
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,23 +17,28 @@
  * MA 02110-1301, USA.
  */
 
-#include "compiler/loader.h"
+#include "compiler/chate.h"
 
-C8CSource load_C8_source( std::istream& is )
+#include <istream>
+
+namespace compiler
 {
-	C8CSource source {};
-	std::string line;
-	std::size_t line_no {0};
+	ChateSource load_chate_source( std::istream& is )
+	{
+		ChateSource source {};
+		std::string line;
+		std::size_t line_no {0};
 
-	while( std::getline( is, line ) ) {
+		while( std::getline( is, line ) ) {
 
-		line_no++;
+			line_no++;
 
-		if( line.empty() )
-			continue;
+			if( line.empty() )
+				continue;
 
-		source.push_back( {line, line_no} );
+			source.push_back( {line, line_no} );
+		}
+
+		return source;
 	}
-
-	return source;
 }

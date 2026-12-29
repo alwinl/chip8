@@ -60,3 +60,12 @@ add_executable(
 )
 
 target_link_libraries( disassembler_test PRIVATE gtest gtest_main chip8::ir )
+
+add_executable(
+	compiler_test
+
+	compiler/unit_loader.cc
+	compiler/unit_tokeniser.cc
+)
+
+target_link_libraries( compiler_test PRIVATE gtest gtest_main chip8::ir )

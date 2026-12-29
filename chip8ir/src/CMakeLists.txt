@@ -20,15 +20,10 @@
 add_library(
 	chip8ir
 
-	# cmdlineparser.cc
-
 	ir/chip8ir.cc
 	ir/chip8instruction.cc
 	ir/symbol_table.cc
 	ir/emitters.cc
-	# ir/cfg_emitter.cc
-	# ir/asm_emitter.cc
-	# ir/encoder.cc
 
 	assembler/loader.cc
 	assembler/tokeniser.cc
@@ -49,7 +44,9 @@ add_library(
 	emulator/chip8.cc
 
 	compiler/loader.cc
-	compiler/symbol_table.cc
+	compiler/tokeniser.cc
+	compiler/parser.cc
+	# compiler/symbol_table.cc
 	compiler/compiler.cc
 	compiler/cmdlineparser.cc
 )

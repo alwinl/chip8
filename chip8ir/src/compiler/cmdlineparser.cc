@@ -20,7 +20,6 @@
 #include "compiler/cmdlineparser.h"
 
 #include <iostream>
-#include "cmdlineparser.h"
 
 namespace compiler {
 
@@ -46,7 +45,7 @@ namespace compiler {
 
 	bool CmdLineParser::parse_args(int argc, char** argv)
 	{
-		cxxopts::Options options("chicom8", "A C-like compiler for Chip-8" );
+		cxxopts::Options options("chate", "A compiler for the Chate language" );
 
 		options.add_options()
 			("h,help", "Show this help message")
@@ -92,7 +91,7 @@ namespace compiler {
 		if( result.count("o") != 0 )
 			return result["o"].as<std::string>();
 
-		return get_output_prefix() +  ".ch8";
+		return get_output_prefix() +  ".chate";
 	}
 
 	std::string CmdLineParser::get_listing_name() const

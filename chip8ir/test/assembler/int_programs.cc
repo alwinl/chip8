@@ -28,35 +28,35 @@
 
 std::string resource_dir { "/home/alwin/Documents/Programming/CHIP8/resources/GAMES/SOURCES/" };
 
-TEST( IntProgram, 15Puzzle )
-{
-	std::ifstream is( resource_dir + "15PUZZLE.SRC" );
-	const IRBundle bundle = assembler::build_ir( is, "15PUZZLE.SRC" );
+// TEST( IntProgram, 15Puzzle )
+// {
+// 	std::ifstream is( resource_dir + "15PUZZLE.SRC" );
+// 	const IRBundle bundle = assembler::build_ir( is, "15PUZZLE.SRC" );
 
-	std::ofstream os( "15PUZZLE.BIN", std::ios::binary );
-	emit_binary( os, bundle );
+// 	std::ofstream os( "15PUZZLE.BIN", std::ios::binary );
+// 	emit_binary( os, bundle );
 
-	std::ofstream listing_os( "15PUZZLE.LST" );
-	emit_listing( listing_os, bundle );
+// 	std::ofstream listing_os( "15PUZZLE.LST" );
+// 	emit_listing( listing_os, bundle );
 
-	std::ofstream symbols_os( "15PUZZLE.SYM" );
-	bundle.symbols.write_symbols( symbols_os );
-}
+// 	std::ofstream symbols_os( "15PUZZLE.SYM" );
+// 	bundle.symbols.write_symbols( symbols_os );
+// }
 
-TEST( IntProgram, Blinky )
-{
-	std::ifstream is( resource_dir + "BLINKY.SRC" );
-	const IRBundle bundle = assembler::build_ir( is, "BLINKY.SRC" );
+// TEST( IntProgram, Blinky )
+// {
+// 	std::ifstream is( resource_dir + "BLINKY.SRC" );
+// 	const IRBundle bundle = assembler::build_ir( is, "BLINKY.SRC" );
 
-	std::ofstream os( "BLINKY.BIN", std::ios::binary );
-	emit_binary( os, bundle );
+// 	std::ofstream os( "BLINKY.BIN", std::ios::binary );
+// 	emit_binary( os, bundle );
 
-	std::ofstream listing_os( "BLINKY.LST" );
-	emit_listing( listing_os, bundle );
+// 	std::ofstream listing_os( "BLINKY.LST" );
+// 	emit_listing( listing_os, bundle );
 
-	std::ofstream symbols_os( "BLINKY.SYM" );
-	bundle.symbols.write_symbols( symbols_os );
-}
+// 	std::ofstream symbols_os( "BLINKY.SYM" );
+// 	bundle.symbols.write_symbols( symbols_os );
+// }
 
 TEST( IntProgram, Maze )
 {

@@ -1,5 +1,5 @@
 /*
- * c8c_loader.h Copyright 2026 Alwin Leerling dna.leerling@gmail.com
+ * chate.h Copyright 2026 Alwin Leerling dna.leerling@gmail.com
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,10 +17,39 @@
  * MA 02110-1301, USA.
  */
 
-#pragma once
+#include <vector>
+#include <string>
+#include <iosfwd>
 
-#include <istream>
+namespace compiler {
 
-#include "c8c.h"
+struct ChateLine
+{
+	std::string text;
+	std::size_t line_no;
+};
 
-C8CSource load_C8_source( std::istream& is );
+using ChateSource = std::vector<ChateLine>;
+
+struct ChateToken
+{
+    enum class Type { END_OF_INPUT, INVALID };
+
+    Type type;
+    std::string lexeme;
+    std::size_t line_no;
+    std::size_t column_no;
+};
+
+using ChateTokens = std::vector<ChateToken>;
+
+struct ChateASTree
+{
+
+};
+
+ChateSource load_chate_source( std::istream& is );
+ChateTokens tokenise_chate_source( const ChateSource& source );
+ChateASTree parse_chate_tokens( const ChateTokens& tokens );
+
+} // namespace compiler
