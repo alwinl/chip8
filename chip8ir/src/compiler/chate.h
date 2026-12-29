@@ -17,9 +17,11 @@
  * MA 02110-1301, USA.
  */
 
+#include <cstddef>
 #include <vector>
 #include <string>
 #include <iosfwd>
+#include <variant>
 
 namespace compiler {
 
@@ -33,7 +35,7 @@ using ChateSource = std::vector<ChateLine>;
 
 struct ChateToken
 {
-    enum class Type { END_OF_INPUT, INVALID };
+    enum class Type { VOID, IDENTIFIER, LEFT_PAREN, RIGHT_PAREN, LEFT_BRACE, RIGHT_BRACE, END_OF_INPUT, INVALID };
 
     Type type;
     std::string lexeme;
@@ -43,9 +45,29 @@ struct ChateToken
 
 using ChateTokens = std::vector<ChateToken>;
 
+struct ChateASTError
+{
+	std::string message;
+};
+
+struct ChateASTFunction
+{
+	std::string name;
+};
+
+using ChateASTNodeData = std::variant<ChateASTError, ChateASTFunction>;
+
+struct ChateASTNode
+{
+	ChateASTNodeData node;
+
+	std::size_t line_no;
+    std::size_t column_no;
+};
+
 struct ChateASTree
 {
-
+	std::vector<ChateASTNode> nodes;
 };
 
 ChateSource load_chate_source( std::istream& is );
