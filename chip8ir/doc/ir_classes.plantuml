@@ -1,0 +1,65 @@
+@startuml IR Classes
+
+class Instruction {
+	+opcode() : Opcode
+	+operands() : span<Operand>
+	+to_binary() : uint16_t
+
+}
+
+struct IRCodeBlock {
+	address : uint16_t
+	instruction : Instruction
+}
+
+struct IRDataBlock {
+	address : uint16_t
+	bytes : vector<uint8_t>
+}
+
+struct IRElement <<variant>> {
+    IRInstruction
+    IRDataBlock
+}
+
+struct IRProgram {
+	origin : uint16_t
+	element : vector<IRElement>
+}
+
+class IRSymbolTable {
+
+	+define_label( name : string, address : uint16_t ) : bool
+	+get_label( address : uint16_t ) : string
+	+get_address( name : string ) : uint16_t
+	+read_symbols( is : istream,  err_stream : ostream ) : void
+	+write_symbols( os : ostream  ) : void
+}
+
+struct IRBundle
+{
+	program_name : std::string
+    ir : IRProgram
+	symbols : IRSymbolTable
+}
+
+class "Free Functions" <<utility>> {
+	+ emit_binary( os : ostream, bundle : IRBundle)
+	+ emit_plantuml( os : ostream, bundle : IRBundle)
+	+ emit_dot( os : ostream, bundle : IRBundle)
+	+ emit_assembly( os : ostream, bundle : IRBundle)
+	+ emit_listing( os : ostream, bundle : IRBundle)
+}
+
+"Free Functions" ..> IRBundle : operate on
+
+IRElement ..> IRCodeBlock
+IRElement ..> IRDataBlock
+
+IRCodeBlock *-- Instruction
+IRProgram *-- IRElement
+
+IRBundle *-- IRProgram
+IRBundle *-- IRSymbolTable
+
+@enduml

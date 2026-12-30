@@ -27,7 +27,7 @@
 
 SymbolType evaluate_expression(const ASTExpression &expr, const ASMSymbols &symbols)
 {
-	return std::visit( [&](auto &&expression) -> SymbolType
+	return std::visit( [&]( const auto& expression) -> SymbolType
 	{
 		using T = std::decay_t<decltype(expression)>;
 

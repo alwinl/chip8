@@ -60,7 +60,7 @@ namespace {
 				if( !result.valid )
 					continue;
 
-				elements.emplace_back( IRInstruction { address, result.instruction } );
+				elements.emplace_back( IRCodeBlock { address, result.instruction } );
 
 				for( auto next_address : result.next_addresses )
 					address_stack.push( next_address );
@@ -138,10 +138,7 @@ namespace {
 		std::sort( elements.begin(), elements.end(),
 			[]( const IRElement& lhs, const IRElement& rhs )
 			{
-				return std::visit(
-					[]( auto& lhs, auto& rhs )
-						{ return lhs.address < rhs.address; }
-					, lhs, rhs );
+				return std::visit( []( const auto& lhs, const auto& rhs ) { return lhs.address < rhs.address; } , lhs, rhs );
 			});
 	}
 

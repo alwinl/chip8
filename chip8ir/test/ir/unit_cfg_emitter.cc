@@ -31,10 +31,10 @@ TEST(UnitCFGEmitter, create_plantuml )
 	bundle.ir.origin = 0x200;
 
 	// Add some instructions
-	bundle.ir.elements.emplace_back( IRInstruction{0x200, Instruction::make_ld( Reg{0}, Imm{5} )} );
-	bundle.ir.elements.emplace_back( IRInstruction{0x202, Instruction::make_skip_eq( Reg{0}, Imm{5} )} );
-	bundle.ir.elements.emplace_back( IRInstruction{0x204, Instruction::make_jump( Addr{ 0x208} )} );
-	bundle.ir.elements.emplace_back( IRInstruction{0x208, Instruction::make_ld( Reg{1}, Imm{1} )} );
+	bundle.ir.elements.emplace_back( IRCodeBlock{0x200, Instruction::make_ld( Reg{0}, Imm{5} )} );
+	bundle.ir.elements.emplace_back( IRCodeBlock{0x202, Instruction::make_skip_eq( Reg{0}, Imm{5} )} );
+	bundle.ir.elements.emplace_back( IRCodeBlock{0x204, Instruction::make_jump( Addr{ 0x208} )} );
+	bundle.ir.elements.emplace_back( IRCodeBlock{0x208, Instruction::make_ld( Reg{1}, Imm{1} )} );
 
 	std::ofstream plantuml_file("cfg_plantuml.plantuml");
 
@@ -50,10 +50,10 @@ TEST(UnitCFGEmitter, create_dot )
 	bundle.ir.origin = 0x200;
 
 	// Add some instructions
-	bundle.ir.elements.emplace_back( IRInstruction{0x200, Instruction::make_ld( Reg{0}, Imm{5} )} );
-	bundle.ir.elements.emplace_back( IRInstruction{0x202, Instruction::make_skip_eq( Reg{0}, Imm{5} )} );
-	bundle.ir.elements.emplace_back( IRInstruction{0x204, Instruction::make_jump( Addr{ 0x208} )} );
-	bundle.ir.elements.emplace_back( IRInstruction{0x208, Instruction::make_ld( Reg{1}, Imm{1} )} );
+	bundle.ir.elements.emplace_back( IRCodeBlock{0x200, Instruction::make_ld( Reg{0}, Imm{5} )} );
+	bundle.ir.elements.emplace_back( IRCodeBlock{0x202, Instruction::make_skip_eq( Reg{0}, Imm{5} )} );
+	bundle.ir.elements.emplace_back( IRCodeBlock{0x204, Instruction::make_jump( Addr{ 0x208} )} );
+	bundle.ir.elements.emplace_back( IRCodeBlock{0x208, Instruction::make_ld( Reg{1}, Imm{1} )} );
 
 	std::ofstream dot_file("cfg_dot.dot");
 

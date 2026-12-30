@@ -38,12 +38,12 @@ TEST(IntDisassembler, straight_line_with_data)
     ASSERT_EQ(ir.elements.size(), 3);
 
     // Instruction 1
-    auto* i0 = std::get_if<IRInstruction>(&ir.elements[0]);
+    auto* i0 = std::get_if<IRCodeBlock>(&ir.elements[0]);
     ASSERT_NE(i0, nullptr);
     EXPECT_EQ(i0->address, 0x200);
 
     // Instruction 2
-    auto* i1 = std::get_if<IRInstruction>(&ir.elements[1]);
+    auto* i1 = std::get_if<IRCodeBlock>(&ir.elements[1]);
     ASSERT_NE(i1, nullptr);
     EXPECT_EQ(i1->address, 0x202);
 
@@ -69,9 +69,9 @@ TEST(IntDisassembler, conditional_skip)
     // All three instructions must be discovered
     ASSERT_EQ(ir.elements.size(), 3);
 
-    auto* i0 = std::get_if<IRInstruction>(&ir.elements[0]);
-    auto* i1 = std::get_if<IRInstruction>(&ir.elements[1]);
-    auto* i2 = std::get_if<IRInstruction>(&ir.elements[2]);
+    auto* i0 = std::get_if<IRCodeBlock>(&ir.elements[0]);
+    auto* i1 = std::get_if<IRCodeBlock>(&ir.elements[1]);
+    auto* i2 = std::get_if<IRCodeBlock>(&ir.elements[2]);
 
     ASSERT_NE(i0, nullptr);
     ASSERT_NE(i1, nullptr);
@@ -97,9 +97,9 @@ TEST(IntDisassembler, jump_skips_data)
 
     ASSERT_EQ(ir.elements.size(), 3);
 
-    auto* i0 = std::get_if<IRInstruction>(&ir.elements[0]);
+    auto* i0 = std::get_if<IRCodeBlock>(&ir.elements[0]);
     auto* d  = std::get_if<IRDataBlock>(&ir.elements[1]);
-    auto* i1 = std::get_if<IRInstruction>(&ir.elements[2]);
+    auto* i1 = std::get_if<IRCodeBlock>(&ir.elements[2]);
 
     ASSERT_NE(i0, nullptr);
     ASSERT_NE(d, nullptr);
@@ -127,13 +127,14 @@ TEST(IntDisassembler, no_overlapping_elements)
     std::set<uint16_t> covered;
 
     for (auto& el : ir.elements) {
-        std::visit([&](auto& e) {
-            if constexpr (std::is_same_v<std::decay_t<decltype(e)>, IRInstruction>) {
-                EXPECT_TRUE(covered.insert(e.address).second);
-                EXPECT_TRUE(covered.insert(e.address + 1).second);
+        std::visit([&]( const auto& element )
+		{
+            if constexpr (std::is_same_v<std::decay_t<decltype(element)>, IRCodeBlock>) {
+                EXPECT_TRUE(covered.insert(element.address).second);
+                EXPECT_TRUE(covered.insert(element.address + 1).second);
             } else {
-                for( std::size_t i = 0; i < e.bytes.size(); ++i )
-                    EXPECT_TRUE(covered.insert(e.address + i).second);
+                for( std::size_t i = 0; i < element.bytes.size(); ++i )
+                    EXPECT_TRUE(covered.insert(element.address + i).second);
             }
         }, el);
     }
@@ -153,7 +154,7 @@ TEST(IntDisassembler, invalid_opcode_terminates_code_path)
 
     ASSERT_EQ(ir.elements.size(), 3);
 
-    EXPECT_TRUE(std::holds_alternative<IRInstruction>(ir.elements[0]));
-    EXPECT_TRUE(std::holds_alternative<IRInstruction>(ir.elements[1]));
+    EXPECT_TRUE(std::holds_alternative<IRCodeBlock>(ir.elements[0]));
+    EXPECT_TRUE(std::holds_alternative<IRCodeBlock>(ir.elements[1]));
     EXPECT_TRUE(std::holds_alternative<IRDataBlock>(ir.elements[2]));
 }

@@ -42,10 +42,10 @@ R"(
 
     ASSERT_EQ(ir.elements.size(), 4);
 
-    EXPECT_EQ(std::get<IRInstruction>(ir.elements[0]).address, 0x200);
-    EXPECT_EQ(std::get<IRInstruction>(ir.elements[1]).address, 0x202);
+    EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[0]).address, 0x200);
+    EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[1]).address, 0x202);
     EXPECT_EQ(std::get<IRDataBlock>(ir.elements[2]).address, 0x204);
-    EXPECT_EQ(std::get<IRInstruction>(ir.elements[3]).address, 0x208);
+    EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[3]).address, 0x208);
 }
 
 TEST(IntAssembler, LabelResolution)
@@ -60,7 +60,7 @@ target:
 )"
 	);
 
-    const auto& jump = std::get<IRInstruction>(ir.elements[0]);
+    const auto& jump = std::get<IRCodeBlock>(ir.elements[0]);
 
     auto operands = jump.instruction.operands();
 
@@ -77,7 +77,7 @@ R"(
 )"
 	);
 
-	const auto& inst = std::get<IRInstruction>(ir.elements[0]);
+	const auto& inst = std::get<IRCodeBlock>(ir.elements[0]);
 
     auto operands = inst.instruction.operands();
 
@@ -96,7 +96,7 @@ R"(
 
     ASSERT_EQ(ir.elements.size(), 1);
 
-	const auto& inst = std::get<IRInstruction>(ir.elements[0]);
+	const auto& inst = std::get<IRCodeBlock>(ir.elements[0]);
 
     auto operands = inst.instruction.operands();
 
@@ -118,7 +118,7 @@ R"(
 
     ASSERT_EQ(ir.elements.size(), 1);
 
-	const auto& inst = std::get<IRInstruction>(ir.elements[0]);
+	const auto& inst = std::get<IRCodeBlock>(ir.elements[0]);
 
     auto operands = inst.instruction.operands();
 
@@ -140,7 +140,7 @@ R"(
 
     ASSERT_EQ(ir.elements.size(), 1);
 
-	const auto& inst = std::get<IRInstruction>(ir.elements[0]);
+	const auto& inst = std::get<IRCodeBlock>(ir.elements[0]);
 
     auto operands = inst.instruction.operands();
 
@@ -192,8 +192,8 @@ R"(
 )"
 	);
 
-	EXPECT_EQ(std::get<IRInstruction>(ir.elements[0]).instruction.opcode(), Opcode::SE_REG);
-    EXPECT_EQ(std::get<IRInstruction>(ir.elements[1]).instruction.opcode(), Opcode::SE_IMM);
+	EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[0]).instruction.opcode(), Opcode::SE_REG);
+    EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[1]).instruction.opcode(), Opcode::SE_IMM);
 }
 
 TEST(IntAssembler, JumpIndexedVsDirect)
@@ -205,8 +205,8 @@ R"(
 )"
 	);
 
-	EXPECT_EQ(std::get<IRInstruction>(ir.elements[0]).instruction.opcode(), Opcode::JP_V0);
-    EXPECT_EQ(std::get<IRInstruction>(ir.elements[1]).instruction.opcode(), Opcode::JP);
+	EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[0]).instruction.opcode(), Opcode::JP_V0);
+    EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[1]).instruction.opcode(), Opcode::JP);
 }
 
 TEST(IntAssembler, OrgDirective)
@@ -218,7 +218,7 @@ R"(
 )"
 	);
 
-    EXPECT_EQ(std::get<IRInstruction>(ir.elements[0]).address, 0x300);
+    EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[0]).address, 0x300);
 }
 
 TEST(IntAssembler, DataDirective)
@@ -263,6 +263,6 @@ target: ADD V1, 0x02
 
 	const Instruction expected = Instruction::make_jump( Addr{0x204} );
 
-    const auto& actual = std::get<IRInstruction>(ir.elements[0]);
+    const auto& actual = std::get<IRCodeBlock>(ir.elements[0]);
     EXPECT_EQ( actual.instruction, expected );
 }

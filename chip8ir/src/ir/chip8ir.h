@@ -26,7 +26,7 @@
 
 #include "chip8instruction.h"
 
-struct IRInstruction
+struct IRCodeBlock
 {
 	uint16_t address;
 	Instruction instruction;
@@ -38,7 +38,7 @@ struct IRDataBlock
 	std::vector<uint8_t> bytes;
 };
 
-using IRElement = std::variant<IRInstruction, IRDataBlock>;
+using IRElement = std::variant<IRCodeBlock, IRDataBlock>;
 
 struct IRProgram
 {

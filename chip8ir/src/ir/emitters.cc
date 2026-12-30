@@ -138,7 +138,7 @@ namespace {
 
 	void emit_operand( std::ostream& os, const Operand& opr, const IRSymbolTable& symbols )
 	{
-		std::visit( [&](auto&& operand)
+		std::visit( [&]( const auto& operand )
 		{
 			const StreamStateGuard guard(os);
 
@@ -164,7 +164,7 @@ namespace {
 		}, opr);
 	}
 
-	void emit_instruction( std::ostream& os, const IRInstruction& element, ASMOutputMode mode, const IRSymbolTable& symbols )
+	void emit_instruction( std::ostream& os, const IRCodeBlock& element, ASMOutputMode mode, const IRSymbolTable& symbols )
 	{
 		const Instruction& instruction = element.instruction;
 
@@ -221,7 +221,7 @@ namespace {
 
 		for (const auto& element : ir.elements) {
 
-			if( const auto* instruction_element = std::get_if<IRInstruction>( &element ) ) {
+			if( const auto* instruction_element = std::get_if<IRCodeBlock>( &element ) ) {
 
 				CFGNode node;
 
@@ -335,11 +335,11 @@ void emit_binary( std::ostream& os, const IRBundle& bundle )
 	std::vector<uint8_t> image;
 
 	for( const auto& element : bundle.ir.elements ) {
-        std::visit( [&]( auto&& element )
+        std::visit( [&]( const auto& element )
 		{
 			using T = std::decay_t<decltype(element)>;
 
-			if constexpr( std::is_same_v<T, IRInstruction> ) {
+			if constexpr( std::is_same_v<T, IRCodeBlock> ) {
 
 				const uint16_t word = element.instruction.to_binary();
 
@@ -405,11 +405,11 @@ void emit_assembly( std::ostream& os, const IRBundle& bundle )
 
 	for( const auto& element : bundle.ir.elements ) {
 
-		std::visit( [&]( const auto& element ) {
-
+		std::visit( [&]( const auto& element )
+		{
 			using T = std::decay_t<decltype(element)>;
 
-			if constexpr( std::is_same_v<T, IRInstruction> ) {
+			if constexpr( std::is_same_v<T, IRCodeBlock> ) {
 				emit_instruction( os, element, ASMOutputMode::Assembly, bundle.symbols );
 
 			}
@@ -431,11 +431,11 @@ void emit_listing( std::ostream& os, const IRBundle& bundle )
 
 	for( const auto& element : bundle.ir.elements ) {
 
-		std::visit( [&]( const auto& element ) {
-
+		std::visit( [&]( const auto& element )
+		{
 			using T = std::decay_t<decltype(element)>;
 
-			if constexpr( std::is_same_v<T, IRInstruction> ) {
+			if constexpr( std::is_same_v<T, IRCodeBlock> ) {
 				emit_instruction( os, element, ASMOutputMode::Listing, bundle.symbols );
 
 			}

@@ -65,7 +65,7 @@ R"(
 
     ASSERT_EQ(ir.elements.size(), 1);
 
-    const auto* generated = std::get_if<IRInstruction>(&ir.elements[0]);
+    const auto* generated = std::get_if<IRCodeBlock>(&ir.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x200);
@@ -84,8 +84,8 @@ R"(
 
     ASSERT_EQ(ir.elements.size(), 2);
 
-    const auto* first = std::get_if<IRInstruction>(&ir.elements[0]);
-    const auto* second = std::get_if<IRInstruction>(&ir.elements[1]);
+    const auto* first = std::get_if<IRCodeBlock>(&ir.elements[0]);
+    const auto* second = std::get_if<IRCodeBlock>(&ir.elements[1]);
 
     ASSERT_NE(first, nullptr);
     ASSERT_NE(second, nullptr);
@@ -127,7 +127,7 @@ R"(
     ASSERT_EQ(ir.elements.size(), 2);
 
     const auto* data = std::get_if<IRDataBlock>(&ir.elements[0]);
-    const auto* instruction_ir = std::get_if<IRInstruction>(&ir.elements[1]);
+    const auto* instruction_ir = std::get_if<IRCodeBlock>(&ir.elements[1]);
 
     ASSERT_NE(data, nullptr);
     ASSERT_NE(instruction_ir, nullptr);
@@ -149,7 +149,7 @@ R"(
 
     ASSERT_EQ(ir.elements.size(), 1);
 
-    const auto* generated = std::get_if<IRInstruction>(&ir.elements[0]);
+    const auto* generated = std::get_if<IRCodeBlock>(&ir.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x300);
@@ -168,7 +168,7 @@ R"(
 
     ASSERT_EQ(ir.elements.size(), 1);
 
-    const auto* generated = std::get_if<IRInstruction>(&ir.elements[0]);
+    const auto* generated = std::get_if<IRCodeBlock>(&ir.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x200);
@@ -189,7 +189,7 @@ R"(
 
     ASSERT_EQ(ir.elements.size(), 1);
 
-    const auto* generated = std::get_if<IRInstruction>(&ir.elements[0]);
+    const auto* generated = std::get_if<IRCodeBlock>(&ir.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x200);
@@ -226,7 +226,7 @@ R"(
 
     ASSERT_EQ(ir.elements.size(), 1);
 
-    const auto* generated = std::get_if<IRInstruction>(&ir.elements[0]);
+    const auto* generated = std::get_if<IRCodeBlock>(&ir.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x400);

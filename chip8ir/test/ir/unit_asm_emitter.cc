@@ -33,9 +33,9 @@ TEST(UnitASMEmitter, manual_visual_inspection)
 
     bundle.ir.origin = 0x200;
 
-    bundle.ir.elements.push_back( IRInstruction{ 0x200, Instruction::make_clear() } );
-    bundle.ir.elements.push_back( IRInstruction{ 0x202, Instruction::make_jump( Addr {0x202} ) } );
-    bundle.ir.elements.push_back( IRInstruction{ 0x204, Instruction::make_sprite_for( Reg {4} ) } );
+    bundle.ir.elements.push_back( IRCodeBlock{ 0x200, Instruction::make_clear() } );
+    bundle.ir.elements.push_back( IRCodeBlock{ 0x202, Instruction::make_jump( Addr {0x202} ) } );
+    bundle.ir.elements.push_back( IRCodeBlock{ 0x204, Instruction::make_sprite_for( Reg {4} ) } );
     bundle.ir.elements.push_back( IRDataBlock{ 0x206, { 0x12, 0x34, 0x56, 0x78 } } );
 
 	bundle.symbols.define_label( "LABEL0", 0x202 );
@@ -63,7 +63,7 @@ TEST(UnitASMEmitter, all_opcodes_visual_inspection)
     uint16_t addr = ir.origin;
 
     auto push_instruction = [&]( Instruction inst ) {
-        ir.elements.push_back(IRInstruction{addr, inst});
+        ir.elements.push_back(IRCodeBlock{addr, inst});
         addr += 2;
     };
 

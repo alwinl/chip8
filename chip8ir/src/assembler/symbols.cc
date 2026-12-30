@@ -59,7 +59,7 @@ ASMSymbols collect_symbols( const ASTProgram& program )
 		if( element.label )
 			symbols.define_label( element.label->name, address );
 
-		address = std::visit( [&]( auto&& body ) -> uint16_t
+		address = std::visit( [&]( const auto& body ) -> uint16_t
 		{
 			using T = std::decay_t<decltype(body)>;
 

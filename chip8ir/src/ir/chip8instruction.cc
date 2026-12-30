@@ -84,8 +84,7 @@ bool operator==( const Operand& lhs, const Operand& rhs )
     if( lhs.index() != rhs.index() )
 		return false;
 
-    return std::visit(
-		[]( auto&& lhs, auto&& rhs ) -> bool
+    return std::visit( []( const auto& lhs, const auto& rhs ) -> bool
 		{
 			using L = std::decay_t<decltype(lhs)>;
 			using R = std::decay_t<decltype(rhs)>;
@@ -115,7 +114,7 @@ bool operator==(const Instruction& lhs, const Instruction& rhs)
 
 std::ostream& operator<<(std::ostream& os, const Operand& operand)
 {
-    std::visit( [&os](auto&& operand)
+    std::visit( [&os]( const auto& operand )
 	{
         using T = std::decay_t<decltype(operand)>;
 

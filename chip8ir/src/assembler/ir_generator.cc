@@ -34,14 +34,14 @@ IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols )
 
 	for( const ASTElement& element : program ) {
 
-		address = std::visit( [&]( auto&& body ) -> uint16_t
+		address = std::visit( [&]( const auto& body ) -> uint16_t
 		{
 			using T = std::decay_t<decltype(body)>;
 
 			if constexpr( std::is_same_v<T, ASTInstruction> ) {
 
 				const Instruction generated = translate(body, symbols);
-				int_rep.elements.emplace_back( IRInstruction{address, generated});
+				int_rep.elements.emplace_back( IRCodeBlock{address, generated});
 				return address + 2;
 
 			}

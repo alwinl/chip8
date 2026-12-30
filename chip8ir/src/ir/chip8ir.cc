@@ -24,7 +24,7 @@
 #include <variant>
 #include <iomanip>
 
-bool operator==( const IRInstruction& lhs, const IRInstruction& rhs )
+bool operator==( const IRCodeBlock& lhs, const IRCodeBlock& rhs )
 {
 	if( lhs.address != rhs.address )
 		return false;
@@ -52,8 +52,7 @@ bool operator==( const IRDataBlock& lhs, const IRDataBlock& rhs )
 
 bool operator==( const IRElement& lhs, const IRElement& rhs )
 {
-    return std::visit(
-		[]( auto&& lhs, auto&& rhs ) -> bool
+    return std::visit( []( const auto& lhs, const auto& rhs ) -> bool
 		{
 			using L = std::decay_t<decltype(lhs)>;
 			using R = std::decay_t<decltype(rhs)>;
@@ -83,7 +82,7 @@ bool operator==( const IRProgram& lhs, const IRProgram& rhs )
 
 
 
-std::ostream& operator<<(std::ostream& os, const IRInstruction& instr_element)
+std::ostream& operator<<(std::ostream& os, const IRCodeBlock& instr_element)
 {
 	os << R"({ "address": ")"
 		<< "0x" << std::uppercase << std::hex << std::setw(3) << std::setfill('0') << +instr_element.address
@@ -118,7 +117,7 @@ std::ostream& operator<<(std::ostream& os, const IRDataBlock& data_element)
 std::ostream& operator<<(std::ostream& os, const IRElement& element)
 {
 	os << "        ";
-	std::visit( [&]( auto&& element ) { os << element; }, element );
+	std::visit( [&]( const auto& element ) { os << element; }, element );
 	os << ",\n";
 
 	return os;
