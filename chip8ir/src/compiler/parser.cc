@@ -31,7 +31,7 @@ using namespace compiler;
 
 using Cursor = ChateTokens::const_iterator;
 
-enum class NonTerminal { PROGRAM, FUNCTION_DEFINITION, BLOCK };
+enum class NonTerminal { PROGRAM, PROGRAM_TAIL, FUNCTION_DEFINITION, BLOCK };
 
 struct Terminal
 {
@@ -57,7 +57,22 @@ const Table parser_table = {
 		NonTerminal::PROGRAM,
 		Terminal{ ChateToken::Type::VOID, "", false },
 		{
-			StackEntry{ NonTerminal::FUNCTION_DEFINITION }
+			StackEntry{ NonTerminal::FUNCTION_DEFINITION },
+			StackEntry{ NonTerminal::PROGRAM_TAIL }
+		}
+	},
+	{
+		NonTerminal::PROGRAM_TAIL,
+		Terminal{ ChateToken::Type::VOID, "", false },
+		{
+			StackEntry{ NonTerminal::FUNCTION_DEFINITION },
+			StackEntry{ NonTerminal::PROGRAM_TAIL }
+		}
+	},
+	{
+		NonTerminal::PROGRAM_TAIL,
+		Terminal{ ChateToken::Type::END_OF_INPUT, "", false },
+		{
 		}
 	},
 	{
