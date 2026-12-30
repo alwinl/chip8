@@ -160,3 +160,33 @@ void draw()
 	const ChateASTFunction& node3 = std::get<ChateASTFunction>(DrawNode.node);
 	EXPECT_EQ( node3.name, "draw" );
 }
+
+TEST(IntParser, ignores_comments_but_preserves_positions)
+{
+	std::string input =
+R"(
+// this is a comment
+   void setup()	// Another comment
+// Comment between signature and body
+{
+	// Comment inside body
+}
+)";
+
+	std::stringstream iss( input );
+
+	const ChateSource source = load_chate_source( iss );
+	const ChateTokens tokens = tokenise_chate_source( source );
+	const ChateASTree ast    = parse_chate_tokens( tokens );
+
+	ASSERT_EQ( ast.nodes.size(), 1 );
+
+	const ChateASTNode& ASTNode = ast.nodes[0];
+	EXPECT_EQ( ASTNode.column_no, 4 );
+	EXPECT_EQ( ASTNode.line_no, 3 );
+
+	ASSERT_TRUE( std::holds_alternative<ChateASTFunction>(ASTNode.node) );
+
+	const ChateASTFunction& node = std::get<ChateASTFunction>(ASTNode.node);
+	EXPECT_EQ( node.name, "setup" );
+}

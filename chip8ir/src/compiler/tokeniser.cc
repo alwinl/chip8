@@ -26,6 +26,7 @@ namespace compiler
 {
 	using TokenMatcher = std::pair<std::regex, ChateToken::Type>;
 	const std::regex whitespace = std::regex(R"(^\s+)");
+	const std::regex comment = std::regex(R"(^//[^\n]*)");
 
 	const std::vector<TokenMatcher> match_set =
 	{
@@ -61,6 +62,14 @@ namespace compiler
 
 			// filter out whitespace
 			if( std::regex_search( begin, end, match, whitespace) ) {
+				cursor += match[0].length();
+				if( cursor >= input.size())
+					break;
+
+				begin  += match[0].length();
+			}
+
+			if( std::regex_search( begin, end, match, comment) ) {
 				cursor += match[0].length();
 				if( cursor >= input.size())
 					break;

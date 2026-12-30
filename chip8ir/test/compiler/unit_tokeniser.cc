@@ -149,3 +149,47 @@ TEST( UnitTokeniser, produces_identifier_token )
 	EXPECT_EQ(actual[0].lexeme, "setup" );
     EXPECT_EQ(actual[1].type, ChateToken::Type::END_OF_INPUT);
 }
+
+TEST( UnitTokeniser, ignores_comment_lines )
+{
+    using namespace compiler;
+
+    ChateSource source {
+        { "// this is a comment", 1 }
+    };
+
+    ChateTokens actual = tokenise_chate_source(source);
+
+    ASSERT_EQ(actual.size(), 1);
+    EXPECT_EQ(actual[0].type, ChateToken::Type::END_OF_INPUT);
+}
+
+TEST( UnitTokeniser, ignores_comments_after_whitespace )
+{
+    using namespace compiler;
+
+    ChateSource source {
+        { "    // this is a comment", 1 }
+    };
+
+    ChateTokens actual = tokenise_chate_source(source);
+
+    ASSERT_EQ(actual.size(), 1);
+    EXPECT_EQ(actual[0].type, ChateToken::Type::END_OF_INPUT);
+}
+
+TEST( UnitTokeniser, ignores_comments_after_program_text )
+{
+    using namespace compiler;
+
+    ChateSource source {
+        { "setup// this is a comment", 1 }
+    };
+
+    ChateTokens actual = tokenise_chate_source(source);
+
+    ASSERT_EQ(actual.size(), 2);
+    EXPECT_EQ(actual[0].type, ChateToken::Type::IDENTIFIER);
+	EXPECT_EQ(actual[0].lexeme, "setup" );
+    EXPECT_EQ(actual[1].type, ChateToken::Type::END_OF_INPUT);
+}
