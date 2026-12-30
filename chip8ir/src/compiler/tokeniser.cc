@@ -29,6 +29,9 @@ namespace compiler
 
 	const std::vector<TokenMatcher> match_set =
 	{
+		{ std::regex(R"(^[()])"), ChateToken::Type::PAREN },
+		{ std::regex(R"(^[{}])"), ChateToken::Type::BRACE },
+
 		// { std::regex(R"(^\\\\[^\n]*)"), ChateToken::Type::COMMENT },
 		// { std::regex(R"(^[+/*\-])"), ChateToken::Type::OPERATOR },
 		// { std::regex(R"(^(=|EQU)\b)", std::regex::icase), ChateToken::Type::ASSIGNMENT },

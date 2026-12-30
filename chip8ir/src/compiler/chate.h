@@ -17,6 +17,8 @@
  * MA 02110-1301, USA.
  */
 
+#pragma once
+
 #include <cstddef>
 #include <vector>
 #include <string>
@@ -35,13 +37,21 @@ using ChateSource = std::vector<ChateLine>;
 
 struct ChateToken
 {
-    enum class Type { VOID, IDENTIFIER, LEFT_PAREN, RIGHT_PAREN, LEFT_BRACE, RIGHT_BRACE, END_OF_INPUT, INVALID };
+    enum class Type { VOID, IDENTIFIER, PAREN, BRACE, END_OF_INPUT, INVALID };
 
     Type type;
     std::string lexeme;
     std::size_t line_no;
     std::size_t column_no;
 };
+
+inline std::string to_string( const ChateToken::Type& type )
+{
+	static const std::vector<std::string> token_strings  = { "VOID", "IDENTIFIER", "PAREN", "BRACE", "END_OF_INPUT", "INVALID" };
+
+	return token_strings[static_cast<std::size_t>(type)];
+}
+
 
 using ChateTokens = std::vector<ChateToken>;
 

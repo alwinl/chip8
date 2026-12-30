@@ -33,33 +33,54 @@ using Cursor = ChateTokens::const_iterator;
 
 enum class NonTerminal { PROGRAM, FUNCTION_DEFINITION, BLOCK };
 
-using StackEntry = std::variant<NonTerminal, ChateToken::Type>;
+struct Terminal
+{
+	ChateToken::Type type;
+	std::string lexeme;
+	bool retain;
+};
+
+enum class Action { MAKE_FUNCTION };
+
+using StackEntry = std::variant<NonTerminal, Terminal, Action>;
 
 struct TableEntry {
 	NonTerminal non_terminal;
-	ChateToken::Type lookahead;
+	Terminal lookahead;
 	std::vector<StackEntry> production;
 };
 
 using Table = std::vector<TableEntry>;
 
 const Table parser_table = {
-	{ NonTerminal::PROGRAM, ChateToken::Type::VOID, { StackEntry{ NonTerminal::FUNCTION_DEFINITION } } },
-	{ NonTerminal::FUNCTION_DEFINITION,
-	  ChateToken::Type::VOID,
-	  {
-		  StackEntry{ ChateToken::Type::VOID },
-		  StackEntry{ ChateToken::Type::IDENTIFIER },
-		  StackEntry{ ChateToken::Type::LEFT_PAREN },
-		  StackEntry{ ChateToken::Type::RIGHT_PAREN },
-		  StackEntry{ NonTerminal::BLOCK },
-	  } },
-	{ NonTerminal::BLOCK,
-	  ChateToken::Type::LEFT_BRACE,
-	  {
-		  StackEntry{ ChateToken::Type::LEFT_BRACE },
-		  StackEntry{ ChateToken::Type::RIGHT_BRACE },
-	  } } };
+	{
+		NonTerminal::PROGRAM,
+		Terminal{ ChateToken::Type::VOID, "", false },
+		{
+			StackEntry{ NonTerminal::FUNCTION_DEFINITION }
+		}
+	},
+	{
+		NonTerminal::FUNCTION_DEFINITION,
+		Terminal {ChateToken::Type::VOID, "", false },
+		{
+			StackEntry{ Terminal{ ChateToken::Type::VOID, "", true } },
+			StackEntry{ Terminal{ ChateToken::Type::IDENTIFIER, "", true } },
+			StackEntry{ Terminal{ ChateToken::Type::PAREN,"(", false } },
+			StackEntry{ Terminal{ ChateToken::Type::PAREN, ")", false } },
+			StackEntry{ NonTerminal::BLOCK },
+			StackEntry{ Action::MAKE_FUNCTION }
+		}
+	},
+	{
+		NonTerminal::BLOCK,
+		Terminal{ ChateToken::Type::BRACE, "{", false },
+		{
+			StackEntry{ Terminal{ ChateToken::Type::BRACE, "{", false } },
+			StackEntry{ Terminal{ ChateToken::Type::BRACE, "}", false } },
+		}
+	}
+};
 
 bool match( const Cursor &cursor, const Cursor &end, ChateToken::Type type, std::string lexeme = "" )
 {
@@ -75,19 +96,19 @@ bool match( const Cursor &cursor, const Cursor &end, ChateToken::Type type, std:
 	return true;
 }
 
-ChateToken consume( Cursor &cursor, const Cursor &end, ChateToken::Type type, const std::string &lexeme,
-					const std::string &message )
-{
-	if( match( cursor, end, type, lexeme ) ) {
-		ChateToken token = *cursor;
-		++cursor;
-		return token;
-	}
+// ChateToken consume( Cursor &cursor, const Cursor &end, ChateToken::Type type, const std::string &lexeme,
+// 					const std::string &message )
+// {
+// 	if( match( cursor, end, type, lexeme ) ) {
+// 		ChateToken token = *cursor;
+// 		++cursor;
+// 		return token;
+// 	}
 
-	throw std::runtime_error( "FileName:" + std::to_string( cursor->line_no ) + ":" +
-							  std::to_string( cursor->column_no ) + ": Parse error: " + message + " (expected '" +
-							  lexeme + "', got '" + cursor->lexeme + "')" );
-}
+// 	throw std::runtime_error( "FileName:" + std::to_string( cursor->line_no ) + ":" +
+// 							  std::to_string( cursor->column_no ) + ": Parse error: " + message + " (expected '" +
+// 							  lexeme + "', got '" + cursor->lexeme + "')" );
+// }
 
 } // namespace
 namespace compiler
@@ -96,19 +117,21 @@ ChateASTree parse_chate_tokens( const ChateTokens &tokens )
 {
 	ChateASTree tree{};
 
-	std::stack<StackEntry> the_stack;
+	std::stack<StackEntry> parse_stack;
+	std::stack<ChateToken> semantic_stack;
+	bool parse_error = false;
 
-	the_stack.push( ChateToken::Type::END_OF_INPUT );
-	the_stack.push( NonTerminal::PROGRAM );
+	parse_stack.push( Terminal {ChateToken::Type::END_OF_INPUT, ""} );
+	parse_stack.push( NonTerminal::PROGRAM );
 
 	Cursor cursor = tokens.begin();
 	Cursor end = tokens.end();
 
-	while( !the_stack.empty() ) {
+	while( !parse_stack.empty() ) {
 
-		if( std::holds_alternative<NonTerminal>( the_stack.top() ) ) {
+		StackEntry current = parse_stack.top();
 
-			StackEntry current = the_stack.top();
+		if( std::holds_alternative<NonTerminal>(current) ) {
 
 			bool found = false;
 
@@ -116,40 +139,93 @@ ChateASTree parse_chate_tokens( const ChateTokens &tokens )
 				if( entry.non_terminal != std::get<NonTerminal>( current ) )
 					continue;
 
-				if( entry.lookahead != cursor->type )
+				if( !match( cursor, end, entry.lookahead.type, entry.lookahead.lexeme ) )
 					continue;
 
 				found = true;
 
-				the_stack.pop();
+				parse_stack.pop();
 
-				for( auto it = entry.production.rbegin(); it != entry.production.rend(); ++it ) the_stack.push( *it );
+				for( auto it = entry.production.rbegin(); it != entry.production.rend(); ++it )
+					parse_stack.push( *it );
 
 				break;
 			}
 
 			if( !found ) {
-				// report error
+				ChateASTNode error{ ChateASTError{
+										"Cannot match any table entry, type: " + to_string(cursor->type) + ", and lexeme: " + cursor->lexeme,
+									},
+									cursor->line_no, cursor->column_no };
+
+				tree.nodes.push_back( std::move( error ) );
+
+				parse_stack.pop();
+
+				parse_error = true;
 				break;
 			}
 
-		} else {
+		} else if( std::holds_alternative<Terminal>(current) ) {
 
-			if( !match( cursor, end, std::get<ChateToken::Type>( the_stack.top() ) ) ) {
-				; // report error
+			const auto& entry = std::get<Terminal>( current );
+
+			if( !match( cursor, end, entry.type, entry.lexeme ) ) {
+
+				ChateASTNode error{ ChateASTError{
+										"Match failed. Expected " + to_string( entry.type) + ", " + entry.lexeme + ". "
+										"Got " + to_string(cursor->type) + ", " + cursor->lexeme
+									},
+									cursor->line_no, cursor->column_no };
+
+				tree.nodes.push_back( std::move( error ) );
+
+				parse_stack.pop();
+
+				parse_error = true;
 				break;
 			}
 
-			the_stack.pop();
+			if( entry.retain )
+				semantic_stack.push( *cursor );
+
+			parse_stack.pop();
 			++cursor;
-		}
-	};
 
-	if( cursor != tokens.end() ) {
-		ChateASTNode error{ ChateASTError{
-								"Expected a function definition",
-							},
-							cursor->line_no, cursor->column_no };
+		} else if( std::holds_alternative<Action>(current) ) {
+
+			const auto& entry = std::get<Action>( current );
+
+			switch( entry ) {
+			case Action::MAKE_FUNCTION:
+				{
+					if( semantic_stack.size() < 2 ) {
+						ChateASTNode error{ ChateASTError{ "Function definition malformed" }, cursor->line_no, cursor->column_no };
+						tree.nodes.push_back( std::move( error ) );
+						break;
+					}
+
+					std::string name = semantic_stack.top().lexeme;
+					semantic_stack.pop();
+
+					size_t line_no = semantic_stack.top().line_no;
+					size_t column_no = semantic_stack.top().column_no;
+					semantic_stack.pop();
+
+					tree.nodes.push_back( ChateASTNode{ ChateASTFunction{ name }, line_no, column_no } );
+				}
+				break;
+
+			default:
+				break;
+			}
+
+			parse_stack.pop();
+		}
+	}
+
+	if( !parse_error && (cursor != end) ) {
+		ChateASTNode error{ ChateASTError{ "Unexpected tokens remaining at end of parsing pass" }, cursor->line_no, cursor->column_no };
 
 		tree.nodes.push_back( std::move( error ) );
 	}
