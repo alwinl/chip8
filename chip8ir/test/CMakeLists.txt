@@ -67,6 +67,7 @@ add_executable(
 	compiler/unit_loader.cc
 	compiler/unit_tokeniser.cc
 	compiler/unit_parser.cc
+	compiler/int_parser.cc
 )
 
 target_link_libraries( compiler_test PRIVATE gtest gtest_main chip8::ir )

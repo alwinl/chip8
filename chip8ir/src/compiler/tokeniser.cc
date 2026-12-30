@@ -31,6 +31,8 @@ namespace compiler
 	{
 		{ std::regex(R"(^[()])"), ChateToken::Type::PAREN },
 		{ std::regex(R"(^[{}])"), ChateToken::Type::BRACE },
+		{ std::regex(R"(^void)"), ChateToken::Type::VOID },
+		{ std::regex(R"(^[A-Za-z_][A-Za-z_0-9]*)"), ChateToken::Type::IDENTIFIER },
 
 		// { std::regex(R"(^\\\\[^\n]*)"), ChateToken::Type::COMMENT },
 		// { std::regex(R"(^[+/*\-])"), ChateToken::Type::OPERATOR },

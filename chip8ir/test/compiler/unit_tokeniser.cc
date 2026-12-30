@@ -116,3 +116,36 @@ TEST( UnitTokeniser, invalid_token_records_source_location )
     EXPECT_EQ(actual[0].line_no, 7);
     EXPECT_EQ(actual[0].column_no, 3);
 }
+
+TEST( UnitTokeniser, produces_void_token )
+{
+    using namespace compiler;
+
+    ChateSource source {
+        { "void", 1 }
+    };
+
+    ChateTokens actual = tokenise_chate_source(source);
+
+    ASSERT_EQ(actual.size(), 2);
+
+    EXPECT_EQ(actual[0].type, ChateToken::Type::VOID);
+    EXPECT_EQ(actual[1].type, ChateToken::Type::END_OF_INPUT);
+}
+
+TEST( UnitTokeniser, produces_identifier_token )
+{
+    using namespace compiler;
+
+    ChateSource source {
+        { "setup", 1 }
+    };
+
+    ChateTokens actual = tokenise_chate_source(source);
+
+    ASSERT_EQ(actual.size(), 2);
+
+    EXPECT_EQ(actual[0].type, ChateToken::Type::IDENTIFIER);
+	EXPECT_EQ(actual[0].lexeme, "setup" );
+    EXPECT_EQ(actual[1].type, ChateToken::Type::END_OF_INPUT);
+}
