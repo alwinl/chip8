@@ -19,158 +19,142 @@
 
 #include "compiler/chate.h"
 
-#include <stdexcept>
-#include <stack>
-#include <variant>
 #include <cassert>
+#include <stack>
+#include <stdexcept>
+#include <variant>
 
-namespace {
+namespace
+{
 
-	using namespace compiler;
+using namespace compiler;
 
-	using Cursor = ChateTokens::const_iterator;
+using Cursor = ChateTokens::const_iterator;
 
+enum class NonTerminal { PROGRAM, FUNCTION_DEFINITION, BLOCK };
 
-	enum class NonTerminal { PROGRAM, FUNCTION_DEFINITION, BLOCK };
+using StackEntry = std::variant<NonTerminal, ChateToken::Type>;
 
-	using StackEntry = std::variant<NonTerminal, ChateToken::Type>;
+struct TableEntry {
+	NonTerminal non_terminal;
+	ChateToken::Type lookahead;
+	std::vector<StackEntry> production;
+};
 
-	struct TableEntry
-	{
-		NonTerminal non_terminal;
-		ChateToken::Type lookahead;
-		std::vector<StackEntry> production;
-	};
+using Table = std::vector<TableEntry>;
 
-	using Table = std::vector<TableEntry>;
+const Table parser_table = {
+	{ NonTerminal::PROGRAM, ChateToken::Type::VOID, { StackEntry{ NonTerminal::FUNCTION_DEFINITION } } },
+	{ NonTerminal::FUNCTION_DEFINITION,
+	  ChateToken::Type::VOID,
+	  {
+		  StackEntry{ ChateToken::Type::VOID },
+		  StackEntry{ ChateToken::Type::IDENTIFIER },
+		  StackEntry{ ChateToken::Type::LEFT_PAREN },
+		  StackEntry{ ChateToken::Type::RIGHT_PAREN },
+		  StackEntry{ NonTerminal::BLOCK },
+	  } },
+	{ NonTerminal::BLOCK,
+	  ChateToken::Type::LEFT_BRACE,
+	  {
+		  StackEntry{ ChateToken::Type::LEFT_BRACE },
+		  StackEntry{ ChateToken::Type::RIGHT_BRACE },
+	  } } };
 
-	const Table parser_table = {
-		{
-			NonTerminal::PROGRAM,
-			ChateToken::Type::VOID,
-			{
-				StackEntry{ NonTerminal::FUNCTION_DEFINITION }
-			}
-		},
-		{
-			NonTerminal::FUNCTION_DEFINITION,
-			ChateToken::Type::VOID,
-			{
-				StackEntry{ ChateToken::Type::VOID},
-				StackEntry{ ChateToken::Type::IDENTIFIER},
-				StackEntry{ ChateToken::Type::LEFT_PAREN},
-				StackEntry{ ChateToken::Type::RIGHT_PAREN},
-				StackEntry{ NonTerminal::BLOCK },
-			}
-		},
-		{
-			NonTerminal::BLOCK,
-			ChateToken::Type::LEFT_BRACE,
-			{
-				StackEntry{ ChateToken::Type::LEFT_BRACE},
-				StackEntry{ ChateToken::Type::RIGHT_BRACE},
-			}
-		}
-	};
+bool match( const Cursor &cursor, const Cursor &end, ChateToken::Type type, std::string lexeme = "" )
+{
+	if( cursor == end )
+		return false;
 
-	bool match( const Cursor& cursor, const Cursor& end, ChateToken::Type type, std::string lexeme = "" )
-	{
-		if( cursor == end )
-			return false;
+	if( cursor->type != type )
+		return false;
 
-		if( cursor->type != type )
-			return false;
+	if( !lexeme.empty() && cursor->lexeme != lexeme )
+		return false;
 
-		if( !lexeme.empty() && cursor->lexeme != lexeme )
-			return false;
+	return true;
+}
 
-		return true;
+ChateToken consume( Cursor &cursor, const Cursor &end, ChateToken::Type type, const std::string &lexeme,
+					const std::string &message )
+{
+	if( match( cursor, end, type, lexeme ) ) {
+		ChateToken token = *cursor;
+		++cursor;
+		return token;
 	}
 
-	ChateToken consume( Cursor& cursor, const Cursor& end, ChateToken::Type type, const std::string& lexeme, const std::string& message)
-	{
-		if( match( cursor, end, type, lexeme ) ) {
-			ChateToken token = *cursor;
-			++cursor;
-			return token;
-		}
-
-		throw std::runtime_error(
-			"FileName:" + std::to_string(cursor->line_no) + ":" + std::to_string(cursor->column_no)
-			+ ": Parse error: " + message + " (expected '" + lexeme + "', got '" + cursor->lexeme + "')" );
-	}
+	throw std::runtime_error( "FileName:" + std::to_string( cursor->line_no ) + ":" +
+							  std::to_string( cursor->column_no ) + ": Parse error: " + message + " (expected '" +
+							  lexeme + "', got '" + cursor->lexeme + "')" );
+}
 
 } // namespace
 namespace compiler
 {
-	ChateASTree parse_chate_tokens( const ChateTokens& tokens )
-	{
-		ChateASTree tree{};
+ChateASTree parse_chate_tokens( const ChateTokens &tokens )
+{
+	ChateASTree tree{};
 
-		std::stack<StackEntry> the_stack;
+	std::stack<StackEntry> the_stack;
 
-		the_stack.push( ChateToken::Type::END_OF_INPUT );
-		the_stack.push( NonTerminal::PROGRAM );
+	the_stack.push( ChateToken::Type::END_OF_INPUT );
+	the_stack.push( NonTerminal::PROGRAM );
 
-		Cursor cursor = tokens.begin();
-		Cursor end = tokens.end();
+	Cursor cursor = tokens.begin();
+	Cursor end = tokens.end();
 
-		while( ! the_stack.empty() ) {
+	while( !the_stack.empty() ) {
 
-			if( std::holds_alternative<NonTerminal>( the_stack.top() ) ) {
+		if( std::holds_alternative<NonTerminal>( the_stack.top() ) ) {
 
-				StackEntry current = the_stack.top();
+			StackEntry current = the_stack.top();
 
-				bool found = false;
+			bool found = false;
 
-				for( const TableEntry& entry : parser_table ) {
-					if( entry.non_terminal != std::get<NonTerminal>(current) )
-						continue;
+			for( const TableEntry &entry : parser_table ) {
+				if( entry.non_terminal != std::get<NonTerminal>( current ) )
+					continue;
 
-					if( entry.lookahead != cursor->type )
-						continue;
+				if( entry.lookahead != cursor->type )
+					continue;
 
-					found = true;
-
-					the_stack.pop();
-
-					for( auto it = entry.production.rbegin(); it != entry.production.rend(); ++it )
-						the_stack.push( *it );
-
-					break;
-				}
-
-				if( !found ) {
-					// report error
-					break;
-				}
-
-			} else {
-
-				if( !match( cursor, end, std::get<ChateToken::Type>(the_stack.top()) ) ) {
-					; // report error
-					break;
-				}
+				found = true;
 
 				the_stack.pop();
-				++cursor;
 
+				for( auto it = entry.production.rbegin(); it != entry.production.rend(); ++it ) the_stack.push( *it );
+
+				break;
 			}
-		};
 
-		if( cursor != tokens.end()) {
-			ChateASTNode error {
-				ChateASTError {
-					"Expected a function definition",
-				},
-				cursor->line_no,
-				cursor->column_no
-			};
+			if( !found ) {
+				// report error
+				break;
+			}
 
-			tree.nodes.push_back(std::move(error));
+		} else {
+
+			if( !match( cursor, end, std::get<ChateToken::Type>( the_stack.top() ) ) ) {
+				; // report error
+				break;
+			}
+
+			the_stack.pop();
+			++cursor;
 		}
+	};
 
-		return tree;
+	if( cursor != tokens.end() ) {
+		ChateASTNode error{ ChateASTError{
+								"Expected a function definition",
+							},
+							cursor->line_no, cursor->column_no };
+
+		tree.nodes.push_back( std::move( error ) );
 	}
 
+	return tree;
 }
+
+} // namespace compiler
