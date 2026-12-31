@@ -127,13 +127,7 @@ namespace {
 
 	void emit_mnemonic( std::ostream& os, const Opcode& opcode )
 	{
-		int idx = static_cast<int>(opcode);
-		std::string mnemonic = mnemonics[ idx ];
-
-		std::cout << idx << " " << mnemonic << "\n";
-
-		os << mnemonic;
-		// os << mnemonics[ static_cast<int>(opcode) ];
+		os << mnemonics[ static_cast<int>(opcode) ];
 	}
 
 	void emit_operand( std::ostream& os, const Operand& opr, const IRSymbolTable& symbols )

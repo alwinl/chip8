@@ -75,5 +75,3 @@ struct IRProgramImage
 bool operator==( const IRElements& lhs, const IRElements& rhs );
 bool operator==( const IRSymbolTable& lhs, const IRSymbolTable& rhs );
 bool operator==( const IRProgramImage& lhs, const IRProgramImage& rhs );
-
-std::ostream& operator<<(std::ostream& os, const IRElements& ir);
