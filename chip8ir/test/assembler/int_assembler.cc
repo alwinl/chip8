@@ -30,7 +30,7 @@ IRBundle bundle_builder(const std::string& text)
 
 TEST(IntAssembler, SimpleProgram)
 {
-	auto [name, ir, _] = bundle_builder(
+	auto [name, origin, ir, _] = bundle_builder(
 R"(
 	.ORG 0x200
 	CLS
@@ -50,7 +50,7 @@ R"(
 
 TEST(IntAssembler, LabelResolution)
 {
-	auto [name, ir, _] = bundle_builder(
+	auto [name, origin, ir, _] = bundle_builder(
 R"(
 start:
 	JP target
@@ -70,7 +70,7 @@ target:
 
 TEST(IntAssembler, ExpressionEvaluation)
 {
-	auto [name, ir, _] = bundle_builder(
+	auto [name, origin, ir, _] = bundle_builder(
 R"(
 	value EQU 10
 	LD V1, value + 5
@@ -86,7 +86,7 @@ R"(
 
 TEST(IntAssembler, register_can_be_referenced)
 {
-	auto [name, ir, symbols] = bundle_builder(
+	auto [name, origin, ir, symbols] = bundle_builder(
 R"(
 	PLAYER_X EQU V0
 
@@ -106,7 +106,7 @@ R"(
 
 TEST(IntAssembler, multiple_referenced_registers)
 {
-	auto [name, ir, symbols] = bundle_builder(
+	auto [name, origin, ir, symbols] = bundle_builder(
 R"(
 	PLAYER_X EQU V0
 	PLAYER_Y EQU VF
@@ -129,7 +129,7 @@ R"(
 
 TEST(IntAssembler, cascading_register_references_are_valid)
 {
-	auto [name, ir, symbols] = bundle_builder(
+	auto [name, origin, ir, symbols] = bundle_builder(
 R"(
 	REG EQU V0
 	PLAYER_X EQU REG
@@ -185,7 +185,7 @@ R"(
 
 TEST(IntAssembler, SE_RegisterVsImmediate)
 {
-	auto [name, ir, _] = bundle_builder(
+	auto [name, origin, ir, _] = bundle_builder(
 R"(
 	SE V1, V2
 	SE V1, 10
@@ -198,7 +198,7 @@ R"(
 
 TEST(IntAssembler, JumpIndexedVsDirect)
 {
-	auto [name, ir, _] = bundle_builder(
+	auto [name, origin, ir, _] = bundle_builder(
 R"(
 	JP V0, 0x300
 	JP 0x400
@@ -211,7 +211,7 @@ R"(
 
 TEST(IntAssembler, OrgDirective)
 {
-	auto [name, ir, _] = bundle_builder(
+	auto [name, origin, ir, _] = bundle_builder(
 R"(
 	.ORG 0x300
 	CLS
@@ -223,7 +223,7 @@ R"(
 
 TEST(IntAssembler, DataDirective)
 {
-	auto [name, ir, _] = bundle_builder(
+	auto [name, origin, ir, _] = bundle_builder(
 R"(
 	.DB 1,2,3,4
 )"
@@ -238,7 +238,7 @@ R"(
 
 TEST(IntAssembler, CommentsAndWhitespace)
 {
-	auto [name, ir, _] = bundle_builder(
+	auto [name, origin, ir, _] = bundle_builder(
 R"(
 	; full line comment
 	CLS ; inline comment
@@ -251,7 +251,7 @@ R"(
 
 TEST(IntAssembler, ForwardJumpResolvesLabel)
 {
-	auto [name, ir, _] = bundle_builder(
+	auto [name, origin, ir, _] = bundle_builder(
 R"(
         JP target
         LD V1, 0x10

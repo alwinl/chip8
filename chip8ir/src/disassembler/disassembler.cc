@@ -150,13 +150,13 @@ namespace disassembler
 	{
 		DASMMemory memory{ is, start_address };
 		DASMSymbols symbols( fixed_table );
-		IRProgram ir_rep{ start_address, {} };
+		IRProgram ir_rep{ {} };
 
 		collect_instructions( ir_rep.elements, memory, symbols );
 		collect_data_bytes( ir_rep.elements, memory, symbols.build_table() );
 		sort_elements( ir_rep.elements );
 
-		return { program_name, std::move(ir_rep), symbols.build_table() };
+		return { program_name, start_address, std::move(ir_rep), symbols.build_table() };
 	}
 
 } // namespace disassembler

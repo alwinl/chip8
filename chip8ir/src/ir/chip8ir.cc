@@ -67,8 +67,8 @@ bool operator==( const IRElement& lhs, const IRElement& rhs )
 
 bool operator==( const IRProgram& lhs, const IRProgram& rhs )
 {
-	if( lhs.origin != rhs.origin )
-		return false;
+	// if( lhs.origin != rhs.origin )
+	// 	return false;
 
 	if( lhs.elements.size() != rhs.elements.size() )
 		return false;
@@ -127,8 +127,7 @@ std::ostream& operator<<(std::ostream& os, const IRProgram& ir)
 {
 	os << R"(
 {
-	"origin":")" << ir.origin << R"(",
-    "elements":[
+	"elements":[
 )";
 	// os << "\n{\n";
 	// os << "    \"origin\":\"" << ir.origin << "\",\n";

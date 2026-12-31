@@ -401,7 +401,7 @@ void emit_dot( std::ostream& os, const IRBundle& bundle )
 
 void emit_assembly( std::ostream& os, const IRBundle& bundle )
 {
-	emit_header( os, bundle.ir.origin, bundle.program_name );
+	emit_header( os, bundle.origin, bundle.program_name );
 
 	for( const auto& element : bundle.ir.elements ) {
 
@@ -427,7 +427,7 @@ void emit_assembly( std::ostream& os, const IRBundle& bundle )
 
 void emit_listing( std::ostream& os, const IRBundle& bundle )
 {
-	emit_header( os, bundle.ir.origin, bundle.program_name );
+	emit_header( os, bundle.origin, bundle.program_name );
 
 	for( const auto& element : bundle.ir.elements ) {
 

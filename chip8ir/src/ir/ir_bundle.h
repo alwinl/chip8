@@ -27,6 +27,7 @@
 struct IRBundle
 {
 	std::string program_name;
+    uint16_t origin = 0x200;
     IRProgram ir;
 	IRSymbolTable symbols;
 };

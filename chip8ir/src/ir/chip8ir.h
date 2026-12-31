@@ -42,7 +42,7 @@ using IRElement = std::variant<IRCodeBlock, IRDataBlock>;
 
 struct IRProgram
 {
-    uint16_t origin = 0x200;
+    // uint16_t origin = 0x200;
     std::vector<IRElement> elements;
 };
 

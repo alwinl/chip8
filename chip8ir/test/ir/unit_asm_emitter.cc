@@ -31,7 +31,7 @@ TEST(UnitASMEmitter, manual_visual_inspection)
 
 	bundle.program_name = "test_program";
 
-    bundle.ir.origin = 0x200;
+    bundle.origin = 0x200;
 
     bundle.ir.elements.push_back( IRCodeBlock{ 0x200, Instruction::make_clear() } );
     bundle.ir.elements.push_back( IRCodeBlock{ 0x202, Instruction::make_jump( Addr {0x202} ) } );
@@ -58,9 +58,7 @@ TEST(UnitASMEmitter, all_opcodes_visual_inspection)
     IRProgram ir;
 	IRSymbolTable symbols;
 
-    ir.origin = 0x200;
-
-    uint16_t addr = ir.origin;
+    uint16_t addr = 0x200;
 
     auto push_instruction = [&]( Instruction inst ) {
         ir.elements.push_back(IRCodeBlock{addr, inst});
@@ -112,7 +110,7 @@ TEST(UnitASMEmitter, all_opcodes_visual_inspection)
 	symbols.define_label( "LABEL0", 0x202 );
 	symbols.define_label( "DATA0", 0x220 );
 
-	IRBundle bundle { "test_program", ir, symbols };
+	IRBundle bundle { "test_program", 0x200, ir, symbols };
 
     // Emit full and clean versions
     std::cout << "\n===== ASM EMITTER OUTPUT =====\n";

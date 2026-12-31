@@ -28,7 +28,7 @@ TEST(UnitCFGEmitter, create_plantuml )
 {
 	IRBundle bundle;
 
-	bundle.ir.origin = 0x200;
+	bundle.origin = 0x200;
 
 	// Add some instructions
 	bundle.ir.elements.emplace_back( IRCodeBlock{0x200, Instruction::make_ld( Reg{0}, Imm{5} )} );
@@ -47,7 +47,7 @@ TEST(UnitCFGEmitter, create_dot )
 {
 	IRBundle bundle;
 
-	bundle.ir.origin = 0x200;
+	bundle.origin = 0x200;
 
 	// Add some instructions
 	bundle.ir.elements.emplace_back( IRCodeBlock{0x200, Instruction::make_ld( Reg{0}, Imm{5} )} );

@@ -32,7 +32,7 @@ namespace compiler
 		// const ChateSymbols symbols = collect_symbols( ast );
 		// const IRProgram int_rep = evaluate_chate_ast( ast, symbols );
 
-		return { program_name, IRProgram {}, IRSymbolTable {} };
+		return { program_name, 0x200, IRProgram {}, IRSymbolTable {} };
 	};
 
 } // namespace compiler

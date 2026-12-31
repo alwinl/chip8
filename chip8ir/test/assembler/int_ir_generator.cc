@@ -49,7 +49,6 @@ TEST(IntIRGenerator, EmptyProgram)
 
     const IRProgram ir = generate_ir(program, symbols);
 
-    EXPECT_EQ(ir.origin, 0x200);
     EXPECT_TRUE(ir.elements.empty());
 }
 
