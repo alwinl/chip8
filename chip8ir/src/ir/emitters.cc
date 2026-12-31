@@ -25,7 +25,7 @@
 #include <vector>
 
 #include "chip8instruction.h"
-#include "ir_bundle.h"
+#include "program_image.h"
 
 #include "iostream"
 
@@ -215,11 +215,11 @@ namespace {
 		os << "\n";
 	}
 
-	CFGraph build_graph( const IRProgram &ir )
+	CFGraph build_graph( const IRElements & elements )
 	{
 		CFGraph graph;
 
-		for (const auto& element : ir.elements) {
+		for (const auto& element : elements) {
 
 			if( const auto* instruction_element = std::get_if<IRCodeBlock>( &element ) ) {
 
@@ -330,11 +330,11 @@ namespace {
 
 
 
-void emit_binary( std::ostream& os, const IRBundle& bundle )
+void emit_binary( std::ostream& os, const IRProgramImage& bundle )
 {
 	std::vector<uint8_t> image;
 
-	for( const auto& element : bundle.ir.elements ) {
+	for( const auto& element : bundle.elements ) {
         std::visit( [&]( const auto& element )
 		{
 			using T = std::decay_t<decltype(element)>;
@@ -361,9 +361,9 @@ void emit_binary( std::ostream& os, const IRBundle& bundle )
 	os.write(reinterpret_cast<const char*>(image.data()), image.size());
 }
 
-void emit_plantuml( std::ostream& os, const IRBundle& bundle )
+void emit_plantuml( std::ostream& os, const IRProgramImage& bundle )
 {
-	const CFGraph graph = build_graph( bundle.ir );
+	const CFGraph graph = build_graph( bundle.elements );
 
 	emit_plantuml_header( os );
 
@@ -380,9 +380,9 @@ void emit_plantuml( std::ostream& os, const IRBundle& bundle )
 	emit_plantuml_footer( os );
 }
 
-void emit_dot( std::ostream& os, const IRBundle& bundle )
+void emit_dot( std::ostream& os, const IRProgramImage& bundle )
 {
-	const CFGraph graph = build_graph( bundle.ir );
+	const CFGraph graph = build_graph( bundle.elements );
 
 	emit_dot_header( os );
 
@@ -399,11 +399,11 @@ void emit_dot( std::ostream& os, const IRBundle& bundle )
 	emit_dot_footer( os );
 }
 
-void emit_assembly( std::ostream& os, const IRBundle& bundle )
+void emit_assembly( std::ostream& os, const IRProgramImage& bundle )
 {
 	emit_header( os, bundle.origin, bundle.program_name );
 
-	for( const auto& element : bundle.ir.elements ) {
+	for( const auto& element : bundle.elements ) {
 
 		std::visit( [&]( const auto& element )
 		{
@@ -425,11 +425,11 @@ void emit_assembly( std::ostream& os, const IRBundle& bundle )
 	}
 }
 
-void emit_listing( std::ostream& os, const IRBundle& bundle )
+void emit_listing( std::ostream& os, const IRProgramImage& bundle )
 {
 	emit_header( os, bundle.origin, bundle.program_name );
 
-	for( const auto& element : bundle.ir.elements ) {
+	for( const auto& element : bundle.elements ) {
 
 		std::visit( [&]( const auto& element )
 		{

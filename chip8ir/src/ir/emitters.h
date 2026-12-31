@@ -19,12 +19,12 @@
 
 #include <iosfwd>
 
-struct IRBundle;
+struct IRProgramImage;
 
-void emit_binary( std::ostream& os, const IRBundle& bundle );
+void emit_binary( std::ostream& os, const IRProgramImage& bundle );
 
-void emit_plantuml( std::ostream& os, const IRBundle& bundle );
-void emit_dot( std::ostream& os, const IRBundle& bundle );
+void emit_plantuml( std::ostream& os, const IRProgramImage& bundle );
+void emit_dot( std::ostream& os, const IRProgramImage& bundle );
 
-void emit_assembly( std::ostream& os, const IRBundle& bundle );
-void emit_listing( std::ostream& os, const IRBundle& bundle );
+void emit_assembly( std::ostream& os, const IRProgramImage& bundle );
+void emit_listing( std::ostream& os, const IRProgramImage& bundle );

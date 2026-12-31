@@ -21,7 +21,7 @@
 
 #include <sstream>
 
-#include "ir/chip8ir.h"
+#include "ir/program_image.h"
 
 TEST(UnitInstruction, Construction)
 {

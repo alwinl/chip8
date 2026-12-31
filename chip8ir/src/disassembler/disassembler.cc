@@ -24,7 +24,7 @@
 #include <unordered_set>
 #include <istream>
 
-#include "ir/chip8ir.h"
+#include "ir/program_image.h"
 
 #include "disassembler/translator.h"
 #include "disassembler/memory.h"
@@ -146,17 +146,17 @@ namespace {
 
 namespace disassembler
 {
-	IRBundle build_ir( std::istream& is, std::string program_name, const IRSymbolTable* fixed_table, uint16_t start_address )
+	IRProgramImage build_ir( std::istream& is, std::string program_name, const IRSymbolTable* fixed_table, uint16_t start_address )
 	{
 		DASMMemory memory{ is, start_address };
 		DASMSymbols symbols( fixed_table );
-		IRProgram ir_rep{ {} };
+		IRElements elements{ {} };
 
-		collect_instructions( ir_rep.elements, memory, symbols );
-		collect_data_bytes( ir_rep.elements, memory, symbols.build_table() );
-		sort_elements( ir_rep.elements );
+		collect_instructions( elements, memory, symbols );
+		collect_data_bytes( elements, memory, symbols.build_table() );
+		sort_elements( elements );
 
-		return { program_name, start_address, std::move(ir_rep), symbols.build_table() };
+		return { program_name, start_address, std::move(elements), symbols.build_table() };
 	}
 
 } // namespace disassembler

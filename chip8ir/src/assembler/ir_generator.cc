@@ -27,10 +27,12 @@
 #include <assembler/symbols.h>
 
 
-IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols )
+
+IRProgramImage generate_ir( const ASTProgram& program, const ASMSymbols& symbols )
 {
-	IRProgram int_rep{};
+	IRElements elements{};
 	uint16_t address = 0x200;
+	uint16_t origin = 0x200;
 
 	for( const ASTElement& element : program ) {
 
@@ -41,7 +43,7 @@ IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols )
 			if constexpr( std::is_same_v<T, ASTInstruction> ) {
 
 				const Instruction generated = translate(body, symbols);
-				int_rep.elements.emplace_back( IRCodeBlock{address, generated});
+				elements.emplace_back( IRCodeBlock{address, generated});
 				return address + 2;
 
 			}
@@ -54,7 +56,7 @@ IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols )
 					for( std::size_t i = 0; i < body.args.size(); ++i )
 						byte_run.emplace_back( std::get<NumberSymbol>(evaluate_expression( body.args[i], symbols )).value );
 
-					int_rep.elements.emplace_back( IRDataBlock {address, byte_run } );
+					elements.emplace_back( IRDataBlock {address, byte_run } );
 
 					address += body.args.size();
 				}
@@ -65,7 +67,7 @@ IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols )
 					if( !std::holds_alternative<NumberSymbol>(symbol) )
 						throw std::runtime_error( "ORG directive parameter must evaluate to a number" );
 
-					address = std::get<NumberSymbol>(symbol).value;
+					address = origin = std::get<NumberSymbol>(symbol).value;
 				}
 
 				return address;
@@ -83,5 +85,5 @@ IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols )
 
 	}
 
-	return int_rep;
+	return { "", origin, std::move(elements), symbols.build_table() };
 }

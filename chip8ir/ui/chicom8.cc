@@ -34,7 +34,7 @@ int main( int argc, char ** argv )
 			return 1;
 
 		std::ifstream is( args.get_input_name() );
-		const IRBundle bundle = compiler::build_ir( is, args.get_input_name() );
+		const IRProgramImage bundle = compiler::build_ir( is, args.get_input_name() );
 
 		std::ofstream os( args.get_output_name(), std::ios::binary );
 		emit_binary( os, bundle );

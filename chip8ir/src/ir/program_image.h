@@ -1,5 +1,5 @@
 /*
- * symbol_table.h Copyright 2026 Alwin Leerling dna.leerling@gmail.com
+ * program_image.h Copyright 2026 Alwin Leerling dna.leerling@gmail.com
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,11 +19,31 @@
 
 #pragma once
 
-#include <string>
-#include <istream>
-#include <ostream>
-#include <unordered_map>
 #include <cstdint>
+#include <string>
+#include <vector>
+#include <unordered_map>
+#include <variant>
+#include <ostream>
+#include <istream>
+
+#include "chip8instruction.h"
+
+struct IRCodeBlock
+{
+	uint16_t address;
+	Instruction instruction;
+};
+
+struct IRDataBlock
+{
+	uint16_t address;
+	std::vector<uint8_t> bytes;
+};
+
+using IRElement = std::variant<IRCodeBlock, IRDataBlock>;
+
+using IRElements = std::vector<IRElement>;
 
 class IRSymbolTable
 {
@@ -39,4 +59,21 @@ public:
 private:
     std::unordered_map<uint16_t, std::string> address_label;
     std::unordered_map<std::string, uint16_t> label_address;
+
+	friend bool operator==( const IRSymbolTable& lhs, const IRSymbolTable& rhs );
 };
+
+
+struct IRProgramImage
+{
+	std::string program_name;
+    uint16_t origin = 0x200;
+    IRElements elements;
+	IRSymbolTable symbols;
+};
+
+bool operator==( const IRElements& lhs, const IRElements& rhs );
+bool operator==( const IRSymbolTable& lhs, const IRSymbolTable& rhs );
+bool operator==( const IRProgramImage& lhs, const IRProgramImage& rhs );
+
+std::ostream& operator<<(std::ostream& os, const IRElements& ir);

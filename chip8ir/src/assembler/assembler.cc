@@ -27,15 +27,16 @@
 
 namespace assembler
 {
-	IRBundle build_ir( std::istream& is, std::string program_name )
+	IRProgramImage build_ir( std::istream& is, std::string program_name )
 	{
 		const ASMSource source = load_assembly_source( is );
 		const ASMTokens tokens = tokenise_assembly( source );
 		const ASTProgram program = parse_tokens(tokens);
 
 		const ASMSymbols symbols = collect_symbols( program );
-		const IRProgram int_rep = generate_ir( program, symbols );
 
-		return { program_name, 0x200, std::move(int_rep), symbols.build_table() };
+		return generate_ir( program, symbols );
+
+		// return { program_name, 0x200, std::move(int_rep), symbols.build_table() };
 	}
 } // namespace assembler

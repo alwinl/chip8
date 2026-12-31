@@ -33,22 +33,22 @@ TEST(IntDisassembler, straight_line_with_data)
 
 	vectorstream is( bin );
 
-    auto [name, origin, ir, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
+    auto [name, origin, elements, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
 
-    ASSERT_EQ(ir.elements.size(), 3);
+    ASSERT_EQ(elements.size(), 3);
 
     // Instruction 1
-    auto* i0 = std::get_if<IRCodeBlock>(&ir.elements[0]);
+    auto* i0 = std::get_if<IRCodeBlock>(&elements[0]);
     ASSERT_NE(i0, nullptr);
     EXPECT_EQ(i0->address, 0x200);
 
     // Instruction 2
-    auto* i1 = std::get_if<IRCodeBlock>(&ir.elements[1]);
+    auto* i1 = std::get_if<IRCodeBlock>(&elements[1]);
     ASSERT_NE(i1, nullptr);
     EXPECT_EQ(i1->address, 0x202);
 
     // Data
-    auto* d = std::get_if<IRDataBlock>(&ir.elements[2]);
+    auto* d = std::get_if<IRDataBlock>(&elements[2]);
     ASSERT_NE(d, nullptr);
     EXPECT_EQ(d->address, 0x204);
     EXPECT_EQ(d->bytes.size(), 4);
@@ -64,14 +64,14 @@ TEST(IntDisassembler, conditional_skip)
 
 	vectorstream is( bin );
 
-    auto [name, origin, ir, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
+    auto [name, origin, elements, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
 
     // All three instructions must be discovered
-    ASSERT_EQ(ir.elements.size(), 3);
+    ASSERT_EQ(elements.size(), 3);
 
-    auto* i0 = std::get_if<IRCodeBlock>(&ir.elements[0]);
-    auto* i1 = std::get_if<IRCodeBlock>(&ir.elements[1]);
-    auto* i2 = std::get_if<IRCodeBlock>(&ir.elements[2]);
+    auto* i0 = std::get_if<IRCodeBlock>(&elements[0]);
+    auto* i1 = std::get_if<IRCodeBlock>(&elements[1]);
+    auto* i2 = std::get_if<IRCodeBlock>(&elements[2]);
 
     ASSERT_NE(i0, nullptr);
     ASSERT_NE(i1, nullptr);
@@ -93,13 +93,13 @@ TEST(IntDisassembler, jump_skips_data)
 
 	vectorstream is( bin );
 
-    auto [name, origin, ir, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
+    auto [name, origin, elements, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
 
-    ASSERT_EQ(ir.elements.size(), 3);
+    ASSERT_EQ(elements.size(), 3);
 
-    auto* i0 = std::get_if<IRCodeBlock>(&ir.elements[0]);
-    auto* d  = std::get_if<IRDataBlock>(&ir.elements[1]);
-    auto* i1 = std::get_if<IRCodeBlock>(&ir.elements[2]);
+    auto* i0 = std::get_if<IRCodeBlock>(&elements[0]);
+    auto* d  = std::get_if<IRDataBlock>(&elements[1]);
+    auto* i1 = std::get_if<IRCodeBlock>(&elements[2]);
 
     ASSERT_NE(i0, nullptr);
     ASSERT_NE(d, nullptr);
@@ -122,11 +122,11 @@ TEST(IntDisassembler, no_overlapping_elements)
 
 	vectorstream is( bin );
 
-    auto [name, origin, ir, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
+    auto [name, origin, elements, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
 
     std::set<uint16_t> covered;
 
-    for (auto& el : ir.elements) {
+    for (auto& el : elements) {
         std::visit([&]( const auto& element )
 		{
             if constexpr (std::is_same_v<std::decay_t<decltype(element)>, IRCodeBlock>) {
@@ -150,11 +150,11 @@ TEST(IntDisassembler, invalid_opcode_terminates_code_path)
 
 	vectorstream is( bin );
 
-    auto [name, origin, ir, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
+    auto [name, origin, elements, symbols] = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
 
-    ASSERT_EQ(ir.elements.size(), 3);
+    ASSERT_EQ(elements.size(), 3);
 
-    EXPECT_TRUE(std::holds_alternative<IRCodeBlock>(ir.elements[0]));
-    EXPECT_TRUE(std::holds_alternative<IRCodeBlock>(ir.elements[1]));
-    EXPECT_TRUE(std::holds_alternative<IRDataBlock>(ir.elements[2]));
+    EXPECT_TRUE(std::holds_alternative<IRCodeBlock>(elements[0]));
+    EXPECT_TRUE(std::holds_alternative<IRCodeBlock>(elements[1]));
+    EXPECT_TRUE(std::holds_alternative<IRDataBlock>(elements[2]));
 }

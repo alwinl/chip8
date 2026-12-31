@@ -20,9 +20,10 @@
 add_library(
 	chip8ir
 
-	ir/chip8ir.cc
+	# ir/chip8ir.cc
 	ir/chip8instruction.cc
-	ir/symbol_table.cc
+	# ir/symbol_table.cc
+	ir/program_image.cc
 	ir/emitters.cc
 
 	assembler/loader.cc

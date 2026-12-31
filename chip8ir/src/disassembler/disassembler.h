@@ -22,10 +22,10 @@
 #include <istream>
 #include <string>
 
-#include "ir/ir_bundle.h"
+#include "ir/program_image.h"
 
 namespace disassembler
 {
-	IRBundle build_ir( std::istream& is, std::string program_name,  const IRSymbolTable* fixed_table = nullptr, uint16_t start_address = 0x200 );
+	IRProgramImage build_ir( std::istream& is, std::string program_name,  const IRSymbolTable* fixed_table = nullptr, uint16_t start_address = 0x200 );
 
 } // namespace disassembler

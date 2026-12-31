@@ -61,7 +61,7 @@ std::string resource_dir { "/home/alwin/Documents/Programming/CHIP8/resources/GA
 TEST( IntProgram, Maze )
 {
 	std::ifstream is( resource_dir + "MAZE.SRC" );
-	const IRBundle bundle = assembler::build_ir( is, "MAZE.SRC" );
+	const IRProgramImage bundle = assembler::build_ir( is, "MAZE.SRC" );
 
 	std::ofstream os( "MAZE.BIN", std::ios::binary );
 	emit_binary( os, bundle );

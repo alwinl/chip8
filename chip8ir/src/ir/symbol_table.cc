@@ -1,5 +1,5 @@
 /*
- * label_resolver.cc Copyright 2026 Alwin Leerling dna.leerling@gmail.com
+ * symbol_table.cc Copyright 2026 Alwin Leerling dna.leerling@gmail.com
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
  * MA 02110-1301, USA.
  */
 
-#include "symbol_table.h"
+#include "program_image.h"
 
 #include <iostream>
 #include <iomanip>
@@ -97,4 +97,12 @@ void IRSymbolTable::write_symbols( std::ostream& os ) const
            << std::setw(4) << std::setfill('0') << address
            << " " << name << '\n';
     }
+}
+
+bool operator==( const IRSymbolTable& lhs, const IRSymbolTable& rhs )
+{
+
+    // std::unordered_map<uint16_t, std::string> address_label;
+    // std::unordered_map<std::string, uint16_t> label_address;
+	return true;
 }

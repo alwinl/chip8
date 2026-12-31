@@ -19,7 +19,7 @@
 
 #include <gtest/gtest.h>
 
-#include "ir/chip8ir.h"
+#include "ir/program_image.h"
 #include "ir/emitters.h"
 
 #include "disassembler/translator.h"
@@ -47,8 +47,8 @@ TEST(IntIRProgram, EncoderDecoderRoundtrip)
 
 	for (const auto& instr : cases)
 	{
-		IRBundle bundle;
-		bundle.ir.elements.emplace_back( IRCodeBlock{ 0x200, instr });
+		IRProgramImage bundle;
+		bundle.elements.emplace_back( IRCodeBlock{ 0x200, instr });
 
 		std::vector<uint8_t> image;
 
@@ -69,16 +69,21 @@ TEST(IntIRProgram, EncoderDecoderRoundtrip)
 
 TEST(IntIRProgram, EncoderDecoderRoundtripMultiStatement)
 {
-	IRBundle bundle;
+	IRProgramImage bundle;
 
-	bundle.ir.elements.emplace_back( IRCodeBlock{ 0x200, Instruction::make_clear() } );
-	bundle.ir.elements.emplace_back( IRCodeBlock{ 0x202, Instruction::make_jump(Addr{0x208}) } );
-	bundle.ir.elements.emplace_back( IRDataBlock{ 0x204, { 0x01, 0x02, 0x03, 0x04 } } );
-	bundle.ir.elements.emplace_back( IRCodeBlock{ 0x208, Instruction::make_ld(Reg{2}, Imm{0xAA}) } );
-	bundle.ir.elements.emplace_back( IRCodeBlock{ 0x20A, Instruction::make_add(Reg{2}, Reg{7}) });
-	bundle.ir.elements.emplace_back( IRCodeBlock{ 0x20C, Instruction::make_drw(Reg{1}, Reg{2}, Nibble{5})});
-	bundle.ir.elements.emplace_back( IRCodeBlock{ 0x20E, Instruction::make_skip_if_key(Reg{4})});
-	bundle.ir.elements.emplace_back( IRCodeBlock{ 0x210, Instruction::make_save_regs(Reg{8})});
+	bundle.origin = 0x200;
+	bundle.program_name = "test_program";
+
+	bundle.elements.emplace_back( IRCodeBlock{ 0x200, Instruction::make_clear() } );
+	bundle.elements.emplace_back( IRCodeBlock{ 0x202, Instruction::make_jump(Addr{0x208}) } );
+	bundle.elements.emplace_back( IRDataBlock{ 0x204, { 0x01, 0x02, 0x03, 0x04 } } );
+	bundle.elements.emplace_back( IRCodeBlock{ 0x208, Instruction::make_ld(Reg{2}, Imm{0xAA}) } );
+	bundle.elements.emplace_back( IRCodeBlock{ 0x20A, Instruction::make_add(Reg{2}, Reg{7}) });
+	bundle.elements.emplace_back( IRCodeBlock{ 0x20C, Instruction::make_drw(Reg{1}, Reg{2}, Nibble{5})});
+	bundle.elements.emplace_back( IRCodeBlock{ 0x20E, Instruction::make_skip_if_key(Reg{4})});
+	bundle.elements.emplace_back( IRCodeBlock{ 0x210, Instruction::make_save_regs(Reg{8})});
+
+	bundle.symbols.define_label( "LABEL0", 0x208 );
 
 	std::vector<uint8_t> image;
 
@@ -90,5 +95,5 @@ TEST(IntIRProgram, EncoderDecoderRoundtripMultiStatement)
 
     auto reconstructed = disassembler::build_ir( is, "test_program", nullptr, 0x200 );
 
-	EXPECT_EQ( reconstructed.ir, bundle.ir );
+	EXPECT_EQ( reconstructed, bundle );
 }

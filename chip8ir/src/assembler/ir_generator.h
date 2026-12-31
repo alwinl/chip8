@@ -19,10 +19,10 @@
 
 #pragma once
 
-#include "ir/chip8ir.h"
+#include <ir/program_image.h>
 
 #include "assembler/ast.h"
 
 struct ASMSymbols;
 
-IRProgram generate_ir( const ASTProgram& program, const ASMSymbols& symbols );
+IRProgramImage generate_ir( const ASTProgram& program, const ASMSymbols& symbols );

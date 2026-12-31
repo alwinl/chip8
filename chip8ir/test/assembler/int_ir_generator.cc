@@ -26,7 +26,7 @@
 #include "assembler/ir_generator.h"
 #include "assembler/ast.h"
 #include "assembler/symbols.h"
-#include "ir/chip8ir.h"
+#include "ir/program_image.h"
 
 namespace
 {
@@ -47,9 +47,9 @@ TEST(IntIRGenerator, EmptyProgram)
     const ASTProgram program;
     const ASMSymbols symbols;
 
-    const IRProgram ir = generate_ir(program, symbols);
+    const IRProgramImage bundle = generate_ir(program, symbols);
 
-    EXPECT_TRUE(ir.elements.empty());
+    EXPECT_TRUE(bundle.elements.empty());
 }
 
 TEST(IntIRGenerator, InstructionEmittedAtInitialAddress)
@@ -60,11 +60,11 @@ R"(
 	CLS
 )" );
 
-    const IRProgram ir = generate_ir(program, symbols);
+    const IRProgramImage bundle = generate_ir(program, symbols);
 
-    ASSERT_EQ(ir.elements.size(), 1);
+    ASSERT_EQ(bundle.elements.size(), 1);
 
-    const auto* generated = std::get_if<IRCodeBlock>(&ir.elements[0]);
+    const auto* generated = std::get_if<IRCodeBlock>(&bundle.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x200);
@@ -79,12 +79,12 @@ R"(
 	RET
 )" );
 
-    const IRProgram ir = generate_ir(program, symbols);
+    const IRProgramImage bundle = generate_ir(program, symbols);
 
-    ASSERT_EQ(ir.elements.size(), 2);
+    ASSERT_EQ(bundle.elements.size(), 2);
 
-    const auto* first = std::get_if<IRCodeBlock>(&ir.elements[0]);
-    const auto* second = std::get_if<IRCodeBlock>(&ir.elements[1]);
+    const auto* first = std::get_if<IRCodeBlock>(&bundle.elements[0]);
+    const auto* second = std::get_if<IRCodeBlock>(&bundle.elements[1]);
 
     ASSERT_NE(first, nullptr);
     ASSERT_NE(second, nullptr);
@@ -101,11 +101,11 @@ R"(
 	DB 0x12, 0x34, 0x56
 )" );
 
-    const IRProgram ir = generate_ir(program, symbols);
+    const IRProgramImage bundle = generate_ir(program, symbols);
 
-    ASSERT_EQ(ir.elements.size(), 1);
+    ASSERT_EQ(bundle.elements.size(), 1);
 
-    const auto* generated = std::get_if<IRDataBlock>(&ir.elements[0]);
+    const auto* generated = std::get_if<IRDataBlock>(&bundle.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x200);
@@ -121,12 +121,12 @@ R"(
 	CLS
 )" );
 
-    const IRProgram ir = generate_ir(program, symbols);
+    const IRProgramImage bundle = generate_ir(program, symbols);
 
-    ASSERT_EQ(ir.elements.size(), 2);
+    ASSERT_EQ(bundle.elements.size(), 2);
 
-    const auto* data = std::get_if<IRDataBlock>(&ir.elements[0]);
-    const auto* instruction_ir = std::get_if<IRCodeBlock>(&ir.elements[1]);
+    const auto* data = std::get_if<IRDataBlock>(&bundle.elements[0]);
+    const auto* instruction_ir = std::get_if<IRCodeBlock>(&bundle.elements[1]);
 
     ASSERT_NE(data, nullptr);
     ASSERT_NE(instruction_ir, nullptr);
@@ -144,11 +144,11 @@ R"(
 	CLS
 )" );
 
-    const IRProgram ir = generate_ir(program, symbols);
+    const IRProgramImage bundle = generate_ir(program, symbols);
 
-    ASSERT_EQ(ir.elements.size(), 1);
+    ASSERT_EQ(bundle.elements.size(), 1);
 
-    const auto* generated = std::get_if<IRCodeBlock>(&ir.elements[0]);
+    const auto* generated = std::get_if<IRCodeBlock>(&bundle.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x300);
@@ -163,11 +163,11 @@ R"(
 	CLS
 )" );
 
-    const IRProgram ir = generate_ir(program, symbols);
+    const IRProgramImage bundle = generate_ir(program, symbols);
 
-    ASSERT_EQ(ir.elements.size(), 1);
+    ASSERT_EQ(bundle.elements.size(), 1);
 
-    const auto* generated = std::get_if<IRCodeBlock>(&ir.elements[0]);
+    const auto* generated = std::get_if<IRCodeBlock>(&bundle.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x200);
@@ -184,11 +184,11 @@ R"(
 
     ASSERT_EQ(program.size(), 2);
 
-    const IRProgram ir = generate_ir(program, symbols);
+    const IRProgramImage bundle = generate_ir(program, symbols);
 
-    ASSERT_EQ(ir.elements.size(), 1);
+    ASSERT_EQ(bundle.elements.size(), 1);
 
-    const auto* generated = std::get_if<IRCodeBlock>(&ir.elements[0]);
+    const auto* generated = std::get_if<IRCodeBlock>(&bundle.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x200);
@@ -202,11 +202,11 @@ R"(
 	.DB 0xAB
 )" );
 
-    const IRProgram ir = generate_ir(program, symbols);
+    const IRProgramImage bundle = generate_ir(program, symbols);
 
-    ASSERT_EQ(ir.elements.size(), 1);
+    ASSERT_EQ(bundle.elements.size(), 1);
 
-    const auto* generated = std::get_if<IRDataBlock>(&ir.elements[0]);
+    const auto* generated = std::get_if<IRDataBlock>(&bundle.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->bytes, (std::vector<uint8_t>{ 0xAB }));
@@ -221,11 +221,11 @@ R"(
 	CLS
 )" );
 
-    const IRProgram ir = generate_ir(program, symbols);
+    const IRProgramImage bundle = generate_ir(program, symbols);
 
-    ASSERT_EQ(ir.elements.size(), 1);
+    ASSERT_EQ(bundle.elements.size(), 1);
 
-    const auto* generated = std::get_if<IRCodeBlock>(&ir.elements[0]);
+    const auto* generated = std::get_if<IRCodeBlock>(&bundle.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x400);

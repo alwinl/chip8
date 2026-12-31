@@ -19,10 +19,9 @@
 
 #pragma once
 
-#include "ir/chip8ir.h"
-#include "ir/ir_bundle.h"
+#include "ir/program_image.h"
 
 namespace compiler
 {
-	IRBundle build_ir( std::istream& is, std::string program_name );
+	IRProgramImage build_ir( std::istream& is, std::string program_name );
 } // namespace compiler

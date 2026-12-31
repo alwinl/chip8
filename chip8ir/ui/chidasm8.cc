@@ -21,7 +21,7 @@
 #include <fstream>
 
 #include "ir/emitters.h"
-#include "ir/ir_bundle.h"
+#include "ir/program_image.h"
 
 #include "disassembler/cmdlineparser.h"
 #include "disassembler/disassembler.h"
@@ -42,7 +42,7 @@ int main( int argc, char ** argv )
 		}
 
 		std::ifstream bin_file( args.get_source_name(), std::ios::binary );
-		const IRBundle bundle = disassembler::build_ir( bin_file, args.get_output_name(), &table, args.get_origin() );
+		const IRProgramImage bundle = disassembler::build_ir( bin_file, args.get_output_name(), &table, args.get_origin() );
 
 		std::ofstream out_file( args.get_output_name() );
 		if( args.is_clean() )

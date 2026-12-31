@@ -21,7 +21,7 @@
 #include <fstream>
 
 #include "ir/emitters.h"
-#include "ir/ir_bundle.h"
+#include "ir/program_image.h"
 
 #include "assembler/cmdlineparser.h"
 #include "assembler/assembler.h"
@@ -35,7 +35,7 @@ int main( int argc, char ** argv )
 			return 1;
 
 		std::ifstream is( args.get_source_name() );
-		const IRBundle bundle = assembler::build_ir( is, args.get_source_name() );
+		const IRProgramImage bundle = assembler::build_ir( is, args.get_source_name() );
 
 		std::ofstream os( args.get_binary_name(), std::ios::binary );
 		emit_binary( os, bundle );

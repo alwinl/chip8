@@ -22,7 +22,7 @@
 #include "assembler/assembler.h"
 #include "assembler/loader.h"
 
-IRBundle bundle_builder(const std::string& text)
+IRProgramImage bundle_builder(const std::string& text)
 {
 	std::istringstream is(text);
 	return assembler::build_ir(is, "test_program" );
@@ -30,7 +30,7 @@ IRBundle bundle_builder(const std::string& text)
 
 TEST(IntAssembler, SimpleProgram)
 {
-	auto [name, origin, ir, _] = bundle_builder(
+	auto [name, origin, elements, _] = bundle_builder(
 R"(
 	.ORG 0x200
 	CLS
@@ -40,17 +40,17 @@ R"(
 )"
 	);
 
-    ASSERT_EQ(ir.elements.size(), 4);
+    ASSERT_EQ(elements.size(), 4);
 
-    EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[0]).address, 0x200);
-    EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[1]).address, 0x202);
-    EXPECT_EQ(std::get<IRDataBlock>(ir.elements[2]).address, 0x204);
-    EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[3]).address, 0x208);
+    EXPECT_EQ(std::get<IRCodeBlock>(elements[0]).address, 0x200);
+    EXPECT_EQ(std::get<IRCodeBlock>(elements[1]).address, 0x202);
+    EXPECT_EQ(std::get<IRDataBlock>(elements[2]).address, 0x204);
+    EXPECT_EQ(std::get<IRCodeBlock>(elements[3]).address, 0x208);
 }
 
 TEST(IntAssembler, LabelResolution)
 {
-	auto [name, origin, ir, _] = bundle_builder(
+	auto [name, origin, elements, _] = bundle_builder(
 R"(
 start:
 	JP target
@@ -60,7 +60,7 @@ target:
 )"
 	);
 
-    const auto& jump = std::get<IRCodeBlock>(ir.elements[0]);
+    const auto& jump = std::get<IRCodeBlock>(elements[0]);
 
     auto operands = jump.instruction.operands();
 
@@ -70,14 +70,14 @@ target:
 
 TEST(IntAssembler, ExpressionEvaluation)
 {
-	auto [name, origin, ir, _] = bundle_builder(
+	auto [name, origin, elements, _] = bundle_builder(
 R"(
 	value EQU 10
 	LD V1, value + 5
 )"
 	);
 
-	const auto& inst = std::get<IRCodeBlock>(ir.elements[0]);
+	const auto& inst = std::get<IRCodeBlock>(elements[0]);
 
     auto operands = inst.instruction.operands();
 
@@ -86,7 +86,7 @@ R"(
 
 TEST(IntAssembler, register_can_be_referenced)
 {
-	auto [name, origin, ir, symbols] = bundle_builder(
+	auto [name, origin, elements, symbols] = bundle_builder(
 R"(
 	PLAYER_X EQU V0
 
@@ -94,9 +94,9 @@ R"(
 )"
 	);
 
-    ASSERT_EQ(ir.elements.size(), 1);
+    ASSERT_EQ(elements.size(), 1);
 
-	const auto& inst = std::get<IRCodeBlock>(ir.elements[0]);
+	const auto& inst = std::get<IRCodeBlock>(elements[0]);
 
     auto operands = inst.instruction.operands();
 
@@ -106,7 +106,7 @@ R"(
 
 TEST(IntAssembler, multiple_referenced_registers)
 {
-	auto [name, origin, ir, symbols] = bundle_builder(
+	auto [name, origin, elements, symbols] = bundle_builder(
 R"(
 	PLAYER_X EQU V0
 	PLAYER_Y EQU VF
@@ -116,9 +116,9 @@ R"(
 )"
 	);
 
-    ASSERT_EQ(ir.elements.size(), 1);
+    ASSERT_EQ(elements.size(), 1);
 
-	const auto& inst = std::get<IRCodeBlock>(ir.elements[0]);
+	const auto& inst = std::get<IRCodeBlock>(elements[0]);
 
     auto operands = inst.instruction.operands();
 
@@ -129,7 +129,7 @@ R"(
 
 TEST(IntAssembler, cascading_register_references_are_valid)
 {
-	auto [name, origin, ir, symbols] = bundle_builder(
+	auto [name, origin, elements, symbols] = bundle_builder(
 R"(
 	REG EQU V0
 	PLAYER_X EQU REG
@@ -138,9 +138,9 @@ R"(
 )"
 	);
 
-    ASSERT_EQ(ir.elements.size(), 1);
+    ASSERT_EQ(elements.size(), 1);
 
-	const auto& inst = std::get<IRCodeBlock>(ir.elements[0]);
+	const auto& inst = std::get<IRCodeBlock>(elements[0]);
 
     auto operands = inst.instruction.operands();
 
@@ -185,51 +185,51 @@ R"(
 
 TEST(IntAssembler, SE_RegisterVsImmediate)
 {
-	auto [name, origin, ir, _] = bundle_builder(
+	auto [name, origin, elements, _] = bundle_builder(
 R"(
 	SE V1, V2
 	SE V1, 10
 )"
 	);
 
-	EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[0]).instruction.opcode(), Opcode::SE_REG);
-    EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[1]).instruction.opcode(), Opcode::SE_IMM);
+	EXPECT_EQ(std::get<IRCodeBlock>(elements[0]).instruction.opcode(), Opcode::SE_REG);
+    EXPECT_EQ(std::get<IRCodeBlock>(elements[1]).instruction.opcode(), Opcode::SE_IMM);
 }
 
 TEST(IntAssembler, JumpIndexedVsDirect)
 {
-	auto [name, origin, ir, _] = bundle_builder(
+	auto [name, origin, elements, _] = bundle_builder(
 R"(
 	JP V0, 0x300
 	JP 0x400
 )"
 	);
 
-	EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[0]).instruction.opcode(), Opcode::JP_V0);
-    EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[1]).instruction.opcode(), Opcode::JP);
+	EXPECT_EQ(std::get<IRCodeBlock>(elements[0]).instruction.opcode(), Opcode::JP_V0);
+    EXPECT_EQ(std::get<IRCodeBlock>(elements[1]).instruction.opcode(), Opcode::JP);
 }
 
 TEST(IntAssembler, OrgDirective)
 {
-	auto [name, origin, ir, _] = bundle_builder(
+	auto [name, origin, elements, _] = bundle_builder(
 R"(
 	.ORG 0x300
 	CLS
 )"
 	);
 
-    EXPECT_EQ(std::get<IRCodeBlock>(ir.elements[0]).address, 0x300);
+    EXPECT_EQ(std::get<IRCodeBlock>(elements[0]).address, 0x300);
 }
 
 TEST(IntAssembler, DataDirective)
 {
-	auto [name, origin, ir, _] = bundle_builder(
+	auto [name, origin, elements, _] = bundle_builder(
 R"(
 	.DB 1,2,3,4
 )"
 	);
 
-    const auto& data = std::get<IRDataBlock>(ir.elements[0]);
+    const auto& data = std::get<IRDataBlock>(elements[0]);
 
     ASSERT_EQ(data.bytes.size(), 4);
     EXPECT_EQ(data.bytes[0], 1);
@@ -238,7 +238,7 @@ R"(
 
 TEST(IntAssembler, CommentsAndWhitespace)
 {
-	auto [name, origin, ir, _] = bundle_builder(
+	auto [name, origin, elements, _] = bundle_builder(
 R"(
 	; full line comment
 	CLS ; inline comment
@@ -246,12 +246,12 @@ R"(
 )"
 	);
 
-    ASSERT_EQ(ir.elements.size(), 1);
+    ASSERT_EQ(elements.size(), 1);
 }
 
 TEST(IntAssembler, ForwardJumpResolvesLabel)
 {
-	auto [name, origin, ir, _] = bundle_builder(
+	auto [name, origin, elements, _] = bundle_builder(
 R"(
         JP target
         LD V1, 0x10
@@ -259,10 +259,10 @@ target: ADD V1, 0x02
 )"
 	);
 
-    ASSERT_EQ(ir.elements.size(), 3);
+    ASSERT_EQ(elements.size(), 3);
 
 	const Instruction expected = Instruction::make_jump( Addr{0x204} );
 
-    const auto& actual = std::get<IRCodeBlock>(ir.elements[0]);
+    const auto& actual = std::get<IRCodeBlock>(elements[0]);
     EXPECT_EQ( actual.instruction, expected );
 }
