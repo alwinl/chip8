@@ -6,8 +6,6 @@ participant Assembler
 participant Loader
 participant Tokeniser
 participant Parser
-participant SymbolCollector
-participant IRGenerator
 
 User -> Assembler ++: build_program_image( stream )
 

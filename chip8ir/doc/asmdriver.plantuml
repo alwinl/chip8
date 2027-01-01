@@ -2,11 +2,6 @@
 title "chasm8 sequence diagram"
 
 actor user
-participant Driver
-participant ASMSourceLoader
-participant Assembler
-participant BinaryEmitter
-participant ListingEmitter
 
 user ->Driver ++ : invoke( "chasm8" )
 return "Error, no source file"
@@ -15,31 +10,31 @@ user ->Driver ++ : invoke( "chasm8 -h" )
 return help text
 
 user ->Driver ++ : invoke( "chasm8 source_file" )
-	Driver -> ASMSourceLoader ++ : load( source_file )
-	return ASMSource
+	Driver -> ifstream ++ : source_file
+	return stream
 
-	Driver -> Assembler ++ : build_ir( ASMSource )
-	return IRProgram
+	Driver -> Assembler ++ : build_program_image( stream )
+	return ProgramImage
 
-	Driver -> BinaryEmitter++ : emit( IRProgam )
-		BinaryEmitter -> binary ** : <<create>>
-		deactivate BinaryEmitter
+	Driver -> Emitters ++ : emit_binary( ProgramImage )
+		Emitters -> binary ** : <<create>>
+		deactivate Emitters
 return
 
 user ->Driver ++ : invoke( "chasm8 -l souce_file" )
-	Driver -> ASMSourceLoader ++ : load( source_file )
-	return ASMSource
+	Driver -> ifstream ++ : source_file
+	return stream
 
-	Driver -> Assembler ++ : build_ir( ASMSource )
-	return IRProgram
+	Driver -> Assembler ++ : build_program_image( stream )
+	return ProgramImage
 
-	Driver -> BinaryEmitter++ : emit( IRProgam )
-		BinaryEmitter -> binary ** : <<create>>
-		deactivate BinaryEmitter
+	Driver -> Emitters ++ : emit_binary( ProgramImage )
+		Emitters -> binary ** : <<create>>
+		deactivate Emitters
 
-	Driver -> ListingEmitter++ : emit( IRProgam )
-		ListingEmitter -> listing ** : <<create>>
-		deactivate ListingEmitter
+	Driver -> Emitters++ : emit_listing( ProgramImage )
+		Emitters -> listing ** : <<create>>
+		deactivate Emitters
 return
 
 hide footbox

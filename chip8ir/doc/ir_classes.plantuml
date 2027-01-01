@@ -7,27 +7,22 @@ class Instruction {
 
 }
 
-struct IRCodeBlock {
+struct CodeElement {
 	address : uint16_t
 	instruction : Instruction
 }
 
-struct IRDataBlock {
+struct DataElement {
 	address : uint16_t
 	bytes : vector<uint8_t>
 }
 
-struct IRElement <<variant>> {
-    IRInstruction
-    IRDataBlock
+struct ProgramElement <<variant>> {
+    CodeElement
+    DataElement
 }
 
-struct IRProgram {
-	origin : uint16_t
-	element : vector<IRElement>
-}
-
-class IRSymbolTable {
+class SymbolTable {
 
 	+define_label( name : string, address : uint16_t ) : bool
 	+get_label( address : uint16_t ) : string
@@ -36,30 +31,46 @@ class IRSymbolTable {
 	+write_symbols( os : ostream  ) : void
 }
 
-struct IRBundle
+struct ProgramImage
 {
 	program_name : std::string
-    ir : IRProgram
-	symbols : IRSymbolTable
+	entry_point : uint16_t
+    elements : vector<ProgramElement>
+	symbols : SymbolTable
 }
 
-class "Free Functions" <<utility>> {
-	+ emit_binary( os : ostream, bundle : IRBundle)
-	+ emit_plantuml( os : ostream, bundle : IRBundle)
-	+ emit_dot( os : ostream, bundle : IRBundle)
-	+ emit_assembly( os : ostream, bundle : IRBundle)
-	+ emit_listing( os : ostream, bundle : IRBundle)
+struct ExecutableImage
+{
+    name : std::string
+    load_address : uint16_t
+    entry_point : uint16_t
+
+    contents : vector<uint8_t>
+    symbols : SymbolTable
 }
 
-"Free Functions" ..> IRBundle : operate on
 
-IRElement ..> IRCodeBlock
-IRElement ..> IRDataBlock
+class Emitters <<utility>> {
+	+ emit_binary( os : ostream, bundle : ProgramImage)
+	+ emit_plantuml( os : ostream, bundle : ProgramImage)
+	+ emit_dot( os : ostream, bundle : ProgramImage)
+	+ emit_assembly( os : ostream, bundle : ProgramImage)
+	+ emit_listing( os : ostream, bundle : ProgramImage)
+}
 
-IRCodeBlock *-- Instruction
-IRProgram *-- IRElement
+Emitters ..> ProgramImage : operate on
 
-IRBundle *-- IRProgram
-IRBundle *-- IRSymbolTable
+ProgramElement ..> CodeElement
+ProgramElement ..> DataElement
+
+CodeElement *-- Instruction
+
+ProgramImage *-- ProgramElement
+ProgramImage *-- SymbolTable
+ExecutableImage *-- SymbolTable
+
+ProgramImage -> ExecutableImage : encodes to
+ProgramImage <- ExecutableImage : decodes to
+
 
 @enduml
