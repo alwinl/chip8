@@ -51,7 +51,7 @@ public:
 	bool define_label( std::string name, uint16_t address );
 
 	std::string label( uint16_t address ) const;
-	uint16_t get_address(const std::string& name) const;
+	uint16_t address(const std::string& name) const;
 
 	std::vector<std::pair<uint16_t, std::string>> symbols() const;
 
@@ -83,3 +83,5 @@ bool operator==( const ProgramElements& lhs, const ProgramElements& rhs );
 bool operator==( const SymbolTable& lhs, const SymbolTable& rhs );
 bool operator==( const ProgramImage& lhs, const ProgramImage& rhs );
 bool operator==( const ExecutableImage& lhs, const ExecutableImage& rhs );
+
+ExecutableImage encode( const ProgramImage& program_image );

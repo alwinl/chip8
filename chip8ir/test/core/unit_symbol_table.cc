@@ -39,7 +39,7 @@ TEST(UnitSymbolTable, define_label_rejects_duplicate_name)
     EXPECT_TRUE(symbols.define_label("START", 0x200));
     EXPECT_FALSE(symbols.define_label("START", 0x300));
 
-    EXPECT_EQ(symbols.get_address("START"), 0x200);
+    EXPECT_EQ(symbols.address("START"), 0x200);
 }
 
 TEST(UnitSymbolTable, define_label_rejects_duplicate_address)
@@ -50,7 +50,7 @@ TEST(UnitSymbolTable, define_label_rejects_duplicate_address)
     EXPECT_FALSE(symbols.define_label("MAIN", 0x200));
 
     EXPECT_EQ(symbols.label(0x200), "START");
-    EXPECT_EQ(symbols.get_address("MAIN"), static_cast<uint16_t>(-1));
+    EXPECT_EQ(symbols.address("MAIN"), static_cast<uint16_t>(-1));
 }
 
 TEST(UnitSymbolTable, get_label_returns_correct_label)
@@ -64,15 +64,15 @@ TEST(UnitSymbolTable, get_label_returns_correct_label)
     EXPECT_EQ(symbols.label(0x300), "MAIN");
 }
 
-TEST(UnitSymbolTable, get_address_returns_correct_address)
+TEST(UnitSymbolTable, address_returns_correct_address)
 {
     SymbolTable symbols;
 
     symbols.define_label("START", 0x200);
     symbols.define_label("MAIN", 0x300);
 
-    EXPECT_EQ(symbols.get_address("START"), 0x200);
-    EXPECT_EQ(symbols.get_address("MAIN"), 0x300);
+    EXPECT_EQ(symbols.address("START"), 0x200);
+    EXPECT_EQ(symbols.address("MAIN"), 0x300);
 }
 
 TEST(UnitSymbolTable, unknown_address_returns_empty)
@@ -90,7 +90,7 @@ TEST(UnitSymbolTable, unknown_name_returns_invalid_address)
 
     symbols.define_label("START", 0x200);
 
-    EXPECT_EQ(symbols.get_address("UNKNOWN"), static_cast<uint16_t>(-1));
+    EXPECT_EQ(symbols.address("UNKNOWN"), static_cast<uint16_t>(-1));
 }
 
 TEST(UnitSymbolTable, read_symbols_loads_labels)

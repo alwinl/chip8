@@ -150,8 +150,6 @@ public:
 
 	friend bool operator==(const Instruction& lhs, const Instruction& rhs);
 
-	uint16_t to_binary( ) const;
-
 private:
     Opcode opcode_;
     std::array<Operand,3> operands_;
@@ -170,3 +168,5 @@ bool operator==( const Instruction& lhs, const Instruction& rhs );
 // std::ostream& operator<<(std::ostream& os, const Opcode& opcode );
 std::ostream& operator<<(std::ostream& os, const Operand& op);
 std::ostream& operator<<(std::ostream& os, const Instruction& instr);
+
+uint16_t instruction_to_binary( const Instruction& inst );

@@ -163,7 +163,8 @@ namespace {
 
 		if( mode == ASMOutputMode::Listing ) {
 			emit_address( os, element.address );
-			emit_opcode( os, instruction.to_binary() );
+			emit_opcode( os, instruction_to_binary( instruction ) );
+
 		}
 
 		const std::string label = symbols.label( element.address );
@@ -321,37 +322,11 @@ namespace {
 
 } // namespace
 
-
-
-void emit_binary( std::ostream& os, const ProgramImage& bundle )
+void emit_binary( std::ostream& os, const ProgramImage& program_image )
 {
-	std::vector<uint8_t> image;
+	std::vector<uint8_t> image = encode( program_image ).contents;
 
-	for( const auto& element : bundle.elements ) {
-        std::visit( [&]( const auto& element )
-		{
-			using T = std::decay_t<decltype(element)>;
-
-			if constexpr( std::is_same_v<T, CodeElement> ) {
-
-				const uint16_t word = element.instruction.to_binary();
-
-				image.push_back( (word >> 8) & 0xFF );
-				image.push_back( (word     ) & 0xFF );
-
-			}
-			else if constexpr( std::is_same_v<T, DataElement> ) {
-
-				image.insert( image.end(), element.bytes.begin(), element.bytes.end() );
-
-			}
-			else
-				static_assert( std::is_same_v<T, void>, "Unhandled ProgramElement type" );
-
-		}, element );
-	}
-
-	os.write(reinterpret_cast<const char*>(image.data()), image.size());
+	os.write( reinterpret_cast<const char*>(image.data()), image.size());
 }
 
 void emit_plantuml( std::ostream& os, const ProgramImage& bundle )

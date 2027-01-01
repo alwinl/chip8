@@ -162,11 +162,11 @@ std::ostream& operator<<(std::ostream& os, const Instruction& instr)
     return os;
 }
 
-uint16_t Instruction::to_binary( ) const
+uint16_t instruction_to_binary( const Instruction& inst )
 {
-	const auto& op_data = base.at(static_cast<std::size_t>(opcode_));
+	const auto& op_data = base.at(static_cast<std::size_t>(inst.opcode()));
 
-	assert( operand_count_ == op_data.op_count );
+	assert( inst.operands().size() == op_data.op_count );
 
 	uint16_t result = op_data.base;
 
@@ -176,16 +176,16 @@ uint16_t Instruction::to_binary( ) const
 
 		switch( op_data.operands[idx].type ) {
 		case OperandSpec::Type::Addr:
-			result |= (std::get<Addr>(operands_[idx]).get_value() << shift);
+			result |= (std::get<Addr>(inst.operands()[idx]).get_value() << shift);
 			break;
 		case OperandSpec::Type::Reg:
-			result |= (std::get<Reg>(operands_[idx]).get_index() << shift );
+			result |= (std::get<Reg>(inst.operands()[idx]).get_index() << shift );
 			break;
 		case OperandSpec::Type::Imm:
-			result |= (std::get<Imm>(operands_[idx]).get_value() << shift );
+			result |= (std::get<Imm>(inst.operands()[idx]).get_value() << shift );
 			break;
 		case OperandSpec::Type::Nibble:
-			result |= (std::get<Nibble>(operands_[idx]).get_value() << shift );
+			result |= (std::get<Nibble>(inst.operands()[idx]).get_value() << shift );
 			break;
 		}
 	}

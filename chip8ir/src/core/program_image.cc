@@ -47,7 +47,7 @@ std::string SymbolTable::label( uint16_t address ) const
 	return "";
 }
 
-uint16_t SymbolTable::get_address(const std::string& name) const
+uint16_t SymbolTable::address(const std::string& name) const
 {
 	if( auto it = label_address.find( name ); it != label_address.end() )
 		return it->second;
@@ -166,4 +166,59 @@ bool operator==( const ExecutableImage& lhs, const ExecutableImage& rhs )
 		return false;
 
 	return true;
+}
+
+/** \todo
+ 2. One thing to watch: addresses
+
+Your implementation currently appends elements sequentially:
+image.push_back(...);
+image.insert(...);
+
+It doesn't use element.address.
+
+That's perfectly fine if your invariant is that elements are contiguous and already ordered by address.
+
+However, if you eventually allow gaps or non-sequential elements, you'll need to decide how those are represented in ExecutableImage.contents.
+
+I'd document that invariant somewhere, because it's an important assumption of your current encoding operation.
+ */
+
+ExecutableImage encode( const ProgramImage& program_image )
+{
+	ExecutableImage exe_image;
+
+    exe_image.name = program_image.program_name;
+    exe_image.load_address = program_image.entry_point;
+    exe_image.entry_point = program_image.entry_point;
+    // exe_image.contents;
+    exe_image.symbols = program_image.symbols;
+
+	std::vector<uint8_t>& image = exe_image.contents;
+
+	for( const auto& element : program_image.elements ) {
+        std::visit( [&]( const auto& element )
+		{
+			using T = std::decay_t<decltype(element)>;
+
+			if constexpr( std::is_same_v<T, CodeElement> ) {
+
+				const uint16_t word = instruction_to_binary( element.instruction );
+
+				image.push_back( (word >> 8) & 0xFF );
+				image.push_back( (word     ) & 0xFF );
+
+			}
+			else if constexpr( std::is_same_v<T, DataElement> ) {
+
+				image.insert( image.end(), element.bytes.begin(), element.bytes.end() );
+
+			}
+			else
+				static_assert( std::is_same_v<T, void>, "Unhandled ProgramElement type" );
+
+		}, element );
+	}
+
+	return exe_image;
 }

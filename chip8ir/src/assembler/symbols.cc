@@ -42,7 +42,7 @@ SymbolType ASMSymbols::get_value( const std::string& name ) const
 	if( auto it = constants.find( name); it != constants.end() )
 		return it->second;
 
-	uint16_t address = table.get_address( name );
+	uint16_t address = table.address( name );
 	if( address != (uint16_t)-1 )
 		return NumberSymbol{address};
 
