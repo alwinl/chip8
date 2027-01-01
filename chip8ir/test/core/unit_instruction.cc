@@ -21,9 +21,9 @@
 
 #include <sstream>
 
-#include "ir/program_image.h"
+#include "core/program_image.h"
 
-TEST(UnitInstruction, Construction)
+TEST(UnitInstruction, can_create_instructions_with_various_operand_counts)
 {
     // Simple instructions
     auto instr_cls = Instruction::make_clear();
@@ -42,19 +42,40 @@ TEST(UnitInstruction, Construction)
     EXPECT_EQ(instr_add.operands().size(), 2);
     EXPECT_EQ(instr_drw.operands().size(), 3);
     EXPECT_EQ(instr_skp.operands().size(), 1);
+}
 
-    // Equality tests
-    auto instr_cls_dup = Instruction::make_clear();
+TEST(UnitInstruction, independently_created_but_same_instructions_are_equal)
+{
+    auto instr_cls = Instruction::make_clear();
+    auto instr_jp  = Instruction::make_jump( Addr {0x200});
+    auto instr_ld  = Instruction::make_ld( Reg {1}, Imm {0x42});
+    auto instr_drw = Instruction::make_drw( Reg {0}, Reg {1}, Nibble {5} );
+
+    auto instr_cls_dup  = Instruction::make_clear();
+    auto instr_ld_dup   = Instruction::make_ld( Reg {1}, Imm {0x42});
+    auto instr_drw_dup  = Instruction::make_drw( Reg {0}, Reg {1}, Nibble {5} );
+
+	auto instr_ld_diff  = Instruction::make_ld( Reg {1}, Imm {0x43});
+    auto instr_drw_diff = Instruction::make_drw( Reg {1}, Reg {1}, Nibble {5} );
+
     EXPECT_TRUE(instr_cls == instr_cls_dup);
-    EXPECT_FALSE(instr_cls == instr_jp);
-
-    auto instr_ld_dup = Instruction::make_ld( Reg {1}, Imm {0x42});
-    auto instr_ld_diff = Instruction::make_ld( Reg {1}, Imm {0x43});
     EXPECT_TRUE(instr_ld == instr_ld_dup);
-    EXPECT_FALSE(instr_ld == instr_ld_diff);
+    EXPECT_TRUE(instr_drw == instr_drw_dup);
 
-    // Stream output sanity
+	EXPECT_FALSE(instr_cls == instr_jp);
+    EXPECT_FALSE(instr_ld == instr_ld_diff);
+    EXPECT_FALSE(instr_drw == instr_drw_diff);
+}
+
+TEST(UnitInstruction, stream_to_sensible_string)
+{
+    auto instr_cls = Instruction::make_clear();
+    auto instr_ld  = Instruction::make_ld( Reg {1}, Imm {0x42});
+    auto instr_drw = Instruction::make_drw( Reg {0}, Reg {1}, Nibble {5} );
+
     std::stringstream ss;
+
+    ss.str("");
     ss << instr_cls;
     EXPECT_NE(ss.str().find("CLS"), std::string::npos);
 
@@ -70,7 +91,7 @@ TEST(UnitInstruction, Construction)
     EXPECT_NE(ss.str().find("5"), std::string::npos);
 }
 
-TEST(UnitInstruction, FullOpcodeCoverage)
+TEST(UnitInstruction, can_create_all_instructions)
 {
     // Prepare a few sample values for operands
     Reg r0{0}, r1{1}, r2{2};
@@ -149,7 +170,7 @@ TEST(UnitInstruction, FullOpcodeCoverage)
     }
 }
 
-TEST(UnitInstruction, OperandEqualityFuzz)
+TEST(UnitInstruction, operand_equality_fuzz)
 {
     // Sample values for each operand type
     Reg r0{0}, r1{1};
@@ -179,7 +200,7 @@ TEST(UnitInstruction, OperandEqualityFuzz)
     }
 }
 
-TEST(UnitInstruction, InstructionEqualityAndStream)
+TEST(UnitInstruction, instruction_equality_and_stream)
 {
     // Sample operands
     Reg r0{0}, r1{1};

@@ -22,7 +22,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "ir/chip8instruction.h"
+#include "core/program_image.h"
 
 using AddressList = std::vector<uint16_t>;
 

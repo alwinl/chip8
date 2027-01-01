@@ -20,16 +20,13 @@
 include(GoogleTest)
 
 add_executable(
-	ir_test
+	core_test
 
-	ir/unit_asm_emitter.cc
-	ir/unit_cfg_emitter.cc
-	ir/unit_instruction.cc
-	ir/unit_symbol_table.cc
-	ir/unit_encoder.cc
+	core/unit_instruction.cc
+	core/unit_symbol_table.cc
 )
 
-target_link_libraries( ir_test PRIVATE gtest gtest_main chip8::ir )
+target_link_libraries( core_test PRIVATE gtest gtest_main chip8::ir )
 
 add_executable(
 	assembler_test
@@ -37,12 +34,12 @@ add_executable(
 	assembler/unit_loader.cc
 	assembler/unit_tokeniser.cc
 	assembler/unit_parser.cc
-	assembler/int_astgeneration.cc
+	assembler/int_parser.cc
 	assembler/unit_expression.cc
 	assembler/unit_assembler_symbols.cc
 	assembler/unit_translator.cc
 	assembler/int_symbol_collector.cc
-	assembler/int_ir_generator.cc
+	assembler/int_generator.cc
 	assembler/int_assembler.cc
 	assembler/int_programs.cc
 )
@@ -71,3 +68,13 @@ add_executable(
 )
 
 target_link_libraries( compiler_test PRIVATE gtest gtest_main chip8::ir )
+
+add_executable(
+	serialiser_test
+
+	serialisers/unit_asm_emitter.cc
+	serialisers/unit_cfg_emitter.cc
+	serialisers/unit_encoder.cc
+)
+
+target_link_libraries( serialiser_test PRIVATE gtest gtest_main chip8::ir )

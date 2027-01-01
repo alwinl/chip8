@@ -17,7 +17,7 @@
   * MA 02110-1301, USA.
   */
 
-#include "ir/program_image.h"
+#include "core/program_image.h"
 
 #include <iostream>
 #include <utility>

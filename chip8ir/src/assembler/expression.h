@@ -19,10 +19,8 @@
 
 #pragma once
 
-#include <cstdint>
-
 struct ASTExpression;
-// struct ASMSymbols;
+struct ASMSymbols;
 
 #include "assembler/symbols.h"
 

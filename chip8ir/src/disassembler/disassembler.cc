@@ -24,7 +24,7 @@
 #include <unordered_set>
 #include <istream>
 
-#include "ir/program_image.h"
+#include "core/program_image.h"
 
 #include "disassembler/translator.h"
 #include "disassembler/memory.h"

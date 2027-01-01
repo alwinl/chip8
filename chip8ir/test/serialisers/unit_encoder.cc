@@ -19,8 +19,9 @@
 
 #include <gtest/gtest.h>
 
-#include "ir/program_image.h"
-#include "ir/emitters.h"
+#include "core/program_image.h"
+
+#include "serialisers/emitters.h"
 
 #include "../vectorstream.h"
 

@@ -20,9 +20,8 @@
 add_library(
 	chip8ir
 
-	ir/chip8instruction.cc
-	ir/program_image.cc
-	ir/emitters.cc
+	core/chip8instruction.cc
+	core/program_image.cc
 
 	assembler/loader.cc
 	assembler/tokeniser.cc
@@ -39,15 +38,16 @@ add_library(
 	disassembler/disassembler.cc
 	disassembler/cmdlineparser.cc
 
-	emulator/cmdlineparser.cc
 	emulator/chip8.cc
+	emulator/cmdlineparser.cc
 
 	compiler/loader.cc
 	compiler/tokeniser.cc
 	compiler/parser.cc
-	# compiler/symbol_table.cc
 	compiler/compiler.cc
 	compiler/cmdlineparser.cc
+
+	serialisers/emitters.cc
 )
 
 add_library( chip8::ir ALIAS chip8ir )

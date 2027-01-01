@@ -20,8 +20,9 @@
 
 #include <cstdint>
 
-#include "ir/emitters.h"
-#include "ir/program_image.h"
+#include "core/program_image.h"
+
+#include "serialisers/emitters.h"
 
 TEST(UnitASMEmitter, manual_visual_inspection)
 {

@@ -26,20 +26,21 @@
 #include "assembler/generator.h"
 #include "assembler/ast.h"
 #include "assembler/symbols.h"
-#include "ir/program_image.h"
+
+#include "core/program_image.h"
 
 namespace
 {
-	ASTProgram ast_builder( const std::string& input )
-	{
-		std::stringstream is( input );
+	// ASTProgram ast_builder( const std::string& input )
+	// {
+	// 	std::stringstream is( input );
 
-		return parse_tokens(
-				tokenise_assembly(
-					load_assembly_source( is )
-				)
-			);
-	}
+	// 	return parse_tokens(
+	// 			tokenise_assembly(
+	// 				load_assembly_source( is )
+	// 			)
+	// 		);
+	// }
 
 	ProgramImage program_builder( const std::string& input )
 	{

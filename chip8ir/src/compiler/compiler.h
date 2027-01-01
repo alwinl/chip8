@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include "ir/program_image.h"
+#include "core/program_image.h"
 
 namespace compiler
 {

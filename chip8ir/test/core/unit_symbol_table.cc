@@ -21,7 +21,7 @@
 
 #include <sstream>
 
-#include "ir/program_image.h"
+#include "core/program_image.h"
 
 TEST(UnitSymbolTable, define_label_returns_true_for_new_symbol)
 {

@@ -76,7 +76,6 @@ struct ExecutableImage
     std::string name;
     uint16_t load_address;
     uint16_t entry_point;
-
     std::vector<uint8_t> contents;
     SymbolTable symbols;
 };

@@ -23,7 +23,7 @@
 #include <vector>
 #include <array>
 
-#include "ir/program_image.h"
+#include "core/program_image.h"
 
 enum eSymbolKind { I_TARGET, SUBROUTINE, JUMP, COUNT };
 

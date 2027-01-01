@@ -22,6 +22,6 @@
 #include "assembler/ast.h"
 #include "assembler/symbols.h"
 
-#include "ir/program_image.h"
+#include "core/program_image.h"
 
 Instruction translate( const ASTInstruction& instruction, const ASMSymbols& symbols );

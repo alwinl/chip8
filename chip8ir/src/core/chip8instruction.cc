@@ -17,7 +17,7 @@
 * MA 02110-1301, USA.
 */
 
-#include "ir/chip8instruction.h"
+#include "core/chip8instruction.h"
 
 #include <cassert>
 

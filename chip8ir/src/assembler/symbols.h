@@ -24,7 +24,8 @@
 #include <unordered_map>
 #include <variant>
 
-#include "ir/program_image.h"
+#include "core/program_image.h"
+
 #include "assembler/ast.h"
 
 struct NumberSymbol

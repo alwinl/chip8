@@ -24,7 +24,7 @@
 #include "assembler/assembler.h"
 #include "assembler/translator.h"
 
-#include "ir/program_image.h"
+#include "core/program_image.h"
 
 #include <vector>
 #include <utility>

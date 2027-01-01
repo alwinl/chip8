@@ -24,8 +24,7 @@
 #include <map>
 #include <vector>
 
-#include "chip8instruction.h"
-#include "program_image.h"
+#include "core/program_image.h"
 
 #include "iostream"
 

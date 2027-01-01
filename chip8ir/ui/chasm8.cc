@@ -20,8 +20,9 @@
 #include <iostream>
 #include <fstream>
 
-#include "ir/emitters.h"
-#include "ir/program_image.h"
+#include "core/program_image.h"
+
+#include "serialisers/emitters.h"
 
 #include "assembler/cmdlineparser.h"
 #include "assembler/assembler.h"

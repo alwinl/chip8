@@ -24,7 +24,7 @@
 
 #include "assembler/assembler.h"
 
-#include "ir/emitters.h"
+#include "serialisers/emitters.h"
 
 std::string resource_dir { "/home/alwin/Documents/Programming/CHIP8/resources/GAMES/SOURCES/" };
 
