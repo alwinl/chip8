@@ -21,6 +21,7 @@
 #include <fstream>
 
 #include "serialisers/emitters.h"
+#include "serialisers/symbols_serialiser.h"
 
 #include "compiler/cmdlineparser.h"
 #include "compiler/compiler.h"
@@ -46,7 +47,7 @@ int main( int argc, char ** argv )
 
 		if( !args.get_symbols_name().empty() ) {
 			std::ofstream symbols_os( args.get_symbols_name() );
-			bundle.symbols.write_symbols( symbols_os );
+			symbols_writer( symbols_os, bundle.symbols );
 		}
     }
 

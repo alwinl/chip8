@@ -23,6 +23,7 @@
 #include "core/program_image.h"
 
 #include "serialisers/emitters.h"
+#include "serialisers/symbols_serialiser.h"
 
 #include "assembler/cmdlineparser.h"
 #include "assembler/assembler.h"
@@ -49,7 +50,7 @@ int main( int argc, char ** argv )
 
 		if( !args.get_symbols_name().empty() ) {
 			std::ofstream symbols_os( args.get_symbols_name() );
-			image.symbols.write_symbols( symbols_os );
+			symbols_writer( symbols_os, image.symbols );
 		}
 	}
 

@@ -23,6 +23,7 @@
 #include "core/program_image.h"
 
 #include "serialisers/emitters.h"
+#include "serialisers/symbols_serialiser.h"
 
 #include "disassembler/cmdlineparser.h"
 #include "disassembler/disassembler.h"
@@ -39,7 +40,7 @@ int main( int argc, char ** argv )
 
 		if( !args.get_symbols_filename().empty() ) {
 			std::ifstream symbol_file( args.get_symbols_filename() );
-			table.read_symbols( symbol_file, std::cerr );
+			symbols_reader( symbol_file, std::cerr, table );
 		}
 
 		std::ifstream bin_file( args.get_source_name(), std::ios::binary );
@@ -63,7 +64,7 @@ int main( int argc, char ** argv )
 
 		if( !args.get_symbols_filename().empty() ) {
 			std::ofstream symbol_file( args.get_symbols_filename() );
-			bundle.symbols.write_symbols( symbol_file );
+			symbols_writer( symbol_file, bundle.symbols );
 		}
 
 	}

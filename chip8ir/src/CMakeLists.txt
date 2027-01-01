@@ -48,6 +48,7 @@ add_library(
 	compiler/cmdlineparser.cc
 
 	serialisers/emitters.cc
+	serialisers/symbols_serialiser.cc
 )
 
 add_library( chip8::ir ALIAS chip8ir )

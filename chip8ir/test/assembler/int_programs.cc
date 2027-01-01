@@ -25,6 +25,7 @@
 #include "assembler/assembler.h"
 
 #include "serialisers/emitters.h"
+#include "serialisers/symbols_serialiser.h"
 
 std::string resource_dir { "/home/alwin/Documents/Programming/CHIP8/resources/GAMES/SOURCES/" };
 
@@ -71,5 +72,6 @@ TEST( IntAssembler, Maze )
 	emit_listing( listing_os, program );
 
 	std::ofstream symbols_os( "MAZE.SYM" );
-	program.symbols.write_symbols( symbols_os );
+	symbols_writer( symbols_os, program.symbols );
+	// program.symbols.write_symbols( symbols_os );
 }

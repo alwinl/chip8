@@ -23,6 +23,8 @@
 
 #include "core/program_image.h"
 
+#include "serialisers/symbols_serialiser.h"
+
 TEST(UnitSymbolTable, define_label_returns_true_for_new_symbol)
 {
     SymbolTable symbols;
@@ -101,7 +103,7 @@ TEST(UnitSymbolTable, read_symbols_loads_labels)
     );
     std::ostringstream errors;
 
-    symbols.read_symbols(input, errors);
+    symbols_reader(input, errors, symbols);
 
     EXPECT_EQ(symbols.get_label(0x200), "START");
     EXPECT_EQ(symbols.get_label(0x300), "MAIN");
@@ -119,7 +121,7 @@ TEST(UnitSymbolTable, read_symbols_ignores_empty_lines)
     );
     std::ostringstream errors;
 
-    symbols.read_symbols(input, errors);
+    symbols_reader(input, errors, symbols);
 
     EXPECT_EQ(symbols.get_label(0x200), "START");
     EXPECT_EQ(symbols.get_label(0x300), "MAIN");
@@ -137,7 +139,7 @@ TEST(UnitSymbolTable, read_symbols_ignores_full_line_comments)
     );
     std::ostringstream errors;
 
-    symbols.read_symbols(input, errors);
+    symbols_reader(input, errors, symbols);
 
     EXPECT_EQ(symbols.get_label(0x200), "START");
     EXPECT_EQ(symbols.get_label(0x300), "MAIN");
@@ -153,7 +155,7 @@ TEST(UnitSymbolTable, read_symbols_accepts_inline_comments)
     );
     std::ostringstream errors;
 
-    symbols.read_symbols(input, errors);
+    symbols_reader(input, errors, symbols);
 
     EXPECT_EQ(symbols.get_label(0x200), "START");
     EXPECT_EQ(symbols.get_label(0x300), "MAIN");
@@ -170,7 +172,7 @@ TEST(UnitSymbolTable, read_symbols_reports_malformed_line)
     );
     std::ostringstream errors;
 
-    symbols.read_symbols(input, errors);
+    symbols_reader(input, errors, symbols);
 
     EXPECT_EQ(symbols.get_label(0x200), "START");
     EXPECT_EQ(symbols.get_label(0x300), "MAIN");
@@ -188,7 +190,7 @@ TEST(UnitSymbolTable, read_symbols_reports_duplicate_symbols)
     );
     std::ostringstream errors;
 
-    symbols.read_symbols(input, errors);
+    symbols_reader(input, errors, symbols);
 
     EXPECT_EQ(symbols.get_label(0x200), "START");
     EXPECT_EQ(symbols.get_label(0x300), "MAIN");
@@ -207,7 +209,7 @@ TEST(UnitSymbolTable, read_symbols_warns_about_unexpected_text)
     );
     std::ostringstream errors;
 
-    symbols.read_symbols(input, errors);
+    symbols_reader(input, errors, symbols);
 
     EXPECT_EQ(symbols.get_label(0x200), "START");
     EXPECT_EQ(errors.str(), "Warning: unexpected text on line 1\n");
@@ -221,7 +223,7 @@ TEST(UnitSymbolTable, write_symbols_outputs_labels)
 
     std::ostringstream output;
 
-    symbols.write_symbols(output);
+    symbols_writer(output, symbols);
 
     EXPECT_EQ(output.str(),
         "0200 START\n"
@@ -237,7 +239,7 @@ TEST(UnitSymbolTable, write_symbols_sorts_by_address)
 
     std::ostringstream output;
 
-    symbols.write_symbols(output);
+    symbols_writer(output, symbols);
 
     EXPECT_EQ(output.str(),
         "0200 START\n"
@@ -252,7 +254,7 @@ TEST(UnitSymbolTable, write_symbols_uses_uppercase_hex)
 
     std::ostringstream output;
 
-    symbols.write_symbols(output);
+    symbols_writer(output, symbols);
 
     EXPECT_EQ(output.str(), "2ABC TEST\n");
 }
@@ -262,7 +264,7 @@ TEST(UnitSymbolTable, write_symbols_on_empty_table_produces_empty_output)
     SymbolTable symbols;
     std::ostringstream output;
 
-    symbols.write_symbols(output);
+    symbols_writer(output, symbols);
 
     EXPECT_TRUE(output.str().empty());
 }
@@ -275,11 +277,11 @@ TEST(UnitSymbolTable, symbols_survive_write_and_read)
     original.define_label("DRAW", 0xABC);
 
     std::stringstream file;
-    original.write_symbols(file);
+    symbols_writer(file, original);
 
     SymbolTable loaded;
     std::ostringstream errors;
-    loaded.read_symbols(file, errors);
+    symbols_reader(file, errors, loaded);
 
     EXPECT_TRUE(errors.str().empty());
 

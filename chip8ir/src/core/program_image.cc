@@ -55,51 +55,16 @@ uint16_t SymbolTable::get_address(const std::string& name) const
 	return (uint16_t) -1;
 }
 
-void SymbolTable::read_symbols( std::istream& is, std::ostream& err_stream )
+std::vector<std::pair<uint16_t, std::string>> SymbolTable::get_symbols() const
 {
-	std::string line;
-	size_t line_no = 0;
+	std::vector<std::pair<uint16_t, std::string>> symbols;
 
-	while( std::getline( is, line ) )
-	{
-		++line_no;
+	for (const auto& [address, name] : address_label )
+		symbols.emplace_back( std::make_pair( address, name ) );
 
-		if( line.empty() || line[0] == '#' )
-			continue;
-
-		uint16_t address {};
-		std::string label;
-
-		std::istringstream line_stream( line );
-
-		line_stream >> std::hex >> address >> label;
-
-		if( ! line_stream ) {
-			err_stream << "Symbol parsing error on line " << line_no << '\n';
-			continue;
-		}
-
-		if( ! define_label( label, address ) )
-			err_stream << "Duplicate symbol on line " << line_no << '\n';
-
-		std::string extra;
-		if( line_stream >> extra && extra[0] != '#' )
-			err_stream << "Warning: unexpected text on line " << line_no << '\n';
-	}
+	return symbols;
 }
 
-void SymbolTable::write_symbols( std::ostream& os ) const
-{
-	std::vector<std::pair<uint16_t, std::string>> sorted(address_label.begin(), address_label.end());
-
-	std::sort( sorted.begin(), sorted.end(), [](const auto& lhs, const auto& rhs) { return lhs.first < rhs.first; } );
-
-	for (const auto& [address, name] : sorted) {
-        os << std::hex << std::uppercase
-           << std::setw(4) << std::setfill('0') << address
-           << " " << name << '\n';
-    }
-}
 
 bool operator==( const SymbolTable& lhs, const SymbolTable& rhs )
 {
@@ -175,6 +140,26 @@ bool operator==( const ProgramImage& lhs, const ProgramImage& rhs )
 		return false;
 
 	if( lhs.elements != rhs.elements )
+		return false;
+
+	if( lhs.symbols != rhs.symbols )
+		return false;
+
+	return true;
+}
+
+bool operator==( const ExecutableImage& lhs, const ExecutableImage& rhs )
+{
+    if( lhs.name != rhs.name )
+		return false;
+
+    if( lhs.load_address != rhs.load_address )
+		return false;
+
+    if( lhs.entry_point != rhs.entry_point )
+		return false;
+
+    if( lhs.contents != rhs.contents )
 		return false;
 
 	if( lhs.symbols != rhs.symbols )

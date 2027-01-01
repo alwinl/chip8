@@ -53,8 +53,7 @@ public:
 	std::string get_label( uint16_t address ) const;
 	uint16_t get_address(const std::string& name) const;
 
-	void read_symbols( std::istream& is, std::ostream& err_stream  );
-	void write_symbols( std::ostream& os ) const;
+	std::vector<std::pair<uint16_t, std::string>> get_symbols() const;
 
 private:
     std::unordered_map<uint16_t, std::string> address_label;
@@ -83,3 +82,4 @@ struct ExecutableImage
 bool operator==( const ProgramElements& lhs, const ProgramElements& rhs );
 bool operator==( const SymbolTable& lhs, const SymbolTable& rhs );
 bool operator==( const ProgramImage& lhs, const ProgramImage& rhs );
+bool operator==( const ExecutableImage& lhs, const ExecutableImage& rhs );
