@@ -25,10 +25,9 @@ struct ProgramElement <<variant>> {
 class SymbolTable {
 
 	+define_label( name : string, address : uint16_t ) : bool
-	+get_label( address : uint16_t ) : string
-	+get_address( name : string ) : uint16_t
-	+read_symbols( is : istream,  err_stream : ostream ) : void
-	+write_symbols( os : ostream  ) : void
+	+label( address : uint16_t ) : string
+	+address( name : string ) : uint16_t
+	+symbols( ) : <<const>> vector< pair(uint16_t,string) >
 }
 
 struct ProgramImage

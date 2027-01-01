@@ -49,7 +49,7 @@ TEST(UnitSymbolTable, define_label_rejects_duplicate_address)
     EXPECT_TRUE(symbols.define_label("START", 0x200));
     EXPECT_FALSE(symbols.define_label("MAIN", 0x200));
 
-    EXPECT_EQ(symbols.get_label(0x200), "START");
+    EXPECT_EQ(symbols.label(0x200), "START");
     EXPECT_EQ(symbols.get_address("MAIN"), static_cast<uint16_t>(-1));
 }
 
@@ -60,8 +60,8 @@ TEST(UnitSymbolTable, get_label_returns_correct_label)
     symbols.define_label("START", 0x200);
     symbols.define_label("MAIN", 0x300);
 
-    EXPECT_EQ(symbols.get_label(0x200), "START");
-    EXPECT_EQ(symbols.get_label(0x300), "MAIN");
+    EXPECT_EQ(symbols.label(0x200), "START");
+    EXPECT_EQ(symbols.label(0x300), "MAIN");
 }
 
 TEST(UnitSymbolTable, get_address_returns_correct_address)
@@ -81,7 +81,7 @@ TEST(UnitSymbolTable, unknown_address_returns_empty)
 
     symbols.define_label("START", 0x200);
 
-    EXPECT_EQ(symbols.get_label(0x201), "");
+    EXPECT_EQ(symbols.label(0x201), "");
 }
 
 TEST(UnitSymbolTable, unknown_name_returns_invalid_address)
@@ -105,9 +105,9 @@ TEST(UnitSymbolTable, read_symbols_loads_labels)
 
     symbols_reader(input, errors, symbols);
 
-    EXPECT_EQ(symbols.get_label(0x200), "START");
-    EXPECT_EQ(symbols.get_label(0x300), "MAIN");
-    EXPECT_EQ(symbols.get_label(0x400), "DRAW");
+    EXPECT_EQ(symbols.label(0x200), "START");
+    EXPECT_EQ(symbols.label(0x300), "MAIN");
+    EXPECT_EQ(symbols.label(0x400), "DRAW");
     EXPECT_TRUE(errors.str().empty());
 }
 
@@ -123,8 +123,8 @@ TEST(UnitSymbolTable, read_symbols_ignores_empty_lines)
 
     symbols_reader(input, errors, symbols);
 
-    EXPECT_EQ(symbols.get_label(0x200), "START");
-    EXPECT_EQ(symbols.get_label(0x300), "MAIN");
+    EXPECT_EQ(symbols.label(0x200), "START");
+    EXPECT_EQ(symbols.label(0x300), "MAIN");
     EXPECT_TRUE(errors.str().empty());
 }
 
@@ -141,8 +141,8 @@ TEST(UnitSymbolTable, read_symbols_ignores_full_line_comments)
 
     symbols_reader(input, errors, symbols);
 
-    EXPECT_EQ(symbols.get_label(0x200), "START");
-    EXPECT_EQ(symbols.get_label(0x300), "MAIN");
+    EXPECT_EQ(symbols.label(0x200), "START");
+    EXPECT_EQ(symbols.label(0x300), "MAIN");
     EXPECT_TRUE(errors.str().empty());
 }
 
@@ -157,8 +157,8 @@ TEST(UnitSymbolTable, read_symbols_accepts_inline_comments)
 
     symbols_reader(input, errors, symbols);
 
-    EXPECT_EQ(symbols.get_label(0x200), "START");
-    EXPECT_EQ(symbols.get_label(0x300), "MAIN");
+    EXPECT_EQ(symbols.label(0x200), "START");
+    EXPECT_EQ(symbols.label(0x300), "MAIN");
     EXPECT_TRUE(errors.str().empty());
 }
 
@@ -174,8 +174,8 @@ TEST(UnitSymbolTable, read_symbols_reports_malformed_line)
 
     symbols_reader(input, errors, symbols);
 
-    EXPECT_EQ(symbols.get_label(0x200), "START");
-    EXPECT_EQ(symbols.get_label(0x300), "MAIN");
+    EXPECT_EQ(symbols.label(0x200), "START");
+    EXPECT_EQ(symbols.label(0x300), "MAIN");
     EXPECT_EQ(errors.str(), "Symbol parsing error on line 2\n");
 }
 
@@ -192,9 +192,9 @@ TEST(UnitSymbolTable, read_symbols_reports_duplicate_symbols)
 
     symbols_reader(input, errors, symbols);
 
-    EXPECT_EQ(symbols.get_label(0x200), "START");
-    EXPECT_EQ(symbols.get_label(0x300), "MAIN");
-    EXPECT_EQ(symbols.get_label(0x400), "");
+    EXPECT_EQ(symbols.label(0x200), "START");
+    EXPECT_EQ(symbols.label(0x300), "MAIN");
+    EXPECT_EQ(symbols.label(0x400), "");
 
     EXPECT_EQ(errors.str(),
         "Duplicate symbol on line 3\n"
@@ -211,7 +211,7 @@ TEST(UnitSymbolTable, read_symbols_warns_about_unexpected_text)
 
     symbols_reader(input, errors, symbols);
 
-    EXPECT_EQ(symbols.get_label(0x200), "START");
+    EXPECT_EQ(symbols.label(0x200), "START");
     EXPECT_EQ(errors.str(), "Warning: unexpected text on line 1\n");
 }
 
@@ -285,7 +285,7 @@ TEST(UnitSymbolTable, symbols_survive_write_and_read)
 
     EXPECT_TRUE(errors.str().empty());
 
-    EXPECT_EQ(loaded.get_label(0x200), "START");
-    EXPECT_EQ(loaded.get_label(0x300), "MAIN");
-    EXPECT_EQ(loaded.get_label(0xABC), "DRAW");
+    EXPECT_EQ(loaded.label(0x200), "START");
+    EXPECT_EQ(loaded.label(0x300), "MAIN");
+    EXPECT_EQ(loaded.label(0xABC), "DRAW");
 }

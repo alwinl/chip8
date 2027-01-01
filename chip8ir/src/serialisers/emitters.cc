@@ -141,7 +141,7 @@ namespace {
 				os << "V" << std::uppercase << std::hex << +operand.get_index();
 
 			else if constexpr( std::is_same_v<T, Addr> ) {
-				const std::string target = symbols.get_label( operand.get_value() );
+				const std::string target = symbols.label( operand.get_value() );
 				if( target.empty() )
 					os << "0x" << std::uppercase << std::hex << std::setw(3) << std::setfill('0') << +operand.get_value();
 				else
@@ -166,7 +166,7 @@ namespace {
 			emit_opcode( os, instruction.to_binary() );
 		}
 
-		const std::string label = symbols.get_label( element.address );
+		const std::string label = symbols.label( element.address );
 
 		emit_label( os, label );
 
@@ -188,7 +188,7 @@ namespace {
 		if( mode == ASMOutputMode::Listing )
 			emit_address( os, element.address );
 
-		std::string label = symbols.get_label( element.address );
+		std::string label = symbols.label( element.address );
 		emit_label( os, label );
 
 		os << ".DB";

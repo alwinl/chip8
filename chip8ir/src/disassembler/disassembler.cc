@@ -85,7 +85,7 @@ namespace {
 			 */
 			for( auto table_address : table_addresses ) {
 
-				while( memory.contains(table_address) && symbols.build_table().get_label(table_address).empty() ) {
+				while( memory.contains(table_address) && symbols.build_table().label(table_address).empty() ) {
 
 					address_stack.push( table_address );
 					table_address += 2;
@@ -118,7 +118,7 @@ namespace {
 			if( memory.is_data(addr) ) {		// If byte is NOT part of an instruction → it's data
 
 				// If this byte is a jump target → end previous run
-				if( ! symbols.get_label( addr ).empty() )
+				if( ! symbols.label( addr ).empty() )
 					flush();
 
 				if( datarun.empty() )

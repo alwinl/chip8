@@ -57,7 +57,7 @@ void symbols_reader( std::istream& is, std::ostream& err_stream, SymbolTable& sy
 
 void symbols_writer( std::ostream& os, const SymbolTable& table )
 {
-	std::vector<std::pair<uint16_t, std::string>> sorted(table.get_symbols());
+	std::vector<std::pair<uint16_t, std::string>> sorted(table.symbols());
 
 	std::sort( sorted.begin(), sorted.end(), [](const auto& lhs, const auto& rhs) { return lhs.first < rhs.first; } );
 

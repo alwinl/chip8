@@ -39,7 +39,7 @@ bool SymbolTable::define_label( std::string name, uint16_t address )
 	return true;
 }
 
-std::string SymbolTable::get_label( uint16_t address ) const
+std::string SymbolTable::label( uint16_t address ) const
 {
 	if( auto it = address_label.find( address); it != address_label.end() )
 		return it->second;
@@ -55,7 +55,7 @@ uint16_t SymbolTable::get_address(const std::string& name) const
 	return (uint16_t) -1;
 }
 
-std::vector<std::pair<uint16_t, std::string>> SymbolTable::get_symbols() const
+std::vector<std::pair<uint16_t, std::string>> SymbolTable::symbols() const
 {
 	std::vector<std::pair<uint16_t, std::string>> symbols;
 
@@ -69,7 +69,7 @@ std::vector<std::pair<uint16_t, std::string>> SymbolTable::get_symbols() const
 bool operator==( const SymbolTable& lhs, const SymbolTable& rhs )
 {
 	for (const auto& [lhs_address, lhs_name] : lhs.address_label ) {
-		std::string rhs_name = rhs.get_label( lhs_address );
+		std::string rhs_name = rhs.label( lhs_address );
 		if( rhs_name.empty() || (lhs_name != rhs_name) )
 			return false;
 	}

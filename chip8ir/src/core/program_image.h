@@ -50,10 +50,10 @@ class SymbolTable
 public:
 	bool define_label( std::string name, uint16_t address );
 
-	std::string get_label( uint16_t address ) const;
+	std::string label( uint16_t address ) const;
 	uint16_t get_address(const std::string& name) const;
 
-	std::vector<std::pair<uint16_t, std::string>> get_symbols() const;
+	std::vector<std::pair<uint16_t, std::string>> symbols() const;
 
 private:
     std::unordered_map<uint16_t, std::string> address_label;

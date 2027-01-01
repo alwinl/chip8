@@ -27,7 +27,7 @@ TEST(UnitDASMSymbols, add_single_target)
 
     symbols.define_label( JUMP, 0x234 );
 
-    EXPECT_EQ(symbols.build_table().get_label(0x234), "LABEL0");
+    EXPECT_EQ(symbols.build_table().label(0x234), "LABEL0");
 }
 
 TEST(UnitDASMSymbols, multiple_targets_same_kind)
@@ -38,9 +38,9 @@ TEST(UnitDASMSymbols, multiple_targets_same_kind)
     symbols.define_label( SUBROUTINE, 0x200 );
     symbols.define_label( SUBROUTINE, 0x280 );
 
-    EXPECT_EQ(symbols.build_table().get_label(0x200), "FUNC0");
-    EXPECT_EQ(symbols.build_table().get_label(0x280), "FUNC1");
-    EXPECT_EQ(symbols.build_table().get_label(0x300), "FUNC2");
+    EXPECT_EQ(symbols.build_table().label(0x200), "FUNC0");
+    EXPECT_EQ(symbols.build_table().label(0x280), "FUNC1");
+    EXPECT_EQ(symbols.build_table().label(0x300), "FUNC2");
 }
 
 TEST(UnitDASMSymbols, duplicate_targets_are_removed)
@@ -51,7 +51,7 @@ TEST(UnitDASMSymbols, duplicate_targets_are_removed)
     symbols.define_label( JUMP, 0x234 );
     symbols.define_label( JUMP, 0x234 );
 
-    EXPECT_EQ(symbols.build_table().get_label(0x234), "LABEL0");
+    EXPECT_EQ(symbols.build_table().label(0x234), "LABEL0");
 }
 
 TEST(UnitDASMSymbols, subroutine_takes_precedence_over_jump)
@@ -61,7 +61,7 @@ TEST(UnitDASMSymbols, subroutine_takes_precedence_over_jump)
     symbols.define_label( JUMP, 0x400 );
     symbols.define_label( SUBROUTINE, 0x400 );
 
-    EXPECT_EQ(symbols.build_table().get_label(0x400), "FUNC0"); // SUBROUTINE checked first?
+    EXPECT_EQ(symbols.build_table().label(0x400), "FUNC0"); // SUBROUTINE checked first?
 }
 
 TEST(UnitDASMSymbols, previous_added_labels_are_not_lost_on_new_build)
@@ -70,12 +70,12 @@ TEST(UnitDASMSymbols, previous_added_labels_are_not_lost_on_new_build)
 
     symbols.define_label( SUBROUTINE, 0x400 );
 
-    EXPECT_EQ(symbols.build_table().get_label(0x400), "FUNC0");
+    EXPECT_EQ(symbols.build_table().label(0x400), "FUNC0");
 
     symbols.define_label( I_TARGET, 0x500 );
 
-    EXPECT_EQ(symbols.build_table().get_label(0x400), "FUNC0");
-    EXPECT_EQ(symbols.build_table().get_label(0x500), "DATA0");
+    EXPECT_EQ(symbols.build_table().label(0x400), "FUNC0");
+    EXPECT_EQ(symbols.build_table().label(0x500), "DATA0");
 }
 
 TEST(UnitDASMSymbols, jump_is_overwritte_by_subroutine_on_new_build)
@@ -84,11 +84,11 @@ TEST(UnitDASMSymbols, jump_is_overwritte_by_subroutine_on_new_build)
 
     symbols.define_label( JUMP, 0x400 );
 
-    EXPECT_EQ(symbols.build_table().get_label(0x400), "LABEL0");
+    EXPECT_EQ(symbols.build_table().label(0x400), "LABEL0");
 
     symbols.define_label( SUBROUTINE, 0x400 );
 
-    EXPECT_EQ(symbols.build_table().get_label(0x400), "FUNC0");
+    EXPECT_EQ(symbols.build_table().label(0x400), "FUNC0");
 }
 
 TEST(UnitDASMSymbols, skipped_addresses_do_not_consume_indices)
@@ -101,9 +101,9 @@ TEST(UnitDASMSymbols, skipped_addresses_do_not_consume_indices)
     symbols.define_label(SUBROUTINE, 0x400);
     symbols.define_label(SUBROUTINE, 0x600);
 
-    EXPECT_EQ(symbols.build_table().get_label(0x400), "DATA0");
-    EXPECT_EQ(symbols.build_table().get_label(0x500), "DATA1");
-    EXPECT_EQ(symbols.build_table().get_label(0x600), "FUNC0");
+    EXPECT_EQ(symbols.build_table().label(0x400), "DATA0");
+    EXPECT_EQ(symbols.build_table().label(0x500), "DATA1");
+    EXPECT_EQ(symbols.build_table().label(0x600), "FUNC0");
 }
 
 TEST(UnitDASMSymbols, duplicate_addresses_do_not_create_duplicate_labels)
@@ -114,8 +114,8 @@ TEST(UnitDASMSymbols, duplicate_addresses_do_not_create_duplicate_labels)
     symbols.define_label(I_TARGET, 0x400);
     symbols.define_label(I_TARGET, 0x500);
 
-    EXPECT_EQ(symbols.build_table().get_label(0x400), "DATA0");
-    EXPECT_EQ(symbols.build_table().get_label(0x500), "DATA1");
+    EXPECT_EQ(symbols.build_table().label(0x400), "DATA0");
+    EXPECT_EQ(symbols.build_table().label(0x500), "DATA1");
 }
 
 TEST(UnitDASMSymbols, passed_labels_are_preserved)
@@ -128,7 +128,7 @@ TEST(UnitDASMSymbols, passed_labels_are_preserved)
     symbols.define_label( JUMP, 0x400 );
     symbols.define_label( SUBROUTINE, 0x400 );
 
-    EXPECT_EQ(symbols.build_table().get_label(0x200), "start");
+    EXPECT_EQ(symbols.build_table().label(0x200), "start");
 }
 
 TEST(UnitDASMSymbols, passed_labels_are_not_overwritten)
@@ -141,8 +141,8 @@ TEST(UnitDASMSymbols, passed_labels_are_not_overwritten)
     symbols.define_label( JUMP, 0x200 );
     symbols.define_label( I_TARGET, 0x400 );
 
-    EXPECT_EQ(symbols.build_table().get_label(0x200), "start");
-    EXPECT_EQ(symbols.build_table().get_label(0x400), "DATA0");
+    EXPECT_EQ(symbols.build_table().label(0x200), "start");
+    EXPECT_EQ(symbols.build_table().label(0x400), "DATA0");
 }
 
 TEST(UnitDASMSymbols, passed_labels_are_not_overwritten_by_any_kind)
@@ -156,7 +156,7 @@ TEST(UnitDASMSymbols, passed_labels_are_not_overwritten_by_any_kind)
     symbols.define_label(SUBROUTINE, 0x200);
     symbols.define_label(JUMP, 0x200);
 
-    EXPECT_EQ(symbols.build_table().get_label(0x200), "start");
+    EXPECT_EQ(symbols.build_table().label(0x200), "start");
 }
 
 TEST(UnitDASMSymbols, passed_labels_survive_multiple_builds)
@@ -172,7 +172,7 @@ TEST(UnitDASMSymbols, passed_labels_survive_multiple_builds)
     symbols.define_label(I_TARGET, 0x500);
     symbols.build_table();
 
-    EXPECT_EQ(symbols.build_table().get_label(0x200), "start");
-    EXPECT_EQ(symbols.build_table().get_label(0x400), "LABEL0");
-    EXPECT_EQ(symbols.build_table().get_label(0x500), "DATA0");
+    EXPECT_EQ(symbols.build_table().label(0x200), "start");
+    EXPECT_EQ(symbols.build_table().label(0x400), "LABEL0");
+    EXPECT_EQ(symbols.build_table().label(0x500), "DATA0");
 }

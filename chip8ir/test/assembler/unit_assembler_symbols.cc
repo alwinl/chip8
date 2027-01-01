@@ -31,7 +31,7 @@ TEST(UnitAssemblerSymbols, DefineLabel)
 
 	auto symbols = asm_symbols.build_table();
 
-	EXPECT_EQ(symbols.get_label(0x200), "start");
+	EXPECT_EQ(symbols.label(0x200), "start");
 }
 
 TEST(UnitAssemblerSymbols, DefineConstant)
@@ -55,8 +55,8 @@ TEST(UnitAssemblerSymbols, DefineMultipleLabels)
 
 	auto symbols = asm_symbols.build_table();
 
-	EXPECT_EQ(symbols.get_label(0x200), "start");
-	EXPECT_EQ(symbols.get_label(0x208), "loop");
+	EXPECT_EQ(symbols.label(0x200), "start");
+	EXPECT_EQ(symbols.label(0x208), "loop");
 }
 
 TEST(UnitAssemblerSymbols, DefineMultipleConstants)
@@ -80,7 +80,7 @@ TEST(UnitAssemblerSymbols, LabelAndConstantCanCoexist)
 	auto symbols = asm_symbols.build_table();
 
 	EXPECT_EQ(std::get<NumberSymbol>(asm_symbols.get_value("start")).value, 0x200);
-	EXPECT_EQ(symbols.get_label(0x200), "start");
+	EXPECT_EQ(symbols.label(0x200), "start");
 	EXPECT_EQ(std::get<NumberSymbol>(asm_symbols.get_value("SCREEN_WIDTH")).value, 64);
 }
 
@@ -90,7 +90,7 @@ TEST(UnitAssemblerSymbols, MissingLabelReturnsEmptyString)
 
 	auto symbols = asm_symbols.build_table();
 
-	EXPECT_EQ(symbols.get_label(0x200), "");
+	EXPECT_EQ(symbols.label(0x200), "");
 }
 
 TEST(UnitAssemblerSymbols, MissingSymbolReturnsSentinel)
@@ -111,8 +111,8 @@ TEST(UnitAssemblerSymbols, DuplicateLabelDoesNotOverwriteExistingDefinition)
 
 	auto symbols = asm_symbols.build_table();
 
-	EXPECT_EQ(symbols.get_label(0x200), "start");
-	EXPECT_EQ(symbols.get_label(0x300), "");
+	EXPECT_EQ(symbols.label(0x200), "start");
+	EXPECT_EQ(symbols.label(0x300), "");
 }
 
 TEST(UnitAssemblerSymbols, DuplicateConstantDoesNotOverwriteExistingDefinition)

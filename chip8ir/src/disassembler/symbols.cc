@@ -46,7 +46,7 @@ void DASMSymbols::generate_new_table()
 		std::size_t idx = 0;
 
 		for( uint16_t address : symbol_lists[kind] ) {
-			if( new_table.get_label( address ).empty() ) {
+			if( new_table.label( address ).empty() ) {
 				std::string name = std::string( prefixes[kind] ) + 	std::to_string(idx);
 				new_table.define_label( name, address );
 				++idx;

@@ -25,7 +25,7 @@
 // class CompilerSymbols : public ILabelResolver
 // {
 // public:
-// 	std::string get_label( uint16_t address ) const override { return ""; }
+// 	std::string label( uint16_t address ) const override { return ""; }
 // };
 
 
