@@ -28,7 +28,7 @@
 #include <vector>
 #include <sstream>
 
-bool IRSymbolTable::define_label( std::string name, uint16_t address )
+bool SymbolTable::define_label( std::string name, uint16_t address )
 {
 	if( label_address.find( name) != label_address.end() || address_label.find( address ) != address_label.end() )
 		return false;
@@ -39,7 +39,7 @@ bool IRSymbolTable::define_label( std::string name, uint16_t address )
 	return true;
 }
 
-std::string IRSymbolTable::get_label( uint16_t address ) const
+std::string SymbolTable::get_label( uint16_t address ) const
 {
 	if( auto it = address_label.find( address); it != address_label.end() )
 		return it->second;
@@ -47,7 +47,7 @@ std::string IRSymbolTable::get_label( uint16_t address ) const
 	return "";
 }
 
-uint16_t IRSymbolTable::get_address(const std::string& name) const
+uint16_t SymbolTable::get_address(const std::string& name) const
 {
 	if( auto it = label_address.find( name ); it != label_address.end() )
 		return it->second;
@@ -55,7 +55,7 @@ uint16_t IRSymbolTable::get_address(const std::string& name) const
 	return (uint16_t) -1;
 }
 
-void IRSymbolTable::read_symbols( std::istream& is, std::ostream& err_stream )
+void SymbolTable::read_symbols( std::istream& is, std::ostream& err_stream )
 {
 	std::string line;
 	size_t line_no = 0;
@@ -88,7 +88,7 @@ void IRSymbolTable::read_symbols( std::istream& is, std::ostream& err_stream )
 	}
 }
 
-void IRSymbolTable::write_symbols( std::ostream& os ) const
+void SymbolTable::write_symbols( std::ostream& os ) const
 {
 	std::vector<std::pair<uint16_t, std::string>> sorted(address_label.begin(), address_label.end());
 
@@ -101,7 +101,7 @@ void IRSymbolTable::write_symbols( std::ostream& os ) const
     }
 }
 
-bool operator==( const IRSymbolTable& lhs, const IRSymbolTable& rhs )
+bool operator==( const SymbolTable& lhs, const SymbolTable& rhs )
 {
 	for (const auto& [lhs_address, lhs_name] : lhs.address_label ) {
 		std::string rhs_name = rhs.get_label( lhs_address );
@@ -113,7 +113,7 @@ bool operator==( const IRSymbolTable& lhs, const IRSymbolTable& rhs )
 }
 
 
-bool operator==( const IRCodeBlock& lhs, const IRCodeBlock& rhs )
+bool operator==( const CodeElement& lhs, const CodeElement& rhs )
 {
 	if( lhs.address != rhs.address )
 		return false;
@@ -124,7 +124,7 @@ bool operator==( const IRCodeBlock& lhs, const IRCodeBlock& rhs )
 	return true;
 }
 
-bool operator==( const IRDataBlock& lhs, const IRDataBlock& rhs )
+bool operator==( const DataElement& lhs, const DataElement& rhs )
 {
 	if( lhs.address != rhs.address )
 		return false;
@@ -139,7 +139,7 @@ bool operator==( const IRDataBlock& lhs, const IRDataBlock& rhs )
 	return true;
 }
 
-bool operator==( const IRElement& lhs, const IRElement& rhs )
+bool operator==( const ProgramElement& lhs, const ProgramElement& rhs )
 {
     return std::visit( []( const auto& lhs, const auto& rhs ) -> bool
 		{
@@ -154,7 +154,7 @@ bool operator==( const IRElement& lhs, const IRElement& rhs )
 	);
 }
 
-bool operator==( const IRElements& lhs, const IRElements& rhs )
+bool operator==( const ProgramElements& lhs, const ProgramElements& rhs )
 {
 	if( lhs.size() != rhs.size() )
 		return false;
@@ -166,12 +166,12 @@ bool operator==( const IRElements& lhs, const IRElements& rhs )
 	return true;
 }
 
-bool operator==( const IRProgramImage& lhs, const IRProgramImage& rhs )
+bool operator==( const ProgramImage& lhs, const ProgramImage& rhs )
 {
 	if( lhs.program_name != rhs.program_name )
 		return false;
 
-    if( lhs.origin != rhs.origin )
+    if( lhs.entry_point != rhs.entry_point )
 		return false;
 
 	if( lhs.elements != rhs.elements )

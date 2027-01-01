@@ -47,10 +47,10 @@ public:
 
 	SymbolType get_value( const std::string& name ) const;
 
-	const IRSymbolTable& build_table() const { return table; };
+	const SymbolTable& build_table() const { return table; };
 
 private:
-	IRSymbolTable table;
+	SymbolTable table;
 
 	std::unordered_map<std::string, SymbolType> constants;
 };

@@ -35,19 +35,20 @@ int main( int argc, char ** argv )
 			return 1;
 
 		std::ifstream is( args.get_source_name() );
-		const IRProgramImage bundle = assembler::build_ir( is, args.get_source_name() );
+		ProgramImage image = assembler::build_program_image( is );
+		image.program_name = args.get_source_name();
 
 		std::ofstream os( args.get_binary_name(), std::ios::binary );
-		emit_binary( os, bundle );
+		emit_binary( os, image );
 
 		if( !args.get_listing_name().empty() ) {
 			std::ofstream listing_os( args.get_listing_name() );
-			emit_listing( listing_os, bundle );
+			emit_listing( listing_os, image );
 		}
 
 		if( !args.get_symbols_name().empty() ) {
 			std::ofstream symbols_os( args.get_symbols_name() );
-			bundle.symbols.write_symbols( symbols_os );
+			image.symbols.write_symbols( symbols_os );
 		}
 	}
 

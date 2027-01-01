@@ -44,7 +44,7 @@ T* get_operand( ASTExpression& expr )
     return ptr;
 }
 
-TEST(IntASTGeneration, FourLiner)
+TEST(IntParser, FourLiner)
 {
 	const std::string input =
 R"(start:
@@ -100,7 +100,7 @@ R"(start:
 	}
 }
 
-TEST(IntASTGeneration, DirectiveWithOperands)
+TEST(IntParser, DirectiveWithOperands)
 {
     const std::string input =
 R"(.DW 0x10, 0x20, 0x30
@@ -121,7 +121,7 @@ R"(.DW 0x10, 0x20, 0x30
     EXPECT_EQ(get_operand<ASTNumberExpr>(dir_ptr->args[2])->value, 0x30);
 }
 
-TEST(IntASTGeneration, VariableDefinitionEqu)
+TEST(IntParser, VariableDefinitionEqu)
 {
     const std::string input =
 R"(X_POS EQU 0x10
@@ -143,7 +143,7 @@ Y_POS EQU 0x20
     EXPECT_EQ(get_operand<ASTNumberExpr>(equ2->value)->value, 0x20);
 }
 
-TEST(IntASTGeneration, CommentsAndWhitespace)
+TEST(IntParser, CommentsAndWhitespace)
 {
     const std::string input =
 R"(start:          ; label comment
@@ -179,7 +179,7 @@ R"(start:          ; label comment
     EXPECT_EQ(get_operand<ASTIdentifierExpr>(jp_ptr->operands[0])->text, "start");
 }
 
-TEST(IntASTGeneration, SimpleExpressionOperands)
+TEST(IntParser, SimpleExpressionOperands)
 {
     const std::string input =
 R"(LD V0, 10+5*2

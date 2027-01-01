@@ -20,9 +20,7 @@
 add_library(
 	chip8ir
 
-	# ir/chip8ir.cc
 	ir/chip8instruction.cc
-	# ir/symbol_table.cc
 	ir/program_image.cc
 	ir/emitters.cc
 
@@ -32,7 +30,7 @@ add_library(
 	assembler/expression.cc
 	assembler/symbols.cc
 	assembler/translator.cc
-	assembler/ir_generator.cc
+	assembler/generator.cc
 	assembler/assembler.cc
 	assembler/cmdlineparser.cc
 

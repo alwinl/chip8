@@ -130,7 +130,7 @@ namespace {
 		os << mnemonics[ static_cast<int>(opcode) ];
 	}
 
-	void emit_operand( std::ostream& os, const Operand& opr, const IRSymbolTable& symbols )
+	void emit_operand( std::ostream& os, const Operand& opr, const SymbolTable& symbols )
 	{
 		std::visit( [&]( const auto& operand )
 		{
@@ -158,7 +158,7 @@ namespace {
 		}, opr);
 	}
 
-	void emit_instruction( std::ostream& os, const IRCodeBlock& element, ASMOutputMode mode, const IRSymbolTable& symbols )
+	void emit_instruction( std::ostream& os, const CodeElement& element, ASMOutputMode mode, const SymbolTable& symbols )
 	{
 		const Instruction& instruction = element.instruction;
 
@@ -184,7 +184,7 @@ namespace {
 		os << "\n";
 	}
 
-	void emit_datablock( std::ostream& os, const IRDataBlock& element, ASMOutputMode mode, const IRSymbolTable& symbols )
+	void emit_datablock( std::ostream& os, const DataElement& element, ASMOutputMode mode, const SymbolTable& symbols )
 	{
 		if( mode == ASMOutputMode::Listing )
 			emit_address( os, element.address );
@@ -209,13 +209,13 @@ namespace {
 		os << "\n";
 	}
 
-	CFGraph build_graph( const IRElements & elements )
+	CFGraph build_graph( const ProgramElements & elements )
 	{
 		CFGraph graph;
 
 		for (const auto& element : elements) {
 
-			if( const auto* instruction_element = std::get_if<IRCodeBlock>( &element ) ) {
+			if( const auto* instruction_element = std::get_if<CodeElement>( &element ) ) {
 
 				CFGNode node;
 
@@ -324,7 +324,7 @@ namespace {
 
 
 
-void emit_binary( std::ostream& os, const IRProgramImage& bundle )
+void emit_binary( std::ostream& os, const ProgramImage& bundle )
 {
 	std::vector<uint8_t> image;
 
@@ -333,7 +333,7 @@ void emit_binary( std::ostream& os, const IRProgramImage& bundle )
 		{
 			using T = std::decay_t<decltype(element)>;
 
-			if constexpr( std::is_same_v<T, IRCodeBlock> ) {
+			if constexpr( std::is_same_v<T, CodeElement> ) {
 
 				const uint16_t word = element.instruction.to_binary();
 
@@ -341,13 +341,13 @@ void emit_binary( std::ostream& os, const IRProgramImage& bundle )
 				image.push_back( (word     ) & 0xFF );
 
 			}
-			else if constexpr( std::is_same_v<T, IRDataBlock> ) {
+			else if constexpr( std::is_same_v<T, DataElement> ) {
 
 				image.insert( image.end(), element.bytes.begin(), element.bytes.end() );
 
 			}
 			else
-				static_assert( std::is_same_v<T, void>, "Unhandled IRElement type" );
+				static_assert( std::is_same_v<T, void>, "Unhandled ProgramElement type" );
 
 		}, element );
 	}
@@ -355,7 +355,7 @@ void emit_binary( std::ostream& os, const IRProgramImage& bundle )
 	os.write(reinterpret_cast<const char*>(image.data()), image.size());
 }
 
-void emit_plantuml( std::ostream& os, const IRProgramImage& bundle )
+void emit_plantuml( std::ostream& os, const ProgramImage& bundle )
 {
 	const CFGraph graph = build_graph( bundle.elements );
 
@@ -374,7 +374,7 @@ void emit_plantuml( std::ostream& os, const IRProgramImage& bundle )
 	emit_plantuml_footer( os );
 }
 
-void emit_dot( std::ostream& os, const IRProgramImage& bundle )
+void emit_dot( std::ostream& os, const ProgramImage& bundle )
 {
 	const CFGraph graph = build_graph( bundle.elements );
 
@@ -393,9 +393,9 @@ void emit_dot( std::ostream& os, const IRProgramImage& bundle )
 	emit_dot_footer( os );
 }
 
-void emit_assembly( std::ostream& os, const IRProgramImage& bundle )
+void emit_assembly( std::ostream& os, const ProgramImage& bundle )
 {
-	emit_header( os, bundle.origin, bundle.program_name );
+	emit_header( os, bundle.entry_point, bundle.program_name );
 
 	for( const auto& element : bundle.elements ) {
 
@@ -403,25 +403,25 @@ void emit_assembly( std::ostream& os, const IRProgramImage& bundle )
 		{
 			using T = std::decay_t<decltype(element)>;
 
-			if constexpr( std::is_same_v<T, IRCodeBlock> ) {
+			if constexpr( std::is_same_v<T, CodeElement> ) {
 				emit_instruction( os, element, ASMOutputMode::Assembly, bundle.symbols );
 
 			}
-			else if constexpr( std::is_same_v<T, IRDataBlock> ) {
+			else if constexpr( std::is_same_v<T, DataElement> ) {
 				emit_datablock( os, element, ASMOutputMode::Assembly, bundle.symbols );
 
 			}
 			else
-				static_assert( std::is_same_v<T, void>, "Unhandled IRElement type" );
+				static_assert( std::is_same_v<T, void>, "Unhandled ProgramElement type" );
 
 		}, element );
 
 	}
 }
 
-void emit_listing( std::ostream& os, const IRProgramImage& bundle )
+void emit_listing( std::ostream& os, const ProgramImage& bundle )
 {
-	emit_header( os, bundle.origin, bundle.program_name );
+	emit_header( os, bundle.entry_point, bundle.program_name );
 
 	for( const auto& element : bundle.elements ) {
 
@@ -429,16 +429,16 @@ void emit_listing( std::ostream& os, const IRProgramImage& bundle )
 		{
 			using T = std::decay_t<decltype(element)>;
 
-			if constexpr( std::is_same_v<T, IRCodeBlock> ) {
+			if constexpr( std::is_same_v<T, CodeElement> ) {
 				emit_instruction( os, element, ASMOutputMode::Listing, bundle.symbols );
 
 			}
-			else if constexpr( std::is_same_v<T, IRDataBlock> ) {
+			else if constexpr( std::is_same_v<T, DataElement> ) {
 				emit_datablock( os, element, ASMOutputMode::Listing, bundle.symbols );
 
 			}
 			else
-				static_assert( std::is_same_v<T, void>, "Unhandled IRElement type" );
+				static_assert( std::is_same_v<T, void>, "Unhandled ProgramElement type" );
 
 		}, element );
 

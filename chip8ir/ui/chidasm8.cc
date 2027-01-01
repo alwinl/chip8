@@ -34,7 +34,7 @@ int main( int argc, char ** argv )
         if( !args.parse_args( argc, argv ) )
 			return 1;
 
-		IRSymbolTable table;
+		SymbolTable table;
 
 		if( !args.get_symbols_filename().empty() ) {
 			std::ifstream symbol_file( args.get_symbols_filename() );
@@ -42,7 +42,7 @@ int main( int argc, char ** argv )
 		}
 
 		std::ifstream bin_file( args.get_source_name(), std::ios::binary );
-		const IRProgramImage bundle = disassembler::build_ir( bin_file, args.get_output_name(), &table, args.get_origin() );
+		const ProgramImage bundle = disassembler::build_ir( bin_file, args.get_output_name(), &table, args.get_origin() );
 
 		std::ofstream out_file( args.get_output_name() );
 		if( args.is_clean() )

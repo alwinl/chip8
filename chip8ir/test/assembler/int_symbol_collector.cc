@@ -19,139 +19,135 @@
 
 #include <gtest/gtest.h>
 
-#include "assembler/ir_generator.h"
+#include "assembler/generator.h"
 #include <assembler/symbols.h>
+#include <assembler/loader.h>
+#include <assembler/tokeniser.h>
+#include <assembler/parser.h>
 
 namespace {
 
+	ASMSymbols symbols_builder( const std::string& input )
+	{
+		std::stringstream is( input );
+
+		return collect_symbols(
+				parse_tokens(
+					tokenise_assembly(
+						load_assembly_source( is )
+					)
+				)
+		);
+	}
+
+} // namespace
+
+
 TEST(IntSymbolCollector, InstructionAdvancesAddressByTwo)
 {
-    ASTProgram program;
-
-    // First instruction at 0x200; label on the next element at 0x202.
-    program.emplace_back( ASTElement{ 1, std::nullopt, ASTInstruction{"NOP", 5, {}} } );
-    program.emplace_back( ASTElement{ 2, ASTLabel{"next", 0}, {} } );
-
-    auto symbols = collect_symbols(program);
+	const ASMSymbols symbols = symbols_builder(
+R"(
+		NOP
+next:
+)"
+	);
 
     EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("next")).value, 0x202);
 }
 
 TEST(IntSymbolCollector, ByteDirectiveAdvancesAddressByByteCount)
 {
-	ASTDirective directive { ".DB", 5,};
-
-	directive.args.emplace_back( ASTNumberExpr{1}, 0 );
-	directive.args.emplace_back( ASTNumberExpr{2}, 0 );
-	directive.args.emplace_back( ASTNumberExpr{3}, 0 );
-
-    ASTProgram program;
-
-	program.emplace_back( ASTElement{ 1, std::nullopt, std::move(directive) } );
-    program.emplace_back( ASTElement{ 2, ASTLabel{"after_data", 0}, {} } );
-
-    auto symbols = collect_symbols(program);
+	const ASMSymbols symbols = symbols_builder(
+R"(
+	.DB 0x01, 0x02, 0x03
+after_data:
+)"
+	);
 
     EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("after_data")).value, 0x203);
 }
 
 TEST(IntSymbolCollector, OriginDirectiveChangesAddress)
 {
-	ASTDirective directive{ ".ORG", 5, };
-
-	directive.args.emplace_back( ASTNumberExpr{0x300}, 0 );
-
-    ASTProgram program;
-
-	program.emplace_back( ASTElement{ 1, std::nullopt, std::move( directive ) } );
-    program.emplace_back( ASTElement{ 2, ASTLabel{"start", 0}, {} } );
-
-    auto symbols = collect_symbols(program);
+	const ASMSymbols symbols = symbols_builder(
+R"(
+	.ORG 0x300
+start:
+)"
+	);
 
     EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("start")).value, 0x300);
 }
 
 TEST(IntSymbolCollector, EquDefinesConstant)
 {
-    ASTProgram program;
-
-	program.emplace_back( ASTElement{ 1, std::nullopt, ASTEqu{ "SCREEN", 0, ASTExpression{ ASTNumberExpr{0xF00}, 0} } } );
-
-    auto symbols = collect_symbols(program);
+	const ASMSymbols symbols = symbols_builder(
+R"(
+	SCREEN EQU 0xF00
+)"
+	);
 
     EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("SCREEN")).value, 0xF00);
 }
 
 TEST(IntSymbolCollector, EquDefinesRegister)
 {
-    ASTProgram program;
-
-	program.emplace_back( ASTElement{ 1, std::nullopt, ASTEqu{ "PLAYER_X", 0, ASTExpression{ ASTRegisterExpr{0xF}, 0} } } );
-
-    auto symbols = collect_symbols(program);
+	const ASMSymbols symbols = symbols_builder(
+R"(
+PLAYER_X EQU VF
+)"
+	);
 
     EXPECT_EQ(std::get<RegisterSymbol>(symbols.get_value("PLAYER_X")).value, 0xF);
 }
 
 TEST(IntSymbolCollector, LabelIsAssignedBeforeElementAdvancesAddress)
 {
-    ASTProgram program;
-
-    program.emplace_back( ASTElement{ 1, ASTLabel{"entry", 0}, ASTInstruction{"NOP", {}} } );
-
-    auto symbols = collect_symbols(program);
+	const ASMSymbols symbols = symbols_builder(
+R"(
+entry:
+)"
+	);
 
     EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("entry")).value, 0x200);
 }
 
 TEST(IntSymbolCollector, TracksAddressesAcrossInstructionsAndData)
 {
-    ASTDirective data{ ".DB", 5 };
+	const ASMSymbols symbols = symbols_builder(
+R"(
+		CLS
+data:	.DB 0x11, 0x22
+next:
+)"
+	);
 
-    data.args.emplace_back( ASTNumberExpr{0x11}, 0 );
-    data.args.emplace_back( ASTNumberExpr{0x22}, 0 );
-
-    ASTProgram program;
-
-    program.emplace_back( ASTElement{ 1, std::nullopt, ASTInstruction{"NOP", {}} } );
-    program.emplace_back( ASTElement{ 2, ASTLabel{"after_data", 0}, std::move(data) } );
-    program.emplace_back( ASTElement{ 3, ASTLabel{"after_instruction", 0}, ASTInstruction{"NOP", {}} } );
-
-    const auto symbols = collect_symbols(program);
-
-    EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("after_data")).value, 0x202);
-    EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("after_instruction")).value, 0x204);
+    EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("data")).value, 0x202);
+    EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("next")).value, 0x204);
 }
 
 TEST(IntSymbolCollector, OriginDirectiveChangesSubsequentLabelAddress)
 {
-    ASTDirective origin { ".ORG", 5 };
+	const ASMSymbols symbols = symbols_builder(
+R"(
+			.ORG 0x300
 
-	origin.args.emplace_back( ASTNumberExpr{0x300}, 0 );
-
-	ASTProgram program;
-
-    program.emplace_back( ASTElement{ 2, std::nullopt, std::move(origin) } );
-    program.emplace_back( ASTElement{ 3, ASTLabel{"at_origin", 0}, ASTInstruction{"NOP", {}} } );
-
-    const auto symbols = collect_symbols(program);
+at_origin:
+)"
+	);
 
     EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("at_origin")).value, 0x300);
 }
 
 TEST(IntSymbolCollector, ConstantCanBeUsedByLaterOriginDirective)
 {
-    ASTDirective origin { ".ORG", 5 };
-
-    origin.args.emplace_back( ASTIdentifierExpr{"start"}, 0 );
-
-	ASTProgram program;
-
-    program.emplace_back( ASTElement{ 2, std::nullopt, ASTEqu{"start", 5, ASTExpression{ASTNumberExpr{0x320}, 0} } } );
-    program.emplace_back( ASTElement{ 3, std::nullopt, std::move(origin) } );
-    program.emplace_back( ASTElement{ 4,  ASTLabel{"target", 0}, ASTInstruction{"NOP", {}} } );
-
-    const auto symbols = collect_symbols(program);
+	const ASMSymbols symbols = symbols_builder(
+R"(
+start EQU 0x320
+	.ORG start
+target:
+)"
+	);
 
     EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("start")).value, 0x320);
     EXPECT_EQ(std::get<NumberSymbol>(symbols.get_value("target")).value, 0x320);
@@ -159,18 +155,11 @@ TEST(IntSymbolCollector, ConstantCanBeUsedByLaterOriginDirective)
 
 TEST(IntSymbolCollector, CannotForwardReferenceConstants)
 {
-    ASTDirective origin{ ".ORG", 5};
-
-	origin.args.emplace_back( ASTNumberExpr{0x340}, 0 );
-
-    ASTProgram program;
-
-	program.emplace_back( ASTElement{ 1, std::nullopt, ASTEqu{"start", 0, ASTExpression{ASTIdentifierExpr{"target"}, 0}} });
-
-	program.emplace_back( ASTElement{ 2, std::nullopt, std::move(origin) } );
-	program.emplace_back( ASTElement{ 3, ASTLabel{"target", 0}, ASTInstruction{"NOP", {}} } );
-
-	EXPECT_THROW( collect_symbols(program), std::runtime_error );
+	EXPECT_THROW( symbols_builder(
+R"(
+start EQU target
+	.ORG 0x340
+target:
+)"
+	), std::runtime_error );
 }
-
-} // namespace

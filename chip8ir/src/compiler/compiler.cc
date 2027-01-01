@@ -23,7 +23,7 @@
 
 namespace compiler
 {
-	IRProgramImage build_ir( std::istream& is, std::string program_name )
+	ProgramImage build_program_image( std::istream& is, std::string program_name )
 	{
 		const ChateSource source = load_chate_source( is );
 		const ChateTokens tokens = tokenise_chate_source( source );
@@ -32,7 +32,7 @@ namespace compiler
 		// const ChateSymbols symbols = collect_symbols( ast );
 		// const IRProgram int_rep = evaluate_chate_ast( ast, symbols );
 
-		return { program_name, 0x200, IRElements {}, IRSymbolTable {} };
+		return { program_name, 0x200, ProgramElements {}, SymbolTable {} };
 	};
 
 } // namespace compiler

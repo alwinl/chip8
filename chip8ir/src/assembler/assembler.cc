@@ -23,20 +23,18 @@
 #include "assembler/tokeniser.h"
 #include "assembler/parser.h"
 #include "assembler/symbols.h"
-#include "assembler/ir_generator.h"
+#include "assembler/generator.h"
 
 namespace assembler
 {
-	IRProgramImage build_ir( std::istream& is, std::string program_name )
+	ProgramImage build_program_image( std::istream& is )
 	{
 		const ASMSource source = load_assembly_source( is );
 		const ASMTokens tokens = tokenise_assembly( source );
-		const ASTProgram program = parse_tokens(tokens);
+		const ASTProgram ast = parse_tokens( tokens );
 
-		const ASMSymbols symbols = collect_symbols( program );
+		const ASMSymbols symbols = collect_symbols( ast );
 
-		return generate_ir( program, symbols );
-
-		// return { program_name, 0x200, std::move(int_rep), symbols.build_table() };
+		return generate_program( ast, symbols );
 	}
 } // namespace assembler

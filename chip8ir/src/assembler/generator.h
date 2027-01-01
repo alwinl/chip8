@@ -25,4 +25,4 @@
 
 struct ASMSymbols;
 
-IRProgramImage generate_ir( const ASTProgram& program, const ASMSymbols& symbols );
+ProgramImage generate_program( const ASTProgram& ast, const ASMSymbols& symbols );

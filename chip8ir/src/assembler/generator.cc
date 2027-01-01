@@ -17,7 +17,7 @@
  * MA 02110-1301, USA.
  */
 
-#include "assembler/ir_generator.h"
+#include "assembler/generator.h"
 
 #include <cstdint>
 
@@ -28,13 +28,13 @@
 
 
 
-IRProgramImage generate_ir( const ASTProgram& program, const ASMSymbols& symbols )
+ProgramImage generate_program( const ASTProgram& ast, const ASMSymbols& symbols )
 {
-	IRElements elements{};
+	ProgramElements elements{};
 	uint16_t address = 0x200;
 	uint16_t origin = 0x200;
 
-	for( const ASTElement& element : program ) {
+	for( const ASTElement& element : ast ) {
 
 		address = std::visit( [&]( const auto& body ) -> uint16_t
 		{
@@ -43,7 +43,7 @@ IRProgramImage generate_ir( const ASTProgram& program, const ASMSymbols& symbols
 			if constexpr( std::is_same_v<T, ASTInstruction> ) {
 
 				const Instruction generated = translate(body, symbols);
-				elements.emplace_back( IRCodeBlock{address, generated});
+				elements.emplace_back( CodeElement{address, generated});
 				return address + 2;
 
 			}
@@ -56,7 +56,7 @@ IRProgramImage generate_ir( const ASTProgram& program, const ASMSymbols& symbols
 					for( std::size_t i = 0; i < body.args.size(); ++i )
 						byte_run.emplace_back( std::get<NumberSymbol>(evaluate_expression( body.args[i], symbols )).value );
 
-					elements.emplace_back( IRDataBlock {address, byte_run } );
+					elements.emplace_back( DataElement {address, byte_run } );
 
 					address += body.args.size();
 				}

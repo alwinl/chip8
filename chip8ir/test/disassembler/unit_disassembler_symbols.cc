@@ -120,7 +120,7 @@ TEST(UnitDASMSymbols, duplicate_addresses_do_not_create_duplicate_labels)
 
 TEST(UnitDASMSymbols, passed_labels_are_preserved)
 {
-	IRSymbolTable fixed_symbols;
+	SymbolTable fixed_symbols;
 	fixed_symbols.define_label( "start", 0x200 );
 
     DASMSymbols symbols(&fixed_symbols);
@@ -133,7 +133,7 @@ TEST(UnitDASMSymbols, passed_labels_are_preserved)
 
 TEST(UnitDASMSymbols, passed_labels_are_not_overwritten)
 {
-	IRSymbolTable fixed_symbols;
+	SymbolTable fixed_symbols;
 	fixed_symbols.define_label( "start", 0x200 );
 
     DASMSymbols symbols(&fixed_symbols);
@@ -147,7 +147,7 @@ TEST(UnitDASMSymbols, passed_labels_are_not_overwritten)
 
 TEST(UnitDASMSymbols, passed_labels_are_not_overwritten_by_any_kind)
 {
-    IRSymbolTable fixed_symbols;
+    SymbolTable fixed_symbols;
     fixed_symbols.define_label("start", 0x200);
 
     DASMSymbols symbols(&fixed_symbols);
@@ -161,7 +161,7 @@ TEST(UnitDASMSymbols, passed_labels_are_not_overwritten_by_any_kind)
 
 TEST(UnitDASMSymbols, passed_labels_survive_multiple_builds)
 {
-    IRSymbolTable fixed_symbols;
+    SymbolTable fixed_symbols;
     fixed_symbols.define_label("start", 0x200);
 
     DASMSymbols symbols(&fixed_symbols);

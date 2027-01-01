@@ -23,7 +23,7 @@
 #include <assembler/tokeniser.h>
 #include <assembler/parser.h>
 
-#include "assembler/ir_generator.h"
+#include "assembler/generator.h"
 #include "assembler/ast.h"
 #include "assembler/symbols.h"
 #include "ir/program_image.h"
@@ -40,51 +40,56 @@ namespace
 				)
 			);
 	}
+
+	ProgramImage program_builder( const std::string& input )
+	{
+		std::stringstream is( input );
+
+		return generate_program(
+				parse_tokens(
+					tokenise_assembly(
+						load_assembly_source( is )
+					)
+				),
+				ASMSymbols{}
+			);
+	}
 }	// namespace
 
-TEST(IntIRGenerator, EmptyProgram)
+TEST(IntGenerator, EmptyProgram)
 {
-    const ASTProgram program;
-    const ASMSymbols symbols;
+    const ProgramImage program = program_builder( "" );
 
-    const IRProgramImage bundle = generate_ir(program, symbols);
-
-    EXPECT_TRUE(bundle.elements.empty());
+    EXPECT_TRUE(program.elements.empty());
 }
 
-TEST(IntIRGenerator, InstructionEmittedAtInitialAddress)
+TEST(IntGenerator, InstructionEmittedAtInitialAddress)
 {
-    const ASMSymbols symbols;
-	ASTProgram program = ast_builder(
+	const ProgramImage program = program_builder(
 R"(
 	CLS
 )" );
 
-    const IRProgramImage bundle = generate_ir(program, symbols);
+    ASSERT_EQ(program.elements.size(), 1);
 
-    ASSERT_EQ(bundle.elements.size(), 1);
-
-    const auto* generated = std::get_if<IRCodeBlock>(&bundle.elements[0]);
+    const auto* generated = std::get_if<CodeElement>(&program.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x200);
 }
 
-TEST(IntIRGenerator, InstructionsAdvanceAddressByTwo)
+TEST(IntGenerator, InstructionsAdvanceAddressByTwo)
 {
-    const ASMSymbols symbols;
-	ASTProgram program = ast_builder(
+	const ProgramImage program = program_builder(
 R"(
 	CLS
 	RET
 )" );
 
-    const IRProgramImage bundle = generate_ir(program, symbols);
+    ASSERT_EQ(program.elements.size(), 2);
 
-    ASSERT_EQ(bundle.elements.size(), 2);
-
-    const auto* first = std::get_if<IRCodeBlock>(&bundle.elements[0]);
-    const auto* second = std::get_if<IRCodeBlock>(&bundle.elements[1]);
+    const auto* first = std::get_if<CodeElement>(&program.elements[0]);
+    const auto* second = std::get_if<CodeElement>(&program.elements[1]);
 
     ASSERT_NE(first, nullptr);
     ASSERT_NE(second, nullptr);
@@ -93,40 +98,34 @@ R"(
     EXPECT_EQ(second->address, 0x202);
 }
 
-TEST(IntIRGenerator, DataBlockEmitsBytes)
+TEST(IntGenerator, DataBlockEmitsBytes)
 {
-    const ASMSymbols symbols;
-	ASTProgram program = ast_builder(
+	const ProgramImage program = program_builder(
 R"(
 	DB 0x12, 0x34, 0x56
 )" );
 
-    const IRProgramImage bundle = generate_ir(program, symbols);
+    ASSERT_EQ(program.elements.size(), 1);
 
-    ASSERT_EQ(bundle.elements.size(), 1);
-
-    const auto* generated = std::get_if<IRDataBlock>(&bundle.elements[0]);
+    const auto* generated = std::get_if<DataElement>(&program.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x200);
     EXPECT_EQ(generated->bytes, (std::vector<uint8_t>{ 0x12, 0x34, 0x56 }));
 }
 
-TEST(IntIRGenerator, DataBlockAdvancesAddressByByteCount)
+TEST(IntGenerator, DataBlockAdvancesAddressByByteCount)
 {
-    const ASMSymbols symbols;
-	ASTProgram program = ast_builder(
+	const ProgramImage program = program_builder(
 R"(
 	DB 0x12, 0x34, 0x56
 	CLS
 )" );
 
-    const IRProgramImage bundle = generate_ir(program, symbols);
+    ASSERT_EQ(program.elements.size(), 2);
 
-    ASSERT_EQ(bundle.elements.size(), 2);
-
-    const auto* data = std::get_if<IRDataBlock>(&bundle.elements[0]);
-    const auto* instruction_ir = std::get_if<IRCodeBlock>(&bundle.elements[1]);
+    const auto* data = std::get_if<DataElement>(&program.elements[0]);
+    const auto* instruction_ir = std::get_if<CodeElement>(&program.elements[1]);
 
     ASSERT_NE(data, nullptr);
     ASSERT_NE(instruction_ir, nullptr);
@@ -135,97 +134,80 @@ R"(
     EXPECT_EQ(instruction_ir->address, 0x203);
 }
 
-TEST(IntIRGenerator, OrgChangesCurrentAddress)
+TEST(IntGenerator, OrgChangesCurrentAddress)
 {
-    const ASMSymbols symbols;
-	ASTProgram program = ast_builder(
+	const ProgramImage program = program_builder(
 R"(
 	.ORG 0x300
 	CLS
 )" );
 
-    const IRProgramImage bundle = generate_ir(program, symbols);
+    ASSERT_EQ(program.elements.size(), 1);
 
-    ASSERT_EQ(bundle.elements.size(), 1);
-
-    const auto* generated = std::get_if<IRCodeBlock>(&bundle.elements[0]);
+    const auto* generated = std::get_if<CodeElement>(&program.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x300);
 }
 
-TEST(IntIRGenerator, EquDoesNotEmitIRElement)
+TEST(IntGenerator, EquDoesNotEmitIRElement)
 {
-    const ASMSymbols symbols;
-	ASTProgram program = ast_builder(
+	const ProgramImage program = program_builder(
 R"(
 	VALUE EQU 0x42
 	CLS
 )" );
 
-    const IRProgramImage bundle = generate_ir(program, symbols);
+    ASSERT_EQ(program.elements.size(), 1);
 
-    ASSERT_EQ(bundle.elements.size(), 1);
-
-    const auto* generated = std::get_if<IRCodeBlock>(&bundle.elements[0]);
+    const auto* generated = std::get_if<CodeElement>(&program.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x200);
 }
 
-TEST(IntIRGenerator, EmptyElementDoesNotEmitIRElement)
+TEST(IntGenerator, EmptyElementDoesNotEmitIRElement)
 {
-    const ASMSymbols symbols;
-	ASTProgram program = ast_builder(
+	const ProgramImage program = program_builder(
 R"(
 	START:
 		CLS
 )" );
 
-    ASSERT_EQ(program.size(), 2);
+    ASSERT_EQ(program.elements.size(), 1);
 
-    const IRProgramImage bundle = generate_ir(program, symbols);
-
-    ASSERT_EQ(bundle.elements.size(), 1);
-
-    const auto* generated = std::get_if<IRCodeBlock>(&bundle.elements[0]);
+    const auto* generated = std::get_if<CodeElement>(&program.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x200);
 }
 
-TEST(IntIRGenerator, DotDbDirectiveIsRecognised)
+TEST(IntGenerator, DotDbDirectiveIsRecognised)
 {
-    const ASMSymbols symbols;
-	ASTProgram program = ast_builder(
+	const ProgramImage program = program_builder(
 R"(
 	.DB 0xAB
 )" );
 
-    const IRProgramImage bundle = generate_ir(program, symbols);
+    ASSERT_EQ(program.elements.size(), 1);
 
-    ASSERT_EQ(bundle.elements.size(), 1);
-
-    const auto* generated = std::get_if<IRDataBlock>(&bundle.elements[0]);
+    const auto* generated = std::get_if<DataElement>(&program.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->bytes, (std::vector<uint8_t>{ 0xAB }));
 }
 
-TEST(IntIRGenerator, DotOrgDirectiveIsRecognised)
+TEST(IntGenerator, DotOrgDirectiveIsRecognised)
 {
-    const ASMSymbols symbols;
-	ASTProgram program = ast_builder(
+	const ProgramImage program = program_builder(
 R"(
 	.ORG 0x400
 	CLS
 )" );
 
-    const IRProgramImage bundle = generate_ir(program, symbols);
+    ASSERT_EQ(program.elements.size(), 1);
 
-    ASSERT_EQ(bundle.elements.size(), 1);
-
-    const auto* generated = std::get_if<IRCodeBlock>(&bundle.elements[0]);
+    const auto* generated = std::get_if<CodeElement>(&program.elements[0]);
     ASSERT_NE(generated, nullptr);
 
     EXPECT_EQ(generated->address, 0x400);

@@ -32,7 +32,7 @@
 
 namespace {
 
-	void collect_instructions( std::vector<IRElement>& elements, DASMMemory& memory, DASMSymbols& symbols )
+	void collect_instructions( std::vector<ProgramElement>& elements, DASMMemory& memory, DASMSymbols& symbols )
 	{
 		std::stack<uint16_t> address_stack;
 		std::unordered_set<uint16_t> decoded_instructions;
@@ -60,7 +60,7 @@ namespace {
 				if( !result.valid )
 					continue;
 
-				elements.emplace_back( IRCodeBlock { address, result.instruction } );
+				elements.emplace_back( CodeElement { address, result.instruction } );
 
 				for( auto next_address : result.next_addresses )
 					address_stack.push( next_address );
@@ -94,7 +94,7 @@ namespace {
 		}
 	}
 
-	void collect_data_bytes( std::vector<IRElement>& elements, DASMMemory& memory, const IRSymbolTable& symbols )
+	void collect_data_bytes( std::vector<ProgramElement>& elements, DASMMemory& memory, const SymbolTable& symbols )
 	{
 		std::vector<uint8_t> datarun;
 		uint16_t run_start = 0;
@@ -105,7 +105,7 @@ namespace {
 		auto flush = [&]()
 		{
 			if( !datarun.empty() ) {
-				elements.emplace_back( IRDataBlock { run_start, datarun } );
+				elements.emplace_back( DataElement { run_start, datarun } );
 				datarun.clear();
 			}
 		};
@@ -133,10 +133,10 @@ namespace {
 		flush();
 	}
 
-	void sort_elements( std::vector<IRElement>& elements )
+	void sort_elements( std::vector<ProgramElement>& elements )
 	{
 		std::sort( elements.begin(), elements.end(),
-			[]( const IRElement& lhs, const IRElement& rhs )
+			[]( const ProgramElement& lhs, const ProgramElement& rhs )
 			{
 				return std::visit( []( const auto& lhs, const auto& rhs ) { return lhs.address < rhs.address; } , lhs, rhs );
 			});
@@ -146,11 +146,11 @@ namespace {
 
 namespace disassembler
 {
-	IRProgramImage build_ir( std::istream& is, std::string program_name, const IRSymbolTable* fixed_table, uint16_t start_address )
+	ProgramImage build_ir( std::istream& is, std::string program_name, const SymbolTable* fixed_table, uint16_t start_address )
 	{
 		DASMMemory memory{ is, start_address };
 		DASMSymbols symbols( fixed_table );
-		IRElements elements{ {} };
+		ProgramElements elements{ {} };
 
 		collect_instructions( elements, memory, symbols );
 		collect_data_bytes( elements, memory, symbols.build_table() );

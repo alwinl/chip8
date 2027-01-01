@@ -9,7 +9,7 @@ participant Parser
 participant SymbolCollector
 participant IRGenerator
 
-User -> Assembler ++: build_ir( stream )
+User -> Assembler ++: build_program_image( stream )
 
 Assembler -> Loader ++ : load_assembly_source( stream )
 return ASMSource
@@ -20,13 +20,13 @@ return ASMTokens
 Assembler -> Parser ++ : parse_asm_tokens( ASMTokens )
 return ASTProgram
 
-Assembler -> SymbolCollector ++ : collect_symbols( ASTProgram )
+Assembler -> Symbols ++ : collect_symbols( ASTProgram )
 return SymbolTable
 
-Assembler -> IRGenerator ++ : generate_ir( ASTProgram, SymbolTable )
-return IRProgram
+Assembler -> Generator ++ : generate_program( ASTProgram, SymbolTable )
+return ProgramImage
 
-return IRBundle { IRProgram, SymbolTable }
+return ProgramImage
 
 hide footbox
 

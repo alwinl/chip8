@@ -25,14 +25,14 @@
 
 TEST(UnitSymbolTable, define_label_returns_true_for_new_symbol)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
 
     EXPECT_TRUE(symbols.define_label("START", 0x200));
 }
 
 TEST(UnitSymbolTable, define_label_rejects_duplicate_name)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
 
     EXPECT_TRUE(symbols.define_label("START", 0x200));
     EXPECT_FALSE(symbols.define_label("START", 0x300));
@@ -42,7 +42,7 @@ TEST(UnitSymbolTable, define_label_rejects_duplicate_name)
 
 TEST(UnitSymbolTable, define_label_rejects_duplicate_address)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
 
     EXPECT_TRUE(symbols.define_label("START", 0x200));
     EXPECT_FALSE(symbols.define_label("MAIN", 0x200));
@@ -53,7 +53,7 @@ TEST(UnitSymbolTable, define_label_rejects_duplicate_address)
 
 TEST(UnitSymbolTable, get_label_returns_correct_label)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
 
     symbols.define_label("START", 0x200);
     symbols.define_label("MAIN", 0x300);
@@ -64,7 +64,7 @@ TEST(UnitSymbolTable, get_label_returns_correct_label)
 
 TEST(UnitSymbolTable, get_address_returns_correct_address)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
 
     symbols.define_label("START", 0x200);
     symbols.define_label("MAIN", 0x300);
@@ -75,7 +75,7 @@ TEST(UnitSymbolTable, get_address_returns_correct_address)
 
 TEST(UnitSymbolTable, unknown_address_returns_empty)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
 
     symbols.define_label("START", 0x200);
 
@@ -84,7 +84,7 @@ TEST(UnitSymbolTable, unknown_address_returns_empty)
 
 TEST(UnitSymbolTable, unknown_name_returns_invalid_address)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
 
     symbols.define_label("START", 0x200);
 
@@ -93,7 +93,7 @@ TEST(UnitSymbolTable, unknown_name_returns_invalid_address)
 
 TEST(UnitSymbolTable, read_symbols_loads_labels)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
     std::istringstream input(
         "0200 START\n"
         "0300 MAIN\n"
@@ -111,7 +111,7 @@ TEST(UnitSymbolTable, read_symbols_loads_labels)
 
 TEST(UnitSymbolTable, read_symbols_ignores_empty_lines)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
     std::istringstream input(
         "0200 START\n"
         "\n"
@@ -128,7 +128,7 @@ TEST(UnitSymbolTable, read_symbols_ignores_empty_lines)
 
 TEST(UnitSymbolTable, read_symbols_ignores_full_line_comments)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
     std::istringstream input(
         "# Program entry point\n"
         "0200 START\n"
@@ -146,7 +146,7 @@ TEST(UnitSymbolTable, read_symbols_ignores_full_line_comments)
 
 TEST(UnitSymbolTable, read_symbols_accepts_inline_comments)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
     std::istringstream input(
         "0200 START # Program entry point\n"
         "0300 MAIN # Main routine\n"
@@ -162,7 +162,7 @@ TEST(UnitSymbolTable, read_symbols_accepts_inline_comments)
 
 TEST(UnitSymbolTable, read_symbols_reports_malformed_line)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
     std::istringstream input(
         "0200 START\n"
         "INVALID\n"
@@ -179,7 +179,7 @@ TEST(UnitSymbolTable, read_symbols_reports_malformed_line)
 
 TEST(UnitSymbolTable, read_symbols_reports_duplicate_symbols)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
     std::istringstream input(
         "0200 START\n"
         "0300 MAIN\n"
@@ -201,7 +201,7 @@ TEST(UnitSymbolTable, read_symbols_reports_duplicate_symbols)
 
 TEST(UnitSymbolTable, read_symbols_warns_about_unexpected_text)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
     std::istringstream input(
         "0200 START unexpected\n"
     );
@@ -215,7 +215,7 @@ TEST(UnitSymbolTable, read_symbols_warns_about_unexpected_text)
 
 TEST(UnitSymbolTable, write_symbols_outputs_labels)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
     symbols.define_label("START", 0x200);
     symbols.define_label("MAIN", 0x300);
 
@@ -230,7 +230,7 @@ TEST(UnitSymbolTable, write_symbols_outputs_labels)
 
 TEST(UnitSymbolTable, write_symbols_sorts_by_address)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
     symbols.define_label("DRAW", 0x400);
     symbols.define_label("START", 0x200);
     symbols.define_label("MAIN", 0x300);
@@ -247,7 +247,7 @@ TEST(UnitSymbolTable, write_symbols_sorts_by_address)
 
 TEST(UnitSymbolTable, write_symbols_uses_uppercase_hex)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
     symbols.define_label("TEST", 0x2ABC);
 
     std::ostringstream output;
@@ -259,7 +259,7 @@ TEST(UnitSymbolTable, write_symbols_uses_uppercase_hex)
 
 TEST(UnitSymbolTable, write_symbols_on_empty_table_produces_empty_output)
 {
-    IRSymbolTable symbols;
+    SymbolTable symbols;
     std::ostringstream output;
 
     symbols.write_symbols(output);
@@ -269,7 +269,7 @@ TEST(UnitSymbolTable, write_symbols_on_empty_table_produces_empty_output)
 
 TEST(UnitSymbolTable, symbols_survive_write_and_read)
 {
-    IRSymbolTable original;
+    SymbolTable original;
     original.define_label("START", 0x200);
     original.define_label("MAIN", 0x300);
     original.define_label("DRAW", 0xABC);
@@ -277,7 +277,7 @@ TEST(UnitSymbolTable, symbols_survive_write_and_read)
     std::stringstream file;
     original.write_symbols(file);
 
-    IRSymbolTable loaded;
+    SymbolTable loaded;
     std::ostringstream errors;
     loaded.read_symbols(file, errors);
 

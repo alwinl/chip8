@@ -25,16 +25,16 @@
 
 TEST(UnitASMEmitter, manual_visual_inspection)
 {
-	IRProgramImage bundle;
+	ProgramImage bundle;
 
 	bundle.program_name = "test_program";
 
-    bundle.origin = 0x200;
+    bundle.entry_point = 0x200;
 
-    bundle.elements.push_back( IRCodeBlock{ 0x200, Instruction::make_clear() } );
-    bundle.elements.push_back( IRCodeBlock{ 0x202, Instruction::make_jump( Addr {0x202} ) } );
-    bundle.elements.push_back( IRCodeBlock{ 0x204, Instruction::make_sprite_for( Reg {4} ) } );
-    bundle.elements.push_back( IRDataBlock{ 0x206, { 0x12, 0x34, 0x56, 0x78 } } );
+    bundle.elements.push_back( CodeElement{ 0x200, Instruction::make_clear() } );
+    bundle.elements.push_back( CodeElement{ 0x202, Instruction::make_jump( Addr {0x202} ) } );
+    bundle.elements.push_back( CodeElement{ 0x204, Instruction::make_sprite_for( Reg {4} ) } );
+    bundle.elements.push_back( DataElement{ 0x206, { 0x12, 0x34, 0x56, 0x78 } } );
 
 	bundle.symbols.define_label( "LABEL0", 0x202 );
 	bundle.symbols.define_label( "DATA0", 0x204 );
@@ -53,13 +53,13 @@ TEST(UnitASMEmitter, manual_visual_inspection)
 
 TEST(UnitASMEmitter, all_opcodes_visual_inspection)
 {
-    IRElements elements;
-	IRSymbolTable symbols;
+    ProgramElements elements;
+	SymbolTable symbols;
 
     uint16_t addr = 0x200;
 
     auto push_instruction = [&]( Instruction inst ) {
-        elements.push_back(IRCodeBlock{addr, inst});
+        elements.push_back(CodeElement{addr, inst});
         addr += 2;
     };
 
@@ -101,14 +101,14 @@ TEST(UnitASMEmitter, all_opcodes_visual_inspection)
     push_instruction( Instruction::make_load_regs(Reg{2}) );
 
     // Add some sample data bytes
-    elements.push_back(IRDataBlock{addr, {0xDE, 0xAD, 0xBE, 0xEF}});
+    elements.push_back(DataElement{addr, {0xDE, 0xAD, 0xBE, 0xEF}});
     addr += 4;
 
     // Add labels for some instructions to see labeling
 	symbols.define_label( "LABEL0", 0x202 );
 	symbols.define_label( "DATA0", 0x220 );
 
-	IRProgramImage bundle { "test_program", 0x200, elements, symbols };
+	ProgramImage bundle { "test_program", 0x200, elements, symbols };
 
     // Emit full and clean versions
     std::cout << "\n===== ASM EMITTER OUTPUT =====\n";

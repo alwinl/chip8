@@ -47,8 +47,8 @@ TEST(IntIRProgram, EncoderDecoderRoundtrip)
 
 	for (const auto& instr : cases)
 	{
-		IRProgramImage bundle;
-		bundle.elements.emplace_back( IRCodeBlock{ 0x200, instr });
+		ProgramImage bundle;
+		bundle.elements.emplace_back( CodeElement{ 0x200, instr });
 
 		std::vector<uint8_t> image;
 
@@ -69,19 +69,19 @@ TEST(IntIRProgram, EncoderDecoderRoundtrip)
 
 TEST(IntIRProgram, EncoderDecoderRoundtripMultiStatement)
 {
-	IRProgramImage bundle;
+	ProgramImage bundle;
 
-	bundle.origin = 0x200;
+	bundle.entry_point = 0x200;
 	bundle.program_name = "test_program";
 
-	bundle.elements.emplace_back( IRCodeBlock{ 0x200, Instruction::make_clear() } );
-	bundle.elements.emplace_back( IRCodeBlock{ 0x202, Instruction::make_jump(Addr{0x208}) } );
-	bundle.elements.emplace_back( IRDataBlock{ 0x204, { 0x01, 0x02, 0x03, 0x04 } } );
-	bundle.elements.emplace_back( IRCodeBlock{ 0x208, Instruction::make_ld(Reg{2}, Imm{0xAA}) } );
-	bundle.elements.emplace_back( IRCodeBlock{ 0x20A, Instruction::make_add(Reg{2}, Reg{7}) });
-	bundle.elements.emplace_back( IRCodeBlock{ 0x20C, Instruction::make_drw(Reg{1}, Reg{2}, Nibble{5})});
-	bundle.elements.emplace_back( IRCodeBlock{ 0x20E, Instruction::make_skip_if_key(Reg{4})});
-	bundle.elements.emplace_back( IRCodeBlock{ 0x210, Instruction::make_save_regs(Reg{8})});
+	bundle.elements.emplace_back( CodeElement{ 0x200, Instruction::make_clear() } );
+	bundle.elements.emplace_back( CodeElement{ 0x202, Instruction::make_jump(Addr{0x208}) } );
+	bundle.elements.emplace_back( DataElement{ 0x204, { 0x01, 0x02, 0x03, 0x04 } } );
+	bundle.elements.emplace_back( CodeElement{ 0x208, Instruction::make_ld(Reg{2}, Imm{0xAA}) } );
+	bundle.elements.emplace_back( CodeElement{ 0x20A, Instruction::make_add(Reg{2}, Reg{7}) });
+	bundle.elements.emplace_back( CodeElement{ 0x20C, Instruction::make_drw(Reg{1}, Reg{2}, Nibble{5})});
+	bundle.elements.emplace_back( CodeElement{ 0x20E, Instruction::make_skip_if_key(Reg{4})});
+	bundle.elements.emplace_back( CodeElement{ 0x210, Instruction::make_save_regs(Reg{8})});
 
 	bundle.symbols.define_label( "LABEL0", 0x208 );
 

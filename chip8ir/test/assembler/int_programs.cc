@@ -28,10 +28,10 @@
 
 std::string resource_dir { "/home/alwin/Documents/Programming/CHIP8/resources/GAMES/SOURCES/" };
 
-// TEST( IntProgram, 15Puzzle )
+// TEST( IntAssembler, 15Puzzle )
 // {
 // 	std::ifstream is( resource_dir + "15PUZZLE.SRC" );
-// 	const IRBundle bundle = assembler::build_ir( is, "15PUZZLE.SRC" );
+// 	const IRBundle bundle = assembler::build_program_image( is, "15PUZZLE.SRC" );
 
 // 	std::ofstream os( "15PUZZLE.BIN", std::ios::binary );
 // 	emit_binary( os, bundle );
@@ -43,10 +43,10 @@ std::string resource_dir { "/home/alwin/Documents/Programming/CHIP8/resources/GA
 // 	bundle.symbols.write_symbols( symbols_os );
 // }
 
-// TEST( IntProgram, Blinky )
+// TEST( IntAssembler, Blinky )
 // {
 // 	std::ifstream is( resource_dir + "BLINKY.SRC" );
-// 	const IRBundle bundle = assembler::build_ir( is, "BLINKY.SRC" );
+// 	const IRBundle bundle = assembler::build_program_image( is, "BLINKY.SRC" );
 
 // 	std::ofstream os( "BLINKY.BIN", std::ios::binary );
 // 	emit_binary( os, bundle );
@@ -58,17 +58,18 @@ std::string resource_dir { "/home/alwin/Documents/Programming/CHIP8/resources/GA
 // 	bundle.symbols.write_symbols( symbols_os );
 // }
 
-TEST( IntProgram, Maze )
+TEST( IntAssembler, Maze )
 {
 	std::ifstream is( resource_dir + "MAZE.SRC" );
-	const IRProgramImage bundle = assembler::build_ir( is, "MAZE.SRC" );
+	ProgramImage program = assembler::build_program_image( is );
+	program.program_name = "MAZE.SRC";
 
 	std::ofstream os( "MAZE.BIN", std::ios::binary );
-	emit_binary( os, bundle );
+	emit_binary( os, program );
 
 	std::ofstream listing_os( "MAZE.LST" );
-	emit_listing( listing_os, bundle );
+	emit_listing( listing_os, program );
 
 	std::ofstream symbols_os( "MAZE.SYM" );
-	bundle.symbols.write_symbols( symbols_os );
+	program.symbols.write_symbols( symbols_os );
 }

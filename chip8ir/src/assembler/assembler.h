@@ -26,6 +26,6 @@
 
 namespace assembler
 {
-	IRProgramImage build_ir( std::istream& is, std::string program_name );
+	ProgramImage build_program_image( std::istream& is );
 
 } // namespace assembler

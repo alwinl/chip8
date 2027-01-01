@@ -34,9 +34,9 @@ namespace {
 
 TEST( UnitEncoder, EncodesCLS )
 {
-    IRProgramImage bundle;
+    ProgramImage bundle;
 
-    bundle.elements.emplace_back( IRCodeBlock{ 0x200, Instruction::make_clear() } );
+    bundle.elements.emplace_back( CodeElement{ 0x200, Instruction::make_clear() } );
 
 	std::vector<uint8_t> image;
 	ovectorstream image_stream( image );
@@ -49,9 +49,9 @@ TEST( UnitEncoder, EncodesCLS )
 
 TEST( UnitEncoder, Encodes_JP_Address )
 {
-    IRProgramImage bundle;
+    ProgramImage bundle;
 
-    bundle.elements.emplace_back( IRCodeBlock{ 0x200, Instruction::make_jump( Addr { 0x234 }) } );
+    bundle.elements.emplace_back( CodeElement{ 0x200, Instruction::make_jump( Addr { 0x234 }) } );
 
 	std::vector<uint8_t> image;
 	ovectorstream image_stream( image );
@@ -64,9 +64,9 @@ TEST( UnitEncoder, Encodes_JP_Address )
 
 TEST( UnitEncoder, Encodes_LD_Imm )
 {
-    IRProgramImage bundle;
+    ProgramImage bundle;
 
-    bundle.elements.emplace_back( IRCodeBlock{ 0x200, Instruction::make_ld( Reg{1}, Imm{0xAB} ) } );
+    bundle.elements.emplace_back( CodeElement{ 0x200, Instruction::make_ld( Reg{1}, Imm{0xAB} ) } );
 
 	std::vector<uint8_t> image;
 	ovectorstream image_stream( image );
@@ -79,9 +79,9 @@ TEST( UnitEncoder, Encodes_LD_Imm )
 
 TEST( UnitEncoder, Encodes_ADD_Reg )
 {
-    IRProgramImage bundle;
+    ProgramImage bundle;
 
-    bundle.elements.emplace_back( IRCodeBlock{ 0x200, Instruction::make_add( Reg{2}, Reg{3} ) } );
+    bundle.elements.emplace_back( CodeElement{ 0x200, Instruction::make_add( Reg{2}, Reg{3} ) } );
 
 	std::vector<uint8_t> image;
 	ovectorstream image_stream( image );
@@ -94,9 +94,9 @@ TEST( UnitEncoder, Encodes_ADD_Reg )
 
 TEST( UnitEncoder, Encodes_DRW )
 {
-    IRProgramImage bundle;
+    ProgramImage bundle;
 
-    bundle.elements.emplace_back( IRCodeBlock{ 0x200, Instruction::make_drw( Reg{1}, Reg{2}, Nibble{5} ) } );
+    bundle.elements.emplace_back( CodeElement{ 0x200, Instruction::make_drw( Reg{1}, Reg{2}, Nibble{5} ) } );
 
 	std::vector<uint8_t> image;
 	ovectorstream image_stream( image );
@@ -109,9 +109,9 @@ TEST( UnitEncoder, Encodes_DRW )
 
 TEST( UnitEncoder, Encodes_IRDataBlock )
 {
-    IRProgramImage bundle;
+    ProgramImage bundle;
 
-    bundle.elements.emplace_back( IRDataBlock { 0x300, { 0xDE, 0xAD, 0xBE, 0xEF } } );
+    bundle.elements.emplace_back( DataElement { 0x300, { 0xDE, 0xAD, 0xBE, 0xEF } } );
 
 	std::vector<uint8_t> image;
 	ovectorstream image_stream( image );
@@ -128,12 +128,12 @@ TEST( UnitEncoder, Encodes_IRDataBlock )
 
 TEST( UnitEncoder, Encodes_MixedProgram )
 {
-    IRProgramImage bundle;
+    ProgramImage bundle;
 
-    bundle.elements.emplace_back( IRCodeBlock{ 0x200, Instruction::make_clear() } );
-    bundle.elements.emplace_back( IRCodeBlock{ 0x202, Instruction::make_ld( Reg{1}, Imm{0x10} ) } );
-    bundle.elements.emplace_back( IRCodeBlock{ 0x204, Instruction::make_jump( Addr { 0x300 }) } );
-    bundle.elements.emplace_back( IRDataBlock{ 0x206, { 0xAA, 0xBB } } );
+    bundle.elements.emplace_back( CodeElement{ 0x200, Instruction::make_clear() } );
+    bundle.elements.emplace_back( CodeElement{ 0x202, Instruction::make_ld( Reg{1}, Imm{0x10} ) } );
+    bundle.elements.emplace_back( CodeElement{ 0x204, Instruction::make_jump( Addr { 0x300 }) } );
+    bundle.elements.emplace_back( DataElement{ 0x206, { 0xAA, 0xBB } } );
 
 	std::vector<uint8_t> image;
 	ovectorstream image_stream( image );
@@ -151,9 +151,9 @@ TEST( UnitEncoder, Encodes_MixedProgram )
 
 TEST( UnitEncoder, Encodes_MaxValues )
 {
-    IRProgramImage bundle;
+    ProgramImage bundle;
 
-    bundle.elements.emplace_back( IRCodeBlock{ 0x200, Instruction::make_skip_eq( Reg{15}, Imm{0xFF} ) } );
+    bundle.elements.emplace_back( CodeElement{ 0x200, Instruction::make_skip_eq( Reg{15}, Imm{0xFF} ) } );
 
 	std::vector<uint8_t> image;
 	ovectorstream image_stream( image );
@@ -166,10 +166,10 @@ TEST( UnitEncoder, Encodes_MaxValues )
 
 TEST( UnitEncoder, IgnoresElementAddresses )
 {
-    IRProgramImage bundle;
+    ProgramImage bundle;
 
-    bundle.elements.emplace_back( IRCodeBlock{ 0x400, Instruction::make_clear() } );
-    bundle.elements.emplace_back( IRCodeBlock{ 0x100, Instruction::make_return() } );
+    bundle.elements.emplace_back( CodeElement{ 0x400, Instruction::make_clear() } );
+    bundle.elements.emplace_back( CodeElement{ 0x100, Instruction::make_return() } );
 
 	std::vector<uint8_t> image;
 	ovectorstream image_stream( image );
@@ -183,9 +183,9 @@ TEST( UnitEncoder, IgnoresElementAddresses )
 
 TEST( UnitEncoder, Encodes_SKP )
 {
-    IRProgramImage bundle;
+    ProgramImage bundle;
 
-    bundle.elements.emplace_back( IRCodeBlock{ 0x200, Instruction::make_skip_if_key(Reg{3}) } );
+    bundle.elements.emplace_back( CodeElement{ 0x200, Instruction::make_skip_if_key(Reg{3}) } );
 
 	std::vector<uint8_t> image;
 	ovectorstream image_stream( image );

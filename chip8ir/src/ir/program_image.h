@@ -29,23 +29,23 @@
 
 #include "chip8instruction.h"
 
-struct IRCodeBlock
+struct CodeElement
 {
 	uint16_t address;
 	Instruction instruction;
 };
 
-struct IRDataBlock
+struct DataElement
 {
 	uint16_t address;
 	std::vector<uint8_t> bytes;
 };
 
-using IRElement = std::variant<IRCodeBlock, IRDataBlock>;
+using ProgramElement = std::variant<CodeElement, DataElement>;
 
-using IRElements = std::vector<IRElement>;
+using ProgramElements = std::vector<ProgramElement>;
 
-class IRSymbolTable
+class SymbolTable
 {
 public:
 	bool define_label( std::string name, uint16_t address );
@@ -60,18 +60,27 @@ private:
     std::unordered_map<uint16_t, std::string> address_label;
     std::unordered_map<std::string, uint16_t> label_address;
 
-	friend bool operator==( const IRSymbolTable& lhs, const IRSymbolTable& rhs );
+	friend bool operator==( const SymbolTable& lhs, const SymbolTable& rhs );
 };
 
-
-struct IRProgramImage
+struct ProgramImage
 {
 	std::string program_name;
-    uint16_t origin = 0x200;
-    IRElements elements;
-	IRSymbolTable symbols;
+    uint16_t entry_point = 0x200;
+    ProgramElements elements;
+	SymbolTable symbols;
 };
 
-bool operator==( const IRElements& lhs, const IRElements& rhs );
-bool operator==( const IRSymbolTable& lhs, const IRSymbolTable& rhs );
-bool operator==( const IRProgramImage& lhs, const IRProgramImage& rhs );
+struct ExecutableImage
+{
+    std::string name;
+    uint16_t load_address;
+    uint16_t entry_point;
+
+    std::vector<uint8_t> contents;
+    SymbolTable symbols;
+};
+
+bool operator==( const ProgramElements& lhs, const ProgramElements& rhs );
+bool operator==( const SymbolTable& lhs, const SymbolTable& rhs );
+bool operator==( const ProgramImage& lhs, const ProgramImage& rhs );
