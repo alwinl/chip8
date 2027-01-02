@@ -1,5 +1,5 @@
 /*
- * symbols.h Copyright 2026 Alwin Leerling dna.leerling@gmail.com
+ * image_codec.h Copyright 2027 Alwin Leerling dna.leerling@gmail.com
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,35 +19,7 @@
 
 #pragma once
 
-#include <cstdint>
-#include <vector>
-#include <array>
-
 #include "core/program_image.h"
 
-enum eSymbolKind { I_TARGET, SUBROUTINE, JUMP, COUNT };
-
-class DASMSymbols
-{
-public:
-	DASMSymbols( const SymbolTable* supplied_table )
-	{
-		if( supplied_table != nullptr )
-			fixed_table = *supplied_table;
-	}
-
-	void define_label( eSymbolKind kind, uint16_t address );
-
-	SymbolTable& build_table();
-
-private:
-	SymbolTable fixed_table;
-	SymbolTable table;
-
-	using ListArray = std::array<std::vector<uint16_t>, eSymbolKind::COUNT>;
-
-	bool sorted = false;
-	ListArray symbol_lists;
-
-	void generate_new_table();
-};
+ExecutableImage encode( const ProgramImage& program_image );
+ProgramImage decode( const ExecutableImage& exe_image );

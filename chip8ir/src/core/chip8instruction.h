@@ -27,6 +27,7 @@
 #include <ostream>
 #include <algorithm>
 #include <array>
+#include <vector>
 
 enum class Opcode
 {
@@ -39,6 +40,7 @@ enum class Opcode
 };
 
 constexpr std::size_t opcode_count = static_cast<std::size_t>(Opcode::LD_REGS) + 1;
+extern std::array<std::string, opcode_count> mnemonics;
 
 struct Reg
 {
@@ -162,11 +164,7 @@ private:
 	}
 };
 
-// bool operator==( const Operand& a, const Operand& b );
 bool operator==( const Instruction& lhs, const Instruction& rhs );
 
-// std::ostream& operator<<(std::ostream& os, const Opcode& opcode );
 std::ostream& operator<<(std::ostream& os, const Operand& op);
 std::ostream& operator<<(std::ostream& os, const Instruction& instr);
-
-uint16_t instruction_to_binary( const Instruction& inst );

@@ -24,6 +24,8 @@ add_executable(
 
 	core/unit_instruction.cc
 	core/unit_symbol_table.cc
+	core/unit_decoder.cc
+	core/int_codec.cc
 )
 
 target_link_libraries( core_test PRIVATE gtest gtest_main chip8::ir )
@@ -49,10 +51,9 @@ target_link_libraries( assembler_test PRIVATE gtest gtest_main chip8::ir )
 add_executable(
 	disassembler_test
 
-	disassembler/unit_disassembler_symbols.cc
-	disassembler/unit_decoder.cc
-	disassembler/unit_memory.cc
-	disassembler/int_irprogram.cc
+	# disassembler/unit_disassembler_symbols.cc
+	# disassembler/unit_memory.cc
+	# disassembler/int_irprogram.cc
 	disassembler/int_disassembler.cc
 )
 

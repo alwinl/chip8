@@ -65,9 +65,11 @@ std::vector<std::pair<uint16_t, std::string>> SymbolTable::symbols() const
 	return symbols;
 }
 
-
 bool operator==( const SymbolTable& lhs, const SymbolTable& rhs )
 {
+	if (lhs.address_label.size() != rhs.address_label.size())
+		return false;
+
 	for (const auto& [lhs_address, lhs_name] : lhs.address_label ) {
 		std::string rhs_name = rhs.label( lhs_address );
 		if( rhs_name.empty() || (lhs_name != rhs_name) )
@@ -76,7 +78,6 @@ bool operator==( const SymbolTable& lhs, const SymbolTable& rhs )
 
 	return true;
 }
-
 
 bool operator==( const CodeElement& lhs, const CodeElement& rhs )
 {
@@ -166,59 +167,4 @@ bool operator==( const ExecutableImage& lhs, const ExecutableImage& rhs )
 		return false;
 
 	return true;
-}
-
-/** \todo
- 2. One thing to watch: addresses
-
-Your implementation currently appends elements sequentially:
-image.push_back(...);
-image.insert(...);
-
-It doesn't use element.address.
-
-That's perfectly fine if your invariant is that elements are contiguous and already ordered by address.
-
-However, if you eventually allow gaps or non-sequential elements, you'll need to decide how those are represented in ExecutableImage.contents.
-
-I'd document that invariant somewhere, because it's an important assumption of your current encoding operation.
- */
-
-ExecutableImage encode( const ProgramImage& program_image )
-{
-	ExecutableImage exe_image;
-
-    exe_image.name = program_image.program_name;
-    exe_image.load_address = program_image.entry_point;
-    exe_image.entry_point = program_image.entry_point;
-    // exe_image.contents;
-    exe_image.symbols = program_image.symbols;
-
-	std::vector<uint8_t>& image = exe_image.contents;
-
-	for( const auto& element : program_image.elements ) {
-        std::visit( [&]( const auto& element )
-		{
-			using T = std::decay_t<decltype(element)>;
-
-			if constexpr( std::is_same_v<T, CodeElement> ) {
-
-				const uint16_t word = instruction_to_binary( element.instruction );
-
-				image.push_back( (word >> 8) & 0xFF );
-				image.push_back( (word     ) & 0xFF );
-
-			}
-			else if constexpr( std::is_same_v<T, DataElement> ) {
-
-				image.insert( image.end(), element.bytes.begin(), element.bytes.end() );
-
-			}
-			else
-				static_assert( std::is_same_v<T, void>, "Unhandled ProgramElement type" );
-
-		}, element );
-	}
-
-	return exe_image;
 }

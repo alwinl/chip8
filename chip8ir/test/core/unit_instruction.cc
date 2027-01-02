@@ -277,15 +277,15 @@ TEST(UnitInstruction, instruction_equality_and_stream)
     }
 
 	// Mnemonics array
-    constexpr std::size_t opcode_count = static_cast<std::size_t>(Opcode::LD_REGS) + 1;
-    static std::array<std::string, opcode_count> mnemonics = {
-		"NOP", "CLS", "RET", "JP", "CALL", "SE_IMM",
-		"SNE_IMM", "SE_REG", "LD_IMM", "ADD_IMM", "LD_REG", "OR", "AND",
-		"XOR", "ADD_REG", "SUB", "SHR", "SUBN", "SHL", "SNE_REG", "LD_I",
-		"JP_V0", "RND", "DRW", "SKP", "SKNP", "LD_DT",
-		"LD_ST", "ST_KEY", "ST_DT", "ADD_I",
-		"LD_SPRITE", "BCD", "ST_REGS", "LD_REGS"
-    };
+    // constexpr std::size_t opcode_count = static_cast<std::size_t>(Opcode::LD_REGS) + 1;
+    // static std::array<std::string, opcode_count> mnemonics = {
+	// 	"NOP", "CLS", "RET", "JP", "CALL", "SE_IMM",
+	// 	"SNE_IMM", "SE_REG", "LD_IMM", "ADD_IMM", "LD_REG", "OR", "AND",
+	// 	"XOR", "ADD_REG", "SUB", "SHR", "SUBN", "SHL", "SNE_REG", "LD_I",
+	// 	"JP_V0", "RND", "DRW", "SKP", "SKNP", "LD_DT",
+	// 	"LD_ST", "ST_KEY", "ST_DT", "ADD_I",
+	// 	"LD_SPRITE", "BCD", "ST_REGS", "LD_REGS"
+    // };
 
 
     // Test equality and streaming

@@ -83,5 +83,3 @@ bool operator==( const ProgramElements& lhs, const ProgramElements& rhs );
 bool operator==( const SymbolTable& lhs, const SymbolTable& rhs );
 bool operator==( const ProgramImage& lhs, const ProgramImage& rhs );
 bool operator==( const ExecutableImage& lhs, const ExecutableImage& rhs );
-
-ExecutableImage encode( const ProgramImage& program_image );

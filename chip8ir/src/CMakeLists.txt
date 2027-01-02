@@ -22,6 +22,7 @@ add_library(
 
 	core/chip8instruction.cc
 	core/program_image.cc
+	core/image_codec.cc
 
 	assembler/loader.cc
 	assembler/tokeniser.cc
@@ -33,8 +34,6 @@ add_library(
 	assembler/assembler.cc
 	assembler/cmdlineparser.cc
 
-	disassembler/symbols.cc
-	disassembler/translator.cc
 	disassembler/disassembler.cc
 	disassembler/cmdlineparser.cc
 

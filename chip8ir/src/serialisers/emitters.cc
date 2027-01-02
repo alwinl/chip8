@@ -25,6 +25,7 @@
 #include <vector>
 
 #include "core/program_image.h"
+#include "core/image_codec.h"
 
 #include "iostream"
 
@@ -42,14 +43,14 @@ namespace {
 	// 	"LD F,", "LD B,", "ST [I],", "LD [I],"
 	// };
 
-	std::array<std::string, opcode_count> mnemonics = {
-		"NOP", "CLS", "RET", "JP", "CALL", "SE",
-		"SNE", "SE", "LD", "ADD", "LD", "OR", "AND",
-		"XOR", "ADD", "SUB", "SHR", "SUBN", "SHL", "SNE", "LD I,",
-		"JP V0", "RND", "DRW", "SKP", "SKNP", "LD DT",
-		"LD ST", "ST K", "ST DT", "ADD I",
-		"LD F", "BCD", "LD", "LD"
-	};
+	// std::array<std::string, opcode_count> mnemonics = {
+	// 	"NOP", "CLS", "RET", "JP", "CALL", "SE",
+	// 	"SNE", "SE", "LD", "ADD", "LD", "OR", "AND",
+	// 	"XOR", "ADD", "SUB", "SHR", "SUBN", "SHL", "SNE", "LD I,",
+	// 	"JP V0", "RND", "DRW", "SKP", "SKNP", "LD DT",
+	// 	"LD ST", "ST K", "ST DT", "ADD I",
+	// 	"LD F", "BCD", "LD", "LD"
+	// };
 
 
 	struct Successor {
@@ -157,13 +158,19 @@ namespace {
 		}, opr);
 	}
 
-	void emit_instruction( std::ostream& os, const CodeElement& element, ASMOutputMode mode, const SymbolTable& symbols )
+	uint16_t get_word( std::vector<uint8_t> bin_image, uint16_t addr, uint16_t origin )
+	{
+		addr -= origin;
+		return (bin_image[addr] << 8) | (bin_image[addr + 1] << 8);
+	}
+
+	void emit_instruction( std::ostream& os, const CodeElement& element, ASMOutputMode mode, const SymbolTable& symbols, std::vector<uint8_t> bin_image, uint16_t origin )
 	{
 		const Instruction& instruction = element.instruction;
 
 		if( mode == ASMOutputMode::Listing ) {
 			emit_address( os, element.address );
-			emit_opcode( os, instruction_to_binary( instruction ) );
+			emit_opcode( os, get_word( bin_image, element.address, origin ) );
 
 		}
 
@@ -369,6 +376,8 @@ void emit_dot( std::ostream& os, const ProgramImage& bundle )
 
 void emit_assembly( std::ostream& os, const ProgramImage& bundle )
 {
+	std::vector<uint8_t> binary_content = encode( bundle ).contents;
+
 	emit_header( os, bundle.entry_point, bundle.program_name );
 
 	for( const auto& element : bundle.elements ) {
@@ -378,7 +387,7 @@ void emit_assembly( std::ostream& os, const ProgramImage& bundle )
 			using T = std::decay_t<decltype(element)>;
 
 			if constexpr( std::is_same_v<T, CodeElement> ) {
-				emit_instruction( os, element, ASMOutputMode::Assembly, bundle.symbols );
+				emit_instruction( os, element, ASMOutputMode::Assembly, bundle.symbols, binary_content, bundle.entry_point );
 
 			}
 			else if constexpr( std::is_same_v<T, DataElement> ) {
@@ -395,6 +404,8 @@ void emit_assembly( std::ostream& os, const ProgramImage& bundle )
 
 void emit_listing( std::ostream& os, const ProgramImage& bundle )
 {
+	std::vector<uint8_t> binary_content = encode( bundle ).contents;
+
 	emit_header( os, bundle.entry_point, bundle.program_name );
 
 	for( const auto& element : bundle.elements ) {
@@ -404,7 +415,7 @@ void emit_listing( std::ostream& os, const ProgramImage& bundle )
 			using T = std::decay_t<decltype(element)>;
 
 			if constexpr( std::is_same_v<T, CodeElement> ) {
-				emit_instruction( os, element, ASMOutputMode::Listing, bundle.symbols );
+				emit_instruction( os, element, ASMOutputMode::Listing, bundle.symbols, binary_content, bundle.entry_point );
 
 			}
 			else if constexpr( std::is_same_v<T, DataElement> ) {
